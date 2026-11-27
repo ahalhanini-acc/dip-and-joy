@@ -19,7 +19,9 @@ export async function login(page: Page, email: string) {
   await page.locator('#email').fill(email);
   await page.locator('#password').fill(e2ePassword());
   await page.locator('form button[type=submit]').click();
-  await expect(page.locator('#main')).toBeVisible();
+  // Login = PBKDF2 + several Neon round trips from this machine (measured 0.85–1.6 s, plus /me ~0.6 s);
+  // the default 5 s expect timeout was hit once under a latency spike, so allow 20 s here.
+  await expect(page.locator('#main')).toBeVisible({ timeout: 20_000 });
 }
 
 /** Call the API from the page context with the browser's own session cookie (proves backend enforcement). */

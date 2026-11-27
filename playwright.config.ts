@@ -19,7 +19,8 @@ export default defineConfig({
     baseURL: 'http://localhost:8787',
     channel,
     timezoneId: 'Asia/Amman',
-    trace: 'retain-on-failure',
+    // Traces record typed values (including test passwords): opt-in only, never attach them anywhere.
+    trace: process.env.PW_TRACE ? 'retain-on-failure' : 'off',
     screenshot: 'only-on-failure',
   },
   projects: [

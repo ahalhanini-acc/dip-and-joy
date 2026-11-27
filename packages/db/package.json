@@ -18,7 +18,8 @@
     "seed:e2e": "tsx scripts/seed-e2e.ts",
     "bootstrap-owner": "tsx scripts/bootstrap-owner.ts",
     "drift": "tsx scripts/drift.ts",
-    "rollback-last": "tsx scripts/migrate.ts rollback-last"
+    "rollback-last": "tsx scripts/migrate.ts rollback-last",
+    "prod-cleanup": "tsx scripts/prod-cleanup.ts"
   },
   "dependencies": {
     "@dj/shared": "*",

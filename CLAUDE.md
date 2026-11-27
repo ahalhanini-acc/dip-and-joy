@@ -84,6 +84,7 @@ These principles are hard-won from a sister production system and are mandatory.
 2. **One Worker** serves `/api/*` (worker-first) and the built PWA as static assets (`wrangler.jsonc` at repo root, so `.dev.vars` sits at the root).
 3. **Database**: Neon Postgres via `@neondatabase/serverless` Pool (WebSocket) + `drizzle-orm/neon-serverless`, one pool per request closed with `waitUntil`. Use the **pooled** connection string.
 4. **Migrations** are generated per domain (reviewable), plus hand-written `0008_integrity_guards.sql`. Every migration has a DOWN file in `packages/db/migrations/down/`. Scripts refuse to run unless `.dev.vars` has `DB_TARGET="dev"`; optional `DEV_DB_FINGERPRINT` pins the exact endpoint. `npm run db:dry-run` = BEGIN → up → verify → down → verify → ROLLBACK.
+   **Production guard (incident 2026-11-27):** `packages/db/src/guards.ts` denylists production endpoints for every db script and every non-production Worker; `DEV_DB_FINGERPRINT` is mandatory and must match. Never remove an endpoint from the denylist. Before ANY database action, confirm the endpoint with the owner — a URL alone does not prove which branch it is. Production changes only via an owner-approved, owner-run one-off script.
 5. **Integrity in the database**, not only in code: exclusion constraint against overlapping resource reservations; append-only triggers on audit/login/status-history/stock-ledger/material docs/allocations; posted journal entries immutable; posting requires a balanced entry in an open period; one-sided journal lines; numeric types only for money.
 6. **Auth**: DB-backed sessions. Random 256-bit token in an `HttpOnly; SameSite=Strict` cookie (`__Host-dj_sid; Secure` over HTTPS); only its SHA-256 is stored. Idle + absolute expiry (configurable), revocation, per-account lockout, per-IP failure rate limit, login history. Passwords: PBKDF2-SHA256 100k (Workers' WebCrypto maximum) with `needsRehash` upgrade path. Forced password change for new/reset accounts.
 7. **CSRF**: SameSite=Strict + mandatory `X-DJ-Request: 1` header + Origin check + JSON-only bodies on every state-changing request.
@@ -113,4 +114,5 @@ These principles are hard-won from a sister production system and are mandatory.
 | `npm run smoke` | Read-only release smoke check (Section 0.7) |
 | `npm run db:status` · `db:dry-run` · `db:migrate -- --confirm` | Dev migrations (guarded) |
 | `npm run db:seed` · `db:bootstrap-owner` · `db:seed:e2e` · `db:drift` | Reference data · first Owner · DEV-only E2E accounts · drift check |
+| `npm run db:prod-cleanup -- print\|plan\|execute --go` | ONE-OFF production cleanup (incident); reads `PROD_CLEANUP_URL` from env only; owner runs it |
 | `npm run docs:generate` | Regenerate matrix / table / API docs from code |

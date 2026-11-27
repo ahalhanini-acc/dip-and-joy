@@ -1,10 +1,12 @@
 /**
  * Loads .dev.vars (gitignored) WITHOUT printing any values, and enforces the dev-only guard.
- * Scripts refuse to run unless DB_TARGET="dev". Optionally pin DEV_DB_FINGERPRINT to the dev endpoint.
+ * Scripts refuse to run unless DB_TARGET="dev", the endpoint is not on the production denylist,
+ * and DEV_DB_FINGERPRINT is pinned and matches (mandatory since the 2026-11-27 incident).
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isDeniedEndpoint, neonEndpointId } from '../src/guards';
 
 export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 
@@ -49,10 +51,16 @@ export function requireDevDatabase(): { url: string; vars: Record<string, string
   } catch {
     throw new Error('DATABASE_URL in .dev.vars is not a valid URL.');
   }
-  if (vars.DEV_DB_FINGERPRINT && vars.DEV_DB_FINGERPRINT !== fp) {
+  if (isDeniedEndpoint(url)) {
+    throw new Error(`REFUSING TO RUN: endpoint ${neonEndpointId(url)} is a PRODUCTION endpoint (denylist in packages/db/src/guards.ts). Fix DATABASE_URL in .dev.vars.`);
+  }
+  if (!vars.DEV_DB_FINGERPRINT) {
+    throw new Error(`Refusing to run: DEV_DB_FINGERPRINT is not pinned in .dev.vars. After the owner confirms endpoint ${neonEndpointId(url)} is the dev branch, add DEV_DB_FINGERPRINT="${fp}".`);
+  }
+  if (vars.DEV_DB_FINGERPRINT !== fp) {
     throw new Error(`Refusing to run: DATABASE_URL fingerprint ${fp} does not match DEV_DB_FINGERPRINT pinned in .dev.vars.`);
   }
-  console.log(`Target: Neon DEV branch (endpoint fingerprint ${fp}${vars.DEV_DB_FINGERPRINT ? ', pinned ✓' : ', not pinned'})`);
+  console.log(`Target: Neon DEV branch ${neonEndpointId(url)} (fingerprint ${fp}, pinned ✓)`);
   return { url, vars };
 }
 

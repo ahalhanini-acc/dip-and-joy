@@ -50,13 +50,15 @@ export function LoginPage() {
                   e.preventDefault();
                   setBusy(true);
                   setError(null);
+                  // Don't keep the typed password in the DOM while the request is in flight.
+                  const submitted = password;
+                  setPassword('');
                   try {
-                    const res = await api<{ mustChangePassword: boolean }>('/api/auth/login', { method: 'POST', body: { email, password } });
+                    const res = await api<{ mustChangePassword: boolean }>('/api/auth/login', { method: 'POST', body: { email, password: submitted } });
                     await refresh();
                     navigate(res.mustChangePassword ? '/change-password' : safeNext(params.get('next')), { replace: true });
                   } catch (err) {
                     setError(err);
-                    setPassword('');
                   } finally {
                     setBusy(false);
                   }

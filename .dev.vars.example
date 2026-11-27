@@ -16,3 +16,7 @@ BOOTSTRAP_OWNER_PASSWORD="change-me-to-a-long-random-password"
 
 # Dev-only end-to-end test accounts (created by `npm run db:seed:e2e`; never used in production).
 E2E_PASSWORD="change-me-to-a-long-random-password"
+
+# REQUIRED: fingerprint of the DEV endpoint. db scripts refuse to run without it or if it does not match.
+# Run any db script once to see the value to pin, AFTER confirming in the Neon console that the endpoint is the dev branch.
+DEV_DB_FINGERPRINT=""

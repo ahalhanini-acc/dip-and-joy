@@ -1,0 +1,18 @@
+# Copy to .dev.vars (gitignored) and fill in real values. NEVER commit .dev.vars.
+#
+# Neon DEV branch pooled connection string (the "-pooler" host).
+DATABASE_URL="postgresql://USER:PASSWORD@ep-xxxx-pooler.REGION.aws.neon.tech/neondb?sslmode=require"
+
+# Safety guard for migration/seed scripts. Scripts refuse to run unless this is exactly "dev".
+DB_TARGET="dev"
+
+# App environment: development | staging | production
+APP_ENV="development"
+
+# Bootstrap Owner account created by `npm run db:bootstrap-owner` (dev only).
+# The owner is forced to change this password at first login.
+BOOTSTRAP_OWNER_EMAIL="owner@dipandjoy.local"
+BOOTSTRAP_OWNER_PASSWORD="change-me-to-a-long-random-password"
+
+# Dev-only end-to-end test accounts (created by `npm run db:seed:e2e`; never used in production).
+E2E_PASSWORD="change-me-to-a-long-random-password"

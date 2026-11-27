@@ -29,6 +29,11 @@ import { OrderCreatePage } from '@/pages/orders/OrderCreatePage';
 import { OrderDetailPage } from '@/pages/orders/OrderDetailPage';
 import { OrdersListPage } from '@/pages/orders/OrdersListPage';
 import { LookupsPage } from '@/pages/settings/LookupsPage';
+import { ApprovalsPage } from '@/pages/approvals/ApprovalsPage';
+import { ProductsPage } from '@/pages/catalog/ProductsPage';
+import { PackagesPage, RecipesPage } from '@/pages/catalog/VersionedCatalog';
+import { PublicQuotationPage } from '@/pages/quotes/PublicQuotationPage';
+import { QuotationPrintPage } from '@/pages/quotes/QuotationPrintPage';
 
 function FullScreenLoader() {
   const { t } = useTranslation();
@@ -68,6 +73,9 @@ function Guard({ permission, children }: { permission: string; children: ReactNo
 }
 
 const router = createBrowserRouter([
+  // Public, no account: the customer quotation link (token = capability).
+  { path: '/q/:token', element: <PublicQuotationPage /> },
+  { path: '/quotations/:id/print', element: <RequireAuth><Guard permission="quotations.view"><QuotationPrintPage /></Guard></RequireAuth> },
   {
     path: '/login',
     element: (
@@ -124,6 +132,10 @@ const router = createBrowserRouter([
       },
       { path: 'calendar', handle: { crumb: 'nav.calendar' }, element: <Guard permission="calendar.view"><CalendarPage /></Guard> },
       { path: 'carts', handle: { crumb: 'nav.carts' }, element: <Guard permission="carts.units.view"><CartsPage /></Guard> },
+      { path: 'catalog/products', handle: { crumb: 'nav.products' }, element: <Guard permission="products.view"><ProductsPage /></Guard> },
+      { path: 'catalog/recipes', handle: { crumb: 'nav.recipes' }, element: <Guard permission="recipes.view"><RecipesPage /></Guard> },
+      { path: 'catalog/packages', handle: { crumb: 'nav.packages' }, element: <Guard permission="packages.view"><PackagesPage /></Guard> },
+      { path: 'approvals', handle: { crumb: 'nav.approvals' }, element: <Guard permission="approvals.view"><ApprovalsPage /></Guard> },
       { path: 'admin/lookups', handle: { crumb: 'nav.lookups' }, element: <Guard permission="lookups.manage"><LookupsPage /></Guard> },
       {
         path: 'admin/users',

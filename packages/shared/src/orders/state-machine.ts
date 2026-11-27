@@ -64,6 +64,9 @@ export const ORDER_TRANSITIONS: readonly Transition[] = [
   { from: 'awaiting_customer_approval', to: 'quotation_prepared', permission: 'quotations.revise' },
   { from: 'awaiting_customer_approval', to: 'confirmed', permission: 'orders.transition', requires: ['quotation_accepted'], systemOnly: true },
   { from: 'confirmed', to: 'scheduled', permission: 'orders.transition', requires: ['reservations_confirmed'] },
+  // Material change after acceptance → revised quotation requiring new acceptance (spec §16).
+  { from: 'confirmed', to: 'quotation_prepared', permission: 'quotations.revise', reasonRequired: true },
+  { from: 'scheduled', to: 'quotation_prepared', permission: 'quotations.revise', reasonRequired: true },
   { from: 'scheduled', to: 'preparing', permission: 'events.prepare' },
   { from: 'preparing', to: 'ready_for_departure', permission: 'events.materials.issue', requires: ['materials_issued'] },
   { from: 'ready_for_departure', to: 'departed', permission: 'events.execution.record', requires: ['departure_checklist_complete'] },

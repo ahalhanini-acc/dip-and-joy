@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Alert, ErrorAlert, Skeleton } from '@/components/ui/feedback';
-import { Field, Input, NativeSelect } from '@/components/ui/input';
+import { Field, Input, NativeSelect, Textarea } from '@/components/ui/input';
 import { PageHeader } from '@/components/ui/page-header';
 import { Switch } from '@/components/ui/switch';
 import { api } from '@/lib/api';
@@ -14,12 +14,12 @@ import { useAuth } from '@/lib/auth';
 
 interface SettingItem {
   key: string;
-  group: 'company' | 'localization' | 'security' | 'booking';
+  group: 'company' | 'localization' | 'security' | 'booking' | 'pricing';
   readOnly: boolean;
   value: string | number | boolean;
 }
 
-const GROUPS = ['company', 'localization', 'booking', 'security'] as const;
+const GROUPS = ['company', 'localization', 'booking', 'pricing', 'security'] as const;
 
 export function SettingsPage() {
   const { t, i18n } = useTranslation();
@@ -60,6 +60,13 @@ export function SettingsPage() {
             <option value="ar">{t('locales.ar')}</option>
             <option value="en">{t('locales.en')}</option>
           </NativeSelect>
+        </Field>
+      );
+    }
+    if (s.key.startsWith('quotation.terms_')) {
+      return (
+        <Field key={s.key} id={id} label={t(`settings.keys.${s.key}`)} className="md:col-span-2">
+          <Textarea id={id} dir={s.key.endsWith('_en') ? 'ltr' : 'rtl'} value={String(v)} disabled={disabled} onChange={(e) => setDraft({ ...draft, [s.key]: e.target.value })} />
         </Field>
       );
     }

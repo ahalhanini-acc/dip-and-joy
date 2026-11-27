@@ -1,4 +1,4 @@
-import { CalendarDays, ClipboardList, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BookOpen, CalendarDays, ClipboardList, Package, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
 
 /** Central navigation config. Each entry is shown only if the user holds its permission key. */
 export interface NavItem {
@@ -23,6 +23,15 @@ export const NAV_SECTIONS: { label: string | null; items: NavItem[] }[] = [
   {
     label: 'nav.operations',
     items: [{ to: '/carts', label: 'nav.carts', icon: ShoppingCart, permission: 'carts.units.view' }],
+  },
+  {
+    label: 'nav.catalog',
+    items: [
+      { to: '/catalog/products', label: 'nav.products', icon: Package, permission: 'products.view' },
+      { to: '/catalog/recipes', label: 'nav.recipes', icon: BookOpen, permission: 'recipes.view' },
+      { to: '/catalog/packages', label: 'nav.packages', icon: Package, permission: 'packages.view' },
+      { to: '/approvals', label: 'nav.approvals', icon: BadgeCheck, permission: 'approvals.view' },
+    ],
   },
   {
     label: 'nav.administration',

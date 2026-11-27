@@ -10,10 +10,10 @@
  * - Bump PERMISSION_CATALOG_VERSION whenever keys are added or changed.
  */
 
-export const PERMISSION_CATALOG_VERSION = 2;
+export const PERMISSION_CATALOG_VERSION = 3;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
-export const CURRENT_PHASE = 2;
+export const CURRENT_PHASE = 3;
 
 export const PERMISSION_MODULES = {
   dashboard: { ar: 'لوحة التحكم', en: 'Dashboard' },
@@ -151,6 +151,7 @@ export const PERMISSIONS = [
   p('quotations.send', 'quotations', 3, 'إرسال عروض الأسعار وروابطها', 'Send quotations and links'),
   p('quotations.revise', 'quotations', 3, 'إنشاء نسخة معدلة من عرض السعر', 'Revise quotations'),
   p('approvals.view', 'approvals', 3, 'عرض طلبات الموافقة', 'View approval requests'),
+  p('pricing.taxes.manage', 'pricing', 3, 'إدارة نسب الضريبة', 'Manage tax rates', { sensitive: true }),
 
   // ───────────── Phase 4 — purchasing & warehouse ─────────────
   p('suppliers.view', 'suppliers', 4, 'عرض الموردين', 'View suppliers'),

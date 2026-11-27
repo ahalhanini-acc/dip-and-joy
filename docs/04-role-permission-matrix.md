@@ -2,7 +2,7 @@
 
 # Role & permission matrix
 
-Catalog version **2** · **166** keys · current phase **2** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
+Catalog version **3** · **167** keys · current phase **3** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
 
 These are the **default templates** seeded on first install. After that, role permissions live in the database and are edited in *Roles & permissions*; per-user grant/deny overrides are also supported. Every change is audited.
 
@@ -11,7 +11,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Role | Tier | Wildcard | Keys |
 |---|---|---|---|
 | Owner / Super Admin — المالك / المدير الأعلى | owner | yes | all (implicit) |
-| General Manager — المدير العام | manager | no | 164 |
+| General Manager — المدير العام | manager | no | 165 |
 | Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 37 |
 | Operations Manager — مدير العمليات | manager | no | 63 |
 | Warehouse Keeper — أمين المستودع | staff | no | 21 |
@@ -160,6 +160,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `pricing.discount.apply` | Apply discounts within limit / تطبيق خصومات ضمن الحد المسموح | 3 | ★ | ✅ | ✅ |  |  |  |  |  |  |  |
 | `pricing.discount.approve` | Approve discounts above limit / الموافقة على خصومات تتجاوز الحد | 3 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `pricing.low_margin.approve` | Approve low-margin pricing / الموافقة على هامش ربح منخفض | 3 | ★ | ✅ |  |  |  |  |  |  |  |  |
+| `pricing.taxes.manage` 🔒 | Manage tax rates / إدارة نسب الضريبة | 3 | ★ | ✅ |  |  |  |  |  |  |  |  |
 
 ## Quotations — عروض الأسعار
 

@@ -33,3 +33,21 @@ _Appended per phase below._
 | P2-8 | Calendar week start | Saturday · Sunday · Monday | **Saturday** | common in Jordan | Easy (one constant) |
 | P2-9 | Customer merge (`customers.merge`) | build now · later | **Later** — duplicates are prevented/warned; merge tool deferred | lower risk; no data loss | Medium |
 | P2-10 | CSV export safety | raw · escaped | **Formula-injection-safe CSV** (UTF-8 BOM for Excel/Arabic), audited, key `customers.export` | security | Easy |
+
+### Phase 3
+
+| # | Question | Options | Choice | Why | How hard to change |
+|---|---|---|---|---|---|
+| P3-1 | Quotation PDF | server-generated PDF · printable bilingual page (browser "Save as PDF") | **Printable page** `/quotations/:id/print` from the frozen snapshot | Arabic shaping/bidi in Worker PDF libraries is unreliable; browser print renders El Messiri correctly | Medium (add server PDF later) |
+| P3-2 | Tax rate | seed 16 % GST · seed nothing | **Seed nothing**; quotations use 0 % ("No tax") until a tax rate is created (new key `pricing.taxes.manage`, catalog v3) | spec §24: tax config must be reviewed by a qualified accountant | Easy — add a rate in Catalog → Taxes |
+| P3-3 | Labour hour cost / transport cost per event | invent defaults · 0 + warning | **0 with a visible warning** ("Labour hour cost is not set") until set in Settings → Pricing | never show invented costs | Easy |
+| P3-4 | Which cost bucket for a product | manual per product · by category | **By category code**: consumables/packaging → consumables, equipment → equipment, services → other, everything else → food | uses existing data | Easy |
+| P3-5 | Who may set prices by hand | anyone creating quotations · `pricing.override` | **`pricing.override`** for manual/combined methods and for changing a package's configured price; discounts need `pricing.discount.apply` | spec §10 step 4 | Easy — keys per role |
+| P3-6 | Approval thresholds | fixed · settings | **Settings**: discount > 10 % → `pricing.discount.approve`; margin < 20 % → `pricing.low_margin.approve`; requester can never approve own request | spec §15 | Easy |
+| P3-7 | New quotation version while one is out | keep both live · supersede | **Supersede** previous draft/sent versions; their public links stop working | one valid offer at a time | Medium |
+| P3-8 | Change after acceptance | block · revise | **Revise** (`quotations.revise` + reason) moves a confirmed/scheduled order back to "quotation prepared"; reservations are kept; customer must accept the new version | spec §16 | Medium |
+| P3-9 | Public link security | short token · 256-bit | **256-bit random token, only its SHA-256 stored**, expiry (setting, default 7 days), rate limits 60 views / 10 decisions per IP per 10 min; acceptance records name + IP + timestamp + version | spec §16, §33 | Easy |
+| P3-10 | Holds at acceptance | leave as holds · confirm | **Auto-confirm** order holds; expired holds re-reserved if still free; conflicts are logged on the order for staff | spec §10 step 6 | Medium |
+| P3-11 | Units & categories | empty · seeded | **Seed generic units** (g, kg, ml, l, pc, pack, box, hour; kg→g, l→ml) **and the spec's example categories** as editable reference data | spec §14 examples | Easy (edit/deactivate) |
+| P3-12 | WhatsApp sharing of quotations | official API now · manual `wa.me` link | **Manual share link** now; official API in Phase 8 | spec §28 (unconfigured → manual) | n/a |
+| P3-13 | Cost basis for estimates | standard cost · weighted average | **Product standard cost** now; switches to moving weighted average when Phase 4 inventory exists | WAC needs receipts | Medium |

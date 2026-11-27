@@ -39,7 +39,7 @@ export async function blockedWindow(tx: Tx, orderCartId: string): Promise<{ star
 }
 
 /** Release every active reservation of an order (cancellation, unit removal). */
-export async function releaseOrderReservations(tx: Tx, orderId: string, actorId: string, reason: string, onlyOrderCartIds?: string[]) {
+export async function releaseOrderReservations(tx: Tx, orderId: string, actorId: string | null, reason: string, onlyOrderCartIds?: string[]) {
   const conds = [eq(resourceReservations.orderId, orderId), inArray(resourceReservations.status, ['hold', 'confirmed'])];
   if (onlyOrderCartIds?.length) conds.push(inArray(resourceReservations.orderCartId, onlyOrderCartIds));
   return tx

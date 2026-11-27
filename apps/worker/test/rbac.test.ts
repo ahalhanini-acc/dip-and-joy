@@ -22,7 +22,8 @@ describe('route registry', () => {
       if (r.access.kind === 'permission') expect(PERMISSION_KEYS).toContain(r.access.key);
     }
     const publicRoutes = ROUTE_REGISTRY.filter((r) => r.access.kind === 'public').map((r) => `${r.method} ${r.path}`);
-    expect(publicRoutes.sort()).toEqual(['GET /api/health', 'POST /api/auth/login']);
+    // Explicit allowlist: any new public route must be added here deliberately.
+    expect(publicRoutes.sort()).toEqual(['GET /api/health', 'GET /api/public/quotations/:token', 'POST /api/auth/login', 'POST /api/public/quotations/:token/accept', 'POST /api/public/quotations/:token/reject']);
   });
 });
 

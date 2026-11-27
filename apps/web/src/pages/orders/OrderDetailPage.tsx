@@ -19,6 +19,7 @@ import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import { NotFoundPage } from '../StatusPages';
 import { CartsEditor, cartsPayload, type CartDraft } from './OrderCreatePage';
+import { OrderPricing } from './OrderPricing';
 
 export interface OrderDetail {
   id: string; reference: string; operationalStatus: string; financialStatus: string; rowVersion: number; inquiryId: string | null; customerId: string;
@@ -169,6 +170,8 @@ export function OrderDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      <OrderPricing order={o} onChanged={refresh} />
 
       <Card>
         <CardHeader><CardTitle>{t('orders.timeline')}</CardTitle></CardHeader>

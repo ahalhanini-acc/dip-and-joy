@@ -10,10 +10,13 @@ interface SettingDef<T extends z.ZodType> {
   readonly schema: T;
   readonly default: z.infer<T>;
   readonly readOnly?: boolean;
-  readonly group: 'company' | 'localization' | 'security' | 'booking';
+  readonly group: 'company' | 'localization' | 'security' | 'booking' | 'pricing';
 }
 
 const def = <T extends z.ZodType>(d: SettingDef<T>) => d;
+
+/** Non-negative JOD amount with up to 3 decimals, stored as a string (never a float). */
+const MONEY_SETTING_RE = /^\d{1,7}(\.\d{1,3})?$/;
 
 export const SETTINGS = {
   'company.name_ar': def({ group: 'company', schema: z.string().trim().min(1).max(120), default: 'DIP & JOY' }),
@@ -30,6 +33,16 @@ export const SETTINGS = {
   'booking.hold_minutes': def({ group: 'booking', schema: z.number().int().min(15).max(60 * 24 * 14), default: 1440 }),
   'booking.default_travel_minutes': def({ group: 'booking', schema: z.number().int().min(0).max(600), default: 60 }),
   'booking.extra_buffer_minutes': def({ group: 'booking', schema: z.number().int().min(0).max(600), default: 30 }),
+  'pricing.max_discount_percent': def({ group: 'pricing', schema: z.number().min(0).max(100), default: 10 }),
+  'pricing.min_margin_percent': def({ group: 'pricing', schema: z.number().min(0).max(99), default: 20 }),
+  'pricing.default_target_margin_percent': def({ group: 'pricing', schema: z.number().min(0).max(99), default: 40 }),
+  'pricing.default_deposit_percent': def({ group: 'pricing', schema: z.number().min(0).max(100), default: 0 }),
+  'pricing.labour_hour_cost': def({ group: 'pricing', schema: z.string().regex(MONEY_SETTING_RE), default: '0' }),
+  'pricing.transport_cost_per_trip': def({ group: 'pricing', schema: z.string().regex(MONEY_SETTING_RE), default: '0' }),
+  'pricing.minimum_booking_value': def({ group: 'pricing', schema: z.string().regex(MONEY_SETTING_RE), default: '0' }),
+  'quotation.validity_days': def({ group: 'pricing', schema: z.number().int().min(1).max(90), default: 7 }),
+  'quotation.terms_ar': def({ group: 'pricing', schema: z.string().max(4000), default: '' }),
+  'quotation.terms_en': def({ group: 'pricing', schema: z.string().max(4000), default: '' }),
   'security.session_idle_minutes': def({ group: 'security', schema: z.number().int().min(15).max(60 * 24 * 7), default: 720 }),
   'security.session_absolute_hours': def({ group: 'security', schema: z.number().int().min(1).max(24 * 30), default: 168 }),
   'security.login_max_failures': def({ group: 'security', schema: z.number().int().min(3).max(20), default: 5 }),

@@ -442,6 +442,15 @@ export function registerOrderRoutes(app: Hono<AppEnv>) {
     return c.json({ order: await orderDto(db, id, c.get('auth').actor) });
   });
 
+  /** Reopen an awaiting/accepted order for a revised quotation (material change → new acceptance, spec §16). */
+  route(app, 'POST', '/api/orders/:id/revise', perm('quotations.revise'), async (c) => {
+    const { reason } = await parseJson(c, reasonSchema);
+    const db = c.get('db');
+    const id = uuidParam(c, 'id');
+    await db.transaction((tx) => transitionOrder(c, tx, id, 'quotation_prepared', { reason }));
+    return c.json({ order: await orderDto(db, id, c.get('auth').actor) });
+  });
+
   route(app, 'POST', '/api/orders/:id/cancel', perm('orders.cancel'), async (c) => {
     const { reason } = await parseJson(c, reasonSchema);
     const db = c.get('db');

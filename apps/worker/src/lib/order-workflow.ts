@@ -57,8 +57,9 @@ export async function transitionOrder(
   const t = findTransition(order.operationalStatus, to);
   if (!t) throw new ApiError(409, 'INVALID_TRANSITION', { from: order.operationalStatus, to });
   if (t.systemOnly && !opts.system) throw new ApiError(409, 'INVALID_TRANSITION', { from: order.operationalStatus, to, systemOnly: true });
-  const actor = c.get('auth').actor;
-  if (!opts.system && !hasPermission(actor, t.permission)) throw forbidden('FORBIDDEN', { permission: t.permission });
+  // System transitions (e.g. customer acceptance via the public link) have no signed-in actor.
+  const actor = (c.get('auth') as AppEnv['Variables']['auth'] | undefined)?.actor ?? null;
+  if (!opts.system && (!actor || !hasPermission(actor, t.permission))) throw forbidden('FORBIDDEN', { permission: t.permission });
   if (t.reasonRequired && !(opts.reason && opts.reason.trim().length >= 3)) throw new ApiError(400, 'REASON_REQUIRED');
   for (const req of t.requires ?? []) {
     const check = PREREQUISITE_CHECKS[req];
@@ -75,8 +76,8 @@ export async function transitionOrder(
     })
     .where(eq(orders.id, order.id))
     .returning();
-  await tx.insert(orderStatusHistory).values({ orderId: order.id, kind: 'operational', fromStatus: order.operationalStatus, toStatus: to, changedBy: actor.userId, notes: opts.notes ?? null, reason: opts.reason ?? null });
-  if (to === 'cancelled') await releaseOrderReservations(tx, order.id, actor.userId, `order cancelled: ${opts.reason ?? ''}`.trim());
+  await tx.insert(orderStatusHistory).values({ orderId: order.id, kind: 'operational', fromStatus: order.operationalStatus, toStatus: to, changedBy: actor?.userId ?? null, notes: opts.notes ?? null, reason: opts.reason ?? null });
+  if (to === 'cancelled') await releaseOrderReservations(tx, order.id, actor?.userId ?? null, `order cancelled: ${opts.reason ?? ''}`.trim());
   await audit(c, { action: 'order.transition', entityType: 'order', entityId: order.id, summary: opts.reason, before: { status: order.operationalStatus }, after: { status: to }, metadata: { reference: order.reference } }, tx);
   return updated!;
 }

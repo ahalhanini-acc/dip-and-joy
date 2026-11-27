@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "count": 166,
+  "version": 3,
+  "count": 167,
   "keys": [
     "accounting.accounts.manage",
     "accounting.accounts.view",
@@ -102,6 +102,7 @@
     "pricing.discount.approve",
     "pricing.low_margin.approve",
     "pricing.override",
+    "pricing.taxes.manage",
     "pricing.view_costs",
     "pricing.view_margins",
     "products.manage",

@@ -12,7 +12,7 @@ import {
 } from '@dj/shared';
 import { eq, inArray, sql } from 'drizzle-orm';
 import type { Database } from './client';
-import { businessSettings, permissionCatalogVersions, permissions, rolePermissions, roles } from './schema';
+import { businessSettings, permissionCatalogVersions, permissions, productCategories, rolePermissions, roles, unitConversions, units } from './schema';
 
 export class CatalogShrinkError extends Error {}
 
@@ -121,11 +121,55 @@ export async function seedDefaultSettings(db: Database): Promise<number> {
   return inserted.length;
 }
 
+/**
+ * Generic measurement units, standard conversions and the example product categories named in spec §14.
+ * Reference data (editable/deactivatable by admins), inserted only if missing — never business data.
+ */
+const DEFAULT_UNITS = [
+  { code: 'g', nameAr: 'غرام', nameEn: 'Gram', dimension: 'mass' },
+  { code: 'kg', nameAr: 'كيلوغرام', nameEn: 'Kilogram', dimension: 'mass' },
+  { code: 'ml', nameAr: 'ملّيلتر', nameEn: 'Millilitre', dimension: 'volume' },
+  { code: 'l', nameAr: 'لتر', nameEn: 'Litre', dimension: 'volume' },
+  { code: 'pc', nameAr: 'قطعة', nameEn: 'Piece', dimension: 'count' },
+  { code: 'pack', nameAr: 'عبوة', nameEn: 'Pack', dimension: 'count' },
+  { code: 'box', nameAr: 'صندوق', nameEn: 'Box', dimension: 'count' },
+  { code: 'hour', nameAr: 'ساعة', nameEn: 'Hour', dimension: 'time' },
+] as const;
+const DEFAULT_CONVERSIONS = [
+  ['kg', 'g', '1000'],
+  ['l', 'ml', '1000'],
+] as const;
+const DEFAULT_CATEGORIES = [
+  ['chocolate', 'شوكولاتة', 'Chocolate'],
+  ['fruits', 'فواكه', 'Fruits'],
+  ['marshmallows', 'مارشميلو', 'Marshmallows'],
+  ['toppings', 'إضافات وتزيين', 'Toppings'],
+  ['consumables', 'مستهلكات', 'Consumables'],
+  ['packaging', 'تغليف', 'Packaging'],
+  ['equipment', 'معدات', 'Equipment'],
+  ['services', 'خدمات إضافية', 'Additional services'],
+] as const;
+
+export async function seedCatalogDefaults(db: Database) {
+  await db.insert(units).values(DEFAULT_UNITS.map((u) => ({ ...u }))).onConflictDoNothing();
+  const all = await db.select({ id: units.id, code: units.code }).from(units);
+  const id = (code: string) => all.find((u) => u.code === code)?.id;
+  for (const [from, to, factor] of DEFAULT_CONVERSIONS) {
+    const [f, t] = [id(from), id(to)];
+    if (f && t) await db.insert(unitConversions).values({ fromUnitId: f, toUnitId: t, factor }).onConflictDoNothing();
+  }
+  await db
+    .insert(productCategories)
+    .values(DEFAULT_CATEGORIES.map(([code, nameAr, nameEn], i) => ({ code, nameAr, nameEn, sortOrder: (i + 1) * 10 })))
+    .onConflictDoNothing();
+}
+
 /** Full reference-data sync used by `npm run db:seed` and by tests. Contains NO fake business data. */
 export async function syncReferenceData(db: Database) {
   const catalog = await syncPermissionCatalog(db);
   const rolesResult = await syncSystemRoles(db, catalog.added);
   const settingsInserted = await seedDefaultSettings(db);
+  await seedCatalogDefaults(db);
   return { ...catalog, rolesCreated: rolesResult.created, settingsInserted };
 }
 

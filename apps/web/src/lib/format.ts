@@ -1,4 +1,4 @@
-import { formatDate, formatDateTime, formatMoney, intlLocale } from '@dj/shared';
+import { formatDate, formatDateTime, formatMoney, formatTime, intlLocale } from '@dj/shared';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from './auth';
@@ -12,9 +12,10 @@ export function useFormat() {
   const timeZone = me?.settings.timezone ?? 'Asia/Amman';
   const dateTime = useCallback((v: string | Date | null | undefined) => (v ? formatDateTime(v, { locale, latinDigits, timeZone }) : '—'), [locale, latinDigits, timeZone]);
   const date = useCallback((v: string | Date | null | undefined) => (v ? formatDate(v, { locale, latinDigits, timeZone }) : '—'), [locale, latinDigits, timeZone]);
+  const time = useCallback((v: string | Date | null | undefined) => (v ? formatTime(v, { locale, latinDigits, timeZone }) : '—'), [locale, latinDigits, timeZone]);
   const number = useCallback((n: number) => new Intl.NumberFormat(intlLocale(locale, latinDigits)).format(n), [locale, latinDigits]);
   const money = useCallback((fils: bigint) => formatMoney(fils, { locale, latinDigits }), [locale, latinDigits]);
-  return { locale, dateTime, date, number, money };
+  return { locale, dateTime, date, time, number, money, timeZone };
 }
 
 /** Pick the localized name field of a bilingual record. */

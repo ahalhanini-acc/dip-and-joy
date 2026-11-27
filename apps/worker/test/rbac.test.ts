@@ -67,7 +67,7 @@ describe('backend permission enforcement (acceptance test 27)', () => {
         expect(denied, `${key}: ${r.method} ${r.path} → ${res.status}`).toBe(!guardedByKey);
       }
     }
-  });
+  }, 300_000); // ~keys × routes requests; grows every phase
 
   it('a per-user DENY override removes a role key immediately', async () => {
     const gm = await h.as('general_manager');

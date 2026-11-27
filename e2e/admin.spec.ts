@@ -49,7 +49,7 @@ test.describe('administration (owner)', () => {
     await expect(page.getByTestId('roles-list').locator('a')).toHaveCount(10);
     await page.getByRole('link', { name: /Driver/ }).click();
     await expect(page.locator('[data-key="dashboard.view"]')).toBeChecked();
-    await expect(page.getByText('Phase 2').first()).toBeVisible();
+    await expect(page.getByText(/^Phase \d+$/).first()).toBeVisible();
     await page.goBack();
     await page.getByRole('link', { name: /Owner \/ Super Admin/ }).click();
     await expect(page.getByText('The Owner implicitly holds every permission').first()).toBeVisible();

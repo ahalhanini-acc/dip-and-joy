@@ -10,7 +10,7 @@ interface SettingDef<T extends z.ZodType> {
   readonly schema: T;
   readonly default: z.infer<T>;
   readonly readOnly?: boolean;
-  readonly group: 'company' | 'localization' | 'security';
+  readonly group: 'company' | 'localization' | 'security' | 'booking';
 }
 
 const def = <T extends z.ZodType>(d: SettingDef<T>) => d;
@@ -27,6 +27,9 @@ export const SETTINGS = {
   'localization.timezone': def({ group: 'localization', schema: z.literal(DEFAULT_TIMEZONE), default: DEFAULT_TIMEZONE, readOnly: true }),
   'localization.currency': def({ group: 'localization', schema: z.literal('JOD'), default: 'JOD', readOnly: true }),
   'localization.currency_decimals': def({ group: 'localization', schema: z.literal(3), default: 3, readOnly: true }),
+  'booking.hold_minutes': def({ group: 'booking', schema: z.number().int().min(15).max(60 * 24 * 14), default: 1440 }),
+  'booking.default_travel_minutes': def({ group: 'booking', schema: z.number().int().min(0).max(600), default: 60 }),
+  'booking.extra_buffer_minutes': def({ group: 'booking', schema: z.number().int().min(0).max(600), default: 30 }),
   'security.session_idle_minutes': def({ group: 'security', schema: z.number().int().min(15).max(60 * 24 * 7), default: 720 }),
   'security.session_absolute_hours': def({ group: 'security', schema: z.number().int().min(1).max(24 * 30), default: 168 }),
   'security.login_max_failures': def({ group: 'security', schema: z.number().int().min(3).max(20), default: 5 }),

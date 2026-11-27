@@ -1,4 +1,4 @@
-import { History, LayoutDashboard, ScrollText, Settings, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ClipboardList, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
 
 /** Central navigation config. Each entry is shown only if the user holds its permission key. */
 export interface NavItem {
@@ -12,13 +12,28 @@ export interface NavItem {
 export const NAV_SECTIONS: { label: string | null; items: NavItem[] }[] = [
   { label: null, items: [{ to: '/', label: 'nav.dashboard', icon: LayoutDashboard, permission: 'dashboard.view', end: true }] },
   {
+    label: 'nav.sales',
+    items: [
+      { to: '/customers', label: 'nav.customers', icon: UserRound, permission: 'customers.view' },
+      { to: '/inquiries', label: 'nav.inquiries', icon: MessagesSquare, permission: 'inquiries.view' },
+      { to: '/orders', label: 'nav.orders', icon: ClipboardList, permission: 'orders.view' },
+      { to: '/calendar', label: 'nav.calendar', icon: CalendarDays, permission: 'calendar.view' },
+    ],
+  },
+  {
+    label: 'nav.operations',
+    items: [{ to: '/carts', label: 'nav.carts', icon: ShoppingCart, permission: 'carts.units.view' }],
+  },
+  {
     label: 'nav.administration',
     items: [
       { to: '/admin/users', label: 'nav.users', icon: Users, permission: 'users.view' },
       { to: '/admin/roles', label: 'nav.roles', icon: ShieldCheck, permission: 'roles.view' },
       { to: '/admin/audit', label: 'nav.auditLog', icon: ScrollText, permission: 'audit.view' },
       { to: '/admin/login-history', label: 'nav.loginHistory', icon: History, permission: 'login_history.view' },
+      { to: '/admin/lookups', label: 'nav.lookups', icon: ListChecks, permission: 'lookups.manage' },
       { to: '/admin/settings', label: 'nav.settings', icon: Settings, permission: 'settings.view' },
     ],
   },
 ];
+

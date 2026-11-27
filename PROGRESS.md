@@ -7,9 +7,9 @@ Hard rules: never connect to production · never deploy · never print/commit se
 
 | Phase | State | Commit | CI |
 |---|---|---|---|
-| 1 Foundation | ✅ approved | 6ba3316 + housekeeping | pending first run |
-| 2 CRM & booking | ⏳ next | | |
-| 3 Catalog, pricing, quotations | ⏳ | | |
+| 1 Foundation | ✅ approved | 6ba3316, d…housekeeping | ✅ green |
+| 2 CRM & booking | ✅ done | (this commit) | see below |
+| 3 Catalog, pricing, quotations | ⏳ next | | |
 | 4 Purchasing & inventory | ⏳ | | |
 | 5 Event execution | ⏳ | | |
 | 6 Accounting & billing | ⏳ | | |
@@ -20,7 +20,7 @@ Hard rules: never connect to production · never deploy · never print/commit se
 
 ## Current step
 
-Housekeeping after Phase 1 approval (B2 applied on dev, spec copied, plan written) → push → CI.
+Phase 2 committed → start Phase 3 (re-read spec §14–16).
 
 ## BLOCKED
 

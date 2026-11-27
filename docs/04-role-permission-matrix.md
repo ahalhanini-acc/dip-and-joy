@@ -2,7 +2,7 @@
 
 # Role & permission matrix
 
-Catalog version **1** · **165** keys · current phase **1** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
+Catalog version **2** · **166** keys · current phase **2** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
 
 These are the **default templates** seeded on first install. After that, role permissions live in the database and are edited in *Roles & permissions*; per-user grant/deny overrides are also supported. Every change is audited.
 
@@ -11,9 +11,9 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Role | Tier | Wildcard | Keys |
 |---|---|---|---|
 | Owner / Super Admin — المالك / المدير الأعلى | owner | yes | all (implicit) |
-| General Manager — المدير العام | manager | no | 163 |
+| General Manager — المدير العام | manager | no | 164 |
 | Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 37 |
-| Operations Manager — مدير العمليات | manager | no | 62 |
+| Operations Manager — مدير العمليات | manager | no | 63 |
 | Warehouse Keeper — أمين المستودع | staff | no | 21 |
 | Accountant — المحاسب | staff | no | 51 |
 | HR Officer — مسؤول الموارد البشرية | staff | no | 18 |
@@ -65,6 +65,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | `settings.view` | View system settings / عرض إعدادات النظام | 1 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `settings.edit` 🔒 | Edit system settings / تعديل إعدادات النظام | 1 | ★ | ✅ |  |  |  |  |  |  |  |  |
+| `lookups.manage` | Manage reference lists (event types, transport zones) / إدارة القوائم المرجعية (أنواع المناسبات ومناطق النقل) | 2 | ★ | ✅ |  | ✅ |  |  |  |  |  |  |
 
 ## Customers — العملاء
 

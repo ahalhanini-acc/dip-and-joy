@@ -130,6 +130,7 @@ export const ROLE_TEMPLATES: readonly RoleTemplate[] = [
       'assets.view',
       'assets.maintenance.manage',
       'tasks.*',
+      'lookups.manage',
       'feedback.view',
       'complaints.*',
       'reports.operations.view',

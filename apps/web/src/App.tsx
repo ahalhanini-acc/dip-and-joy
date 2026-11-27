@@ -19,6 +19,16 @@ import { SettingsPage } from '@/pages/settings/SettingsPage';
 import { ForbiddenPage, NotFoundPage } from '@/pages/StatusPages';
 import { UserDetailPage } from '@/pages/users/UserDetailPage';
 import { UsersListPage } from '@/pages/users/UsersListPage';
+import { CalendarPage } from '@/pages/calendar/CalendarPage';
+import { CartsPage } from '@/pages/carts/CartsPage';
+import { CustomerDetailPage } from '@/pages/customers/CustomerDetailPage';
+import { CustomersListPage } from '@/pages/customers/CustomersListPage';
+import { InquiriesListPage } from '@/pages/inquiries/InquiriesListPage';
+import { InquiryDetailPage } from '@/pages/inquiries/InquiryDetailPage';
+import { OrderCreatePage } from '@/pages/orders/OrderCreatePage';
+import { OrderDetailPage } from '@/pages/orders/OrderDetailPage';
+import { OrdersListPage } from '@/pages/orders/OrdersListPage';
+import { LookupsPage } from '@/pages/settings/LookupsPage';
 
 function FullScreenLoader() {
   const { t } = useTranslation();
@@ -84,6 +94,37 @@ const router = createBrowserRouter([
     handle: { crumb: 'nav.dashboard' },
     children: [
       { index: true, element: <Guard permission="dashboard.view"><DashboardPage /></Guard> },
+      {
+        path: 'customers',
+        handle: { crumb: 'nav.customers' },
+        element: <Outlet />,
+        children: [
+          { index: true, element: <Guard permission="customers.view"><CustomersListPage /></Guard> },
+          { path: ':id', handle: { crumb: 'common.details' }, element: <Guard permission="customers.view"><CustomerDetailPage /></Guard> },
+        ],
+      },
+      {
+        path: 'inquiries',
+        handle: { crumb: 'nav.inquiries' },
+        element: <Outlet />,
+        children: [
+          { index: true, element: <Guard permission="inquiries.view"><InquiriesListPage /></Guard> },
+          { path: ':id', handle: { crumb: 'common.details' }, element: <Guard permission="inquiries.view"><InquiryDetailPage /></Guard> },
+        ],
+      },
+      {
+        path: 'orders',
+        handle: { crumb: 'nav.orders' },
+        element: <Outlet />,
+        children: [
+          { index: true, element: <Guard permission="orders.view"><OrdersListPage /></Guard> },
+          { path: 'new', handle: { crumb: 'nav.newOrder' }, element: <Guard permission="orders.create"><OrderCreatePage /></Guard> },
+          { path: ':id', handle: { crumb: 'common.details' }, element: <Guard permission="orders.view"><OrderDetailPage /></Guard> },
+        ],
+      },
+      { path: 'calendar', handle: { crumb: 'nav.calendar' }, element: <Guard permission="calendar.view"><CalendarPage /></Guard> },
+      { path: 'carts', handle: { crumb: 'nav.carts' }, element: <Guard permission="carts.units.view"><CartsPage /></Guard> },
+      { path: 'admin/lookups', handle: { crumb: 'nav.lookups' }, element: <Guard permission="lookups.manage"><LookupsPage /></Guard> },
       {
         path: 'admin/users',
         handle: { crumb: 'nav.users' },

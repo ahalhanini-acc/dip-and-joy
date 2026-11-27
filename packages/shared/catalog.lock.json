@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "count": 165,
+  "version": 2,
+  "count": 166,
   "keys": [
     "accounting.accounts.manage",
     "accounting.accounts.view",
@@ -76,6 +76,7 @@
     "leave.approve",
     "leave.request",
     "login_history.view",
+    "lookups.manage",
     "notifications.delivery_logs.view",
     "notifications.whatsapp.configure",
     "notifications.whatsapp.send",

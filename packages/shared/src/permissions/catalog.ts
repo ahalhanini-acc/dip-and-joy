@@ -10,10 +10,10 @@
  * - Bump PERMISSION_CATALOG_VERSION whenever keys are added or changed.
  */
 
-export const PERMISSION_CATALOG_VERSION = 1;
+export const PERMISSION_CATALOG_VERSION = 2;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
-export const CURRENT_PHASE = 1;
+export const CURRENT_PHASE = 2;
 
 export const PERMISSION_MODULES = {
   dashboard: { ar: 'لوحة التحكم', en: 'Dashboard' },
@@ -129,6 +129,7 @@ export const PERMISSIONS = [
   p('orders.transition', 'orders', 2, 'نقل الطلب بين المراحل', 'Move orders through workflow stages'),
   p('orders.reschedule', 'orders', 2, 'إعادة جدولة الطلبات', 'Reschedule orders'),
   p('orders.cancel', 'orders', 2, 'إلغاء الطلبات', 'Cancel orders'),
+  p('lookups.manage', 'settings', 2, 'إدارة القوائم المرجعية (أنواع المناسبات ومناطق النقل)', 'Manage reference lists (event types, transport zones)'),
 
   // ───────────── Phase 3 — products, packages, recipes, pricing, quotations ─────────────
   p('products.view', 'products', 3, 'عرض المنتجات', 'View products'),

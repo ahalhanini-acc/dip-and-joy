@@ -5,6 +5,8 @@ import { ApiError, redact } from './lib/errors';
 import { csrfGuard, requestMeta, securityHeaders } from './middleware/security';
 import { registerAuditRoutes } from './routes/audit';
 import { registerAuthRoutes } from './routes/auth';
+import { registerCrmRoutes } from './routes/crm';
+import { registerOrderRoutes } from './routes/orders';
 import { registerRoleRoutes } from './routes/roles';
 import { registerSettingsRoutes } from './routes/settings';
 import { registerSystemRoutes } from './routes/system';
@@ -20,7 +22,8 @@ function mapDatabaseError(err: unknown): ApiError | null {
   const e = err as { code?: string; cause?: { code?: string } };
   const code = e?.code ?? e?.cause?.code;
   if (code === '23505') return new ApiError(409, 'CONFLICT');
-  if (code === '23P01' || code === '23503' || code === '23514' || code === '23001') return new ApiError(409, 'CONFLICT');
+  if (code === '23P01') return new ApiError(409, 'RESOURCE_CONFLICT');
+  if (code === '23503' || code === '23514' || code === '23001') return new ApiError(409, 'CONFLICT');
   return null;
 }
 
@@ -51,6 +54,8 @@ export function createApp(deps: AppDeps) {
   registerRoleRoutes(app);
   registerAuditRoutes(app);
   registerSettingsRoutes(app);
+  registerCrmRoutes(app);
+  registerOrderRoutes(app);
 
   app.notFound((c) => c.json({ error: { code: 'NOT_FOUND' } }, 404));
 

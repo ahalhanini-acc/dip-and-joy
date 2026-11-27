@@ -1,3 +1,4 @@
+import { CURRENT_PHASE, PERMISSIONS } from '@dj/shared';
 import { auditLogs } from '@dj/db';
 import { desc, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -81,8 +82,8 @@ describe('catalog & roles API', () => {
   it('exposes the full catalog with phase/active flags and the 10 roles', async () => {
     const owner = await h.as('owner');
     const cat = await owner.call('GET', '/api/permissions');
-    expect(cat.json.items.length).toBe(165);
-    expect(cat.json.items.filter((p: { active: boolean }) => p.active).length).toBe(15);
+    expect(cat.json.items.length).toBe(PERMISSIONS.length);
+    expect(cat.json.items.filter((p: { active: boolean }) => p.active).length).toBe(PERMISSIONS.filter((p) => p.phase <= CURRENT_PHASE).length);
     const roles = await owner.call('GET', '/api/roles');
     expect(roles.json.items).toHaveLength(10);
     expect(roles.json.items.find((r: { key: string }) => r.key === 'owner').canEdit).toBe(false);

@@ -53,7 +53,7 @@ export async function setup() {
     }
     const res = await app.request(`${BASE}${path}`, { method, headers, body });
     const text = await res.text();
-    let json: any = null;
+    let json: any;
     try {
       json = text ? JSON.parse(text) : null;
     } catch {

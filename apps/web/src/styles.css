@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+/* El Messiri — variable (wght 400–700), Arabic + Latin subsets: all UI text and headings. */
+@import '@fontsource-variable/el-messiri/wght.css';
+/* Fraunces — VARIABLE italic with the opsz (optical size) + wght axes. Brand name / short English words ONLY. */
+@import '@fontsource-variable/fraunces/opsz-italic.css';
+
+/*
+ * DIP & JOY design tokens (exact brand values). Components use the semantic tokens below,
+ * never raw hex values, so the theme stays configurable.
+ */
+@theme {
+  /* Brand palette */
+  --color-cream: #fbf6ef;
+  --color-rose: #f2d4cf;
+  --color-berry: #8e2c48;
+  --color-berry-dark: #6e1f36;
+  --color-ink: #2b2a33;
+  --color-pistachio: #a9bb8e;
+  --color-wood-light: #c9a27a;
+  --color-wood-dark: #9c7450;
+
+  /* Semantic tokens */
+  --color-background: var(--color-cream);
+  --color-foreground: var(--color-ink);
+  --color-surface: #ffffff;
+  --color-surface-soft: var(--color-rose);
+  --color-primary: var(--color-berry);
+  --color-primary-hover: var(--color-berry-dark);
+  --color-primary-foreground: var(--color-cream);
+  --color-heading: var(--color-berry);
+  --color-accent: var(--color-pistachio);
+  --color-muted: #f4ece2;
+  --color-muted-foreground: #6b6873;
+  --color-border: #e8dccf;
+  --color-input: #dccdbd;
+  --color-ring: var(--color-berry);
+  --color-success: #5f7a3d;
+  --color-success-soft: #e9efe0;
+  --color-warning: #9c7450;
+  --color-warning-soft: #f6ecdf;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe9e7;
+  --color-sidebar: #f7efe4;
+
+  --font-sans: 'El Messiri Variable', 'El Messiri', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font-brand: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+
+  --shadow-card: 0 1px 2px rgb(43 42 51 / 0.04), 0 4px 16px rgb(142 44 72 / 0.06);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    min-height: 100dvh;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-heading font-semibold;
+    line-height: 1.3;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  /* Numbers, e-mails, IPs and codes stay LTR inside RTL text. */
+  .ltr-data {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+@utility font-brand {
+  font-family: var(--font-brand);
+  font-style: italic;
+  font-optical-sizing: auto;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

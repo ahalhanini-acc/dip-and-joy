@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Permission catalog guard (never shrinks)
+        run: npm run check:catalog
+      - name: Unit + integration tests (PGlite, no secrets)
+        run: npm test
+      - name: Build PWA
+        run: npm run build
+      - name: Worker bundle check (dry run, no deploy)
+        run: npx wrangler deploy --dry-run --env "" --outdir .wrangler/dry-run
+
+  # E2E needs a Neon branch. Run it only when the owner has configured the CI_DATABASE_URL secret
+  # for a dedicated, disposable CI branch. Migrations are NEVER applied to production by CI.
+  # e2e:
+  #   needs: verify
+  #   if: ${{ secrets.CI_DATABASE_URL != '' }}
+  #   ...

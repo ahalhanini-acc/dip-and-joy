@@ -1,0 +1,122 @@
+import { useEffect, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { Toaster } from 'sonner';
+import { AppShell } from '@/components/layout/AppShell';
+import { Spinner } from '@/components/ui/spinner';
+import { setLocale, storedLocale } from '@/i18n';
+import { useAuth } from '@/lib/auth';
+import { AccountPage } from '@/pages/account/AccountPage';
+import { AuditLogPage } from '@/pages/audit/AuditLogPage';
+import { LoginHistoryPage } from '@/pages/audit/LoginHistoryPage';
+import { ChangePasswordPage } from '@/pages/ChangePasswordPage';
+import { DashboardPage } from '@/pages/DashboardPage';
+import { LoginPage } from '@/pages/LoginPage';
+import { RoleDetailPage } from '@/pages/roles/RoleDetailPage';
+import { RolesListPage } from '@/pages/roles/RolesListPage';
+import { SettingsPage } from '@/pages/settings/SettingsPage';
+import { ForbiddenPage, NotFoundPage } from '@/pages/StatusPages';
+import { UserDetailPage } from '@/pages/users/UserDetailPage';
+import { UsersListPage } from '@/pages/users/UsersListPage';
+
+function FullScreenLoader() {
+  const { t } = useTranslation();
+  return (
+    <div className="flex min-h-dvh items-center justify-center">
+      <Spinner label={t('common.loading')} className="size-6 text-berry" />
+    </div>
+  );
+}
+
+/** Requires a session. Forces the password change flow when the server says so. */
+function RequireAuth({ children, passwordChangeRoute = false }: { children: ReactNode; passwordChangeRoute?: boolean }) {
+  const { me, loading } = useAuth();
+  const location = useLocation();
+  useEffect(() => {
+    // First visit on this device: adopt the user's profile language.
+    if (me && !storedLocale()) void setLocale(me.user.locale);
+  }, [me]);
+  if (loading) return <FullScreenLoader />;
+  if (!me) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  if (me.user.mustChangePassword && !passwordChangeRoute) return <Navigate to="/change-password" replace />;
+  if (!me.user.mustChangePassword && passwordChangeRoute) return <Navigate to="/" replace />;
+  return <>{children}</>;
+}
+
+function PublicOnly({ children }: { children: ReactNode }) {
+  const { me, loading } = useAuth();
+  if (loading) return <FullScreenLoader />;
+  if (me) return <Navigate to={me.user.mustChangePassword ? '/change-password' : '/'} replace />;
+  return <>{children}</>;
+}
+
+/** UI-level gate (the API independently enforces the same key). */
+function Guard({ permission, children }: { permission: string; children: ReactNode }) {
+  const { can } = useAuth();
+  return can(permission) ? <>{children}</> : <ForbiddenPage />;
+}
+
+const router = createBrowserRouter([
+  {
+    path: '/login',
+    element: (
+      <PublicOnly>
+        <LoginPage />
+      </PublicOnly>
+    ),
+  },
+  {
+    path: '/change-password',
+    element: (
+      <RequireAuth passwordChangeRoute>
+        <ChangePasswordPage />
+      </RequireAuth>
+    ),
+  },
+  {
+    path: '/',
+    element: (
+      <RequireAuth>
+        <AppShell />
+      </RequireAuth>
+    ),
+    handle: { crumb: 'nav.dashboard' },
+    children: [
+      { index: true, element: <Guard permission="dashboard.view"><DashboardPage /></Guard> },
+      {
+        path: 'admin/users',
+        handle: { crumb: 'nav.users' },
+        element: <Outlet />,
+        children: [
+          { index: true, element: <Guard permission="users.view"><UsersListPage /></Guard> },
+          { path: ':id', handle: { crumb: 'common.details' }, element: <Guard permission="users.view"><UserDetailPage /></Guard> },
+        ],
+      },
+      {
+        path: 'admin/roles',
+        handle: { crumb: 'nav.roles' },
+        element: <Outlet />,
+        children: [
+          { index: true, element: <Guard permission="roles.view"><RolesListPage /></Guard> },
+          { path: ':id', handle: { crumb: 'common.details' }, element: <Guard permission="roles.view"><RoleDetailPage /></Guard> },
+        ],
+      },
+      { path: 'admin/audit', handle: { crumb: 'nav.auditLog' }, element: <Guard permission="audit.view"><AuditLogPage /></Guard> },
+      { path: 'admin/login-history', handle: { crumb: 'nav.loginHistory' }, element: <Guard permission="login_history.view"><LoginHistoryPage /></Guard> },
+      { path: 'admin/settings', handle: { crumb: 'nav.settings' }, element: <Guard permission="settings.view"><SettingsPage /></Guard> },
+      { path: 'account', handle: { crumb: 'nav.account' }, element: <AccountPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+]);
+
+export function App() {
+  const { i18n } = useTranslation();
+  return (
+    <>
+      <RouterProvider router={router} />
+      <Toaster position={i18n.dir() === 'rtl' ? 'top-left' : 'top-right'} dir={i18n.dir()} richColors closeButton />
+    </>
+  );
+}

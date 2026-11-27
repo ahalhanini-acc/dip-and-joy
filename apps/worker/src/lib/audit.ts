@@ -17,12 +17,7 @@ export interface AuditEntry {
 /** Append-only audit record. Never include passwords, tokens or secrets in before/after/metadata. */
 export async function audit(c: Context<AppEnv>, entry: AuditEntry, executor?: Executor) {
   const db = executor ?? c.get('db');
-  let actorUserId: string | null = null;
-  try {
-    actorUserId = c.get('auth')?.user.id ?? null;
-  } catch {
-    actorUserId = null;
-  }
+  const actorUserId = c.get('auth')?.user.id ?? null;
   await db.insert(auditLogs).values({
     actorUserId,
     action: entry.action,

@@ -1,0 +1,6 @@
+{
+  "packages/shared/src/money/money.ts": "472038959ed7fbb4378323cbba4285326c7781a0eec5fb7b9e447126318fea1b",
+  "packages/shared/src/crypto/crypto.ts": "4d140e147a24d526f1fe70d564a52285dce5b7c669513959150dc76a2981bd7d",
+  "packages/shared/src/permissions/policy.ts": "eba21fe94e717e6a9b20026f4ebd80a29d95b249a6aaf4e72d8c2573ed4a53e6",
+  "packages/db/migrations/0008_integrity_guards.sql": "f9381c198bdd7b798e4480ae7e71b9f30c897d52de74d5978ed4f3dfa3476432"
+}

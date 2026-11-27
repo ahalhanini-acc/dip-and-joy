@@ -1,42 +1,40 @@
 # PROJECT_STATUS — DIP & JOY
 
-_Last updated: 2026-11-27 · Phase 1 · state: **code complete, awaiting migration approval for the Neon dev branch**_
+_Last updated: 2026-11-27 · **Phase 1 complete — awaiting owner approval to start Phase 2**_
 
-Legend: ✅ implemented & tested · 🟡 implemented, verification pending · ⏳ pending (this phase) · ⛔ externally blocked · 📋 later phase
+Legend: ✅ implemented & tested · ⏳ pending · ⛔ externally blocked · 📋 later phase
 
 ## Phase 1 — foundation
 
 | Area | Status | Notes |
 |---|---|---|
-| Repository, monorepo, `.gitignore` before first commit, `.dev.vars.example` | ✅ | npm workspaces; secrets never committed |
-| Docs (SRS, architecture/ERD, schema plan, matrix, workflow, posting, screens, roadmap, testing, deployment, backup), `CLAUDE.md` with Section 0 | ✅ | matrix/tables/API docs generated from code |
-| Full database schema — 133 tables, 65 enums, 9 migrations + DOWN files | ✅ on PGlite · ⏳ on Neon dev | **awaiting owner review of the SQL** before applying |
-| DB integrity guards (overlap exclusion, append-only, balanced posting, closed periods) | ✅ on PGlite · ⏳ on Neon dev | |
-| Guarded migration tooling (status / dry-run / apply / rollback-last / drift) | 🟡 | needs `.dev.vars` to run against Neon |
-| Authentication (sessions, lockout, rate limit, forced password change, revocation, login history) | ✅ | |
-| 10 roles + 165-key permission catalog, backend enforcement, Section 0.3 rules | ✅ | |
-| Admin UI: users, roles matrix, overrides, sessions, audit log, login history, settings, account | ✅ build/typecheck · 🟡 E2E | |
-| Arabic (default, RTL) + English (LTR), JOD 3dp, Asia/Amman | ✅ | |
-| Design system (brand tokens, El Messiri, Fraunces Italic variable opsz), collapsible sidebar, PWA shell | ✅ | |
-| CI workflow | ✅ written · ⏳ first run on GitHub | not pushed (owner instruction) |
-| Playwright E2E | 🟡 written | runs after migrations are applied to dev |
+| Repository, monorepo, `.gitignore` before first commit, `.dev.vars.example` | ✅ | secrets never committed (staged-file scan each commit) |
+| Docs + `CLAUDE.md` (Section 0 verbatim) | ✅ | matrix / tables / API docs generated from code |
+| Database schema — 133 tables, 65 enums, 19 triggers, 9 migrations + DOWN files | ✅ | **applied to Neon dev** after owner SQL approval; dry-run (up→verify→down→verify→rollback) clean; drift: none |
+| Reference data on dev | ✅ | 165 permission keys, 10 roles, 15 settings, bootstrap Owner (must change password), 5 DEV-ONLY E2E accounts |
+| Authentication, sessions, lockout, rate limit, forced password change, revocation, login history | ✅ | |
+| 10 roles + permission catalog enforced in the backend, Section 0.3 rules | ✅ | |
+| Admin UI, Arabic RTL / English LTR, design system, collapsible sidebar, PWA shell | ✅ | |
+| CI workflow | ✅ written · ⏳ first GitHub run | not pushed (owner instruction) |
 
-## Test results (latest local run)
+## Test results (2026-11-27)
 
-- Vitest: **111 passed, 0 failed** (11 files: shared 38 · db 17 · worker API 49 · web i18n 7)
-- Typecheck: pass (all 4 workspaces) · ESLint: pass · Catalog guard: 165 keys, no removals · Smoke: pass (live 401 + drift parts skipped until a server/DB is available)
-- Playwright: **not yet run** (requires Neon dev)
+| Suite | Result |
+|---|---|
+| Vitest (unit + PGlite integration) | **111 / 111 passed**. One intermittent failure seen once under heavy machine load (run 2.4× slower than normal); not reproduced in 4 later runs. Likely cause: a test that builds its own database hit the 30 s timeout — that test now has a 120 s budget. |
+| Playwright E2E (system Chrome, `wrangler dev` + Neon dev) | **13 / 13 passed** (desktop 11, mobile 2) |
+| Smoke (live) | pass: build + bundle hashes, 165 keys, critical functions unchanged, **29/29 protected routes → 401 unauthenticated**, no schema drift |
+| Typecheck / lint / catalog guard | pass |
 
 ## Externally blocked / owner actions
 
-- ⛔ `.dev.vars` with the Neon **dev** pooled `DATABASE_URL` (owner to provide)
-- ⛔ Restore test of a Neon backup (needs owner's Neon access) — see `docs/backup-and-recovery.md`
-- ⛔ Owner account security: 2FA on GitHub / Neon / Cloudflare, login alerts
+- ⛔ Restore test of a Neon backup (owner's Neon access) — `docs/backup-and-recovery.md`
+- ⛔ 2FA on GitHub / Neon / Cloudflare, login alerts (owner)
 - ⛔ Official logo (temporary wordmark in use)
 - ⛔ Email provider for self-service password reset (admin reset implemented)
+- ⏳ Push to GitHub and first CI run (awaiting owner instruction)
 
 ## Next steps
 
-1. Owner reviews migration SQL and provides `.dev.vars` → dry-run → apply to dev → seed → bootstrap owner → drift check.
-2. Run Playwright E2E, fix anything found, finalize this file, commit.
-3. Phase 1 report → owner approval → Phase 2.
+1. Owner decides the open decisions in the Phase 1 report.
+2. On approval: push (if instructed) and start Phase 2 (CRM, inquiries, customers, carts, calendar, booking engine).

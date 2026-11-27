@@ -25,12 +25,13 @@
     "db:generate": "npm run generate -w @dj/db",
     "db:status": "npm run status -w @dj/db",
     "db:dry-run": "npm run dry-run -w @dj/db",
-    "db:migrate": "npm run migrate -w @dj/db",
+    "db:migrate": "npm run migrate -w @dj/db --",
     "db:seed": "npm run seed -w @dj/db",
     "db:seed:e2e": "npm run seed:e2e -w @dj/db",
     "db:bootstrap-owner": "npm run bootstrap-owner -w @dj/db",
     "db:drift": "npm run drift -w @dj/db",
-    "docs:generate": "tsx scripts/gen-docs.mts"
+    "docs:generate": "tsx scripts/gen-docs.mts",
+    "db:rollback-last": "npm run rollback-last -w @dj/db --"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

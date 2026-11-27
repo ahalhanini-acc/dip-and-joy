@@ -116,7 +116,7 @@ describe('Section 0.3 — owner-only control of privileged accounts', () => {
     } finally {
       await fresh.close();
     }
-  });
+  }, 120_000); // creates its own fresh database inside the test
 });
 
 describe('no privilege escalation', () => {

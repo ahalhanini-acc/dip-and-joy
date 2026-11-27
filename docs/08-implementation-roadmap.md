@@ -4,7 +4,7 @@ Each phase: working tested code → `PROJECT_STATUS.md` updated → commit (and 
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Architecture, repository, full database schema, authentication, 10 roles + permission catalog, localization, design system, PWA shell | **Implemented — awaiting owner approval** |
+| 1 | Architecture, repository, full database schema, authentication, 10 roles + permission catalog, localization, design system, PWA shell | **Complete (dev) — awaiting owner approval** |
 | 2 | CRM, inquiries, customers, cart management, calendar, booking engine (order state machine start) | Not started |
 | 3 | Products, packages, recipes, costing, pricing engine, quotations & customer approval | Not started |
 | 4 | Purchasing, warehouse, stock movements, inventory reservations | Not started |

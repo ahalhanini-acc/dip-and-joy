@@ -30,6 +30,9 @@ import { OrderDetailPage } from '@/pages/orders/OrderDetailPage';
 import { OrdersListPage } from '@/pages/orders/OrdersListPage';
 import { LookupsPage } from '@/pages/settings/LookupsPage';
 import { ApprovalsPage } from '@/pages/approvals/ApprovalsPage';
+import { InventoryPage } from '@/pages/inventory/InventoryPage';
+import { PurchasingPage } from '@/pages/purchasing/PurchasingPage';
+import { SuppliersPage } from '@/pages/purchasing/SuppliersPage';
 import { ProductsPage } from '@/pages/catalog/ProductsPage';
 import { PackagesPage, RecipesPage } from '@/pages/catalog/VersionedCatalog';
 import { PublicQuotationPage } from '@/pages/quotes/PublicQuotationPage';
@@ -135,6 +138,9 @@ const router = createBrowserRouter([
       { path: 'catalog/products', handle: { crumb: 'nav.products' }, element: <Guard permission="products.view"><ProductsPage /></Guard> },
       { path: 'catalog/recipes', handle: { crumb: 'nav.recipes' }, element: <Guard permission="recipes.view"><RecipesPage /></Guard> },
       { path: 'catalog/packages', handle: { crumb: 'nav.packages' }, element: <Guard permission="packages.view"><PackagesPage /></Guard> },
+      { path: 'inventory', handle: { crumb: 'nav.inventory' }, element: <Guard permission="inventory.view"><InventoryPage /></Guard> },
+      { path: 'purchasing', handle: { crumb: 'nav.purchasing' }, element: <Guard permission="purchasing.view"><PurchasingPage /></Guard> },
+      { path: 'suppliers', handle: { crumb: 'nav.suppliers' }, element: <Guard permission="suppliers.view"><SuppliersPage /></Guard> },
       { path: 'approvals', handle: { crumb: 'nav.approvals' }, element: <Guard permission="approvals.view"><ApprovalsPage /></Guard> },
       { path: 'admin/lookups', handle: { crumb: 'nav.lookups' }, element: <Guard permission="lookups.manage"><LookupsPage /></Guard> },
       {

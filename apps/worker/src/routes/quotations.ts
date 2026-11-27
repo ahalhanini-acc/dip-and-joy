@@ -45,6 +45,7 @@ import {
 import { and, asc, desc, eq, inArray, max, ne, sql } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
+import { decideApproval } from '../lib/approvals';
 import { audit } from '../lib/audit';
 import { computeCosting, recalculateOrderItems } from '../lib/costing';
 import { ApiError, forbidden, notFound, parseJson, uuidParam } from '../lib/errors';
@@ -509,16 +510,7 @@ export function registerQuotationRoutes(app: Hono<AppEnv>) {
   route(app, 'POST', '/api/approvals/:id/decide', perm('approvals.view'), async (c) => {
     const id = uuidParam(c, 'id');
     const input = await parseJson(c, decisionSchema);
-    const actor = c.get('auth').actor;
-    await c.get('db').transaction(async (tx) => {
-      const [a] = await tx.select().from(approvalRequests).where(eq(approvalRequests.id, id)).for('update');
-      if (!a) throw notFound();
-      if (!hasPermission(actor, a.requiredPermission)) throw forbidden('FORBIDDEN', { permission: a.requiredPermission });
-      if (a.requestedBy === actor.userId) throw forbidden('SELF_APPROVAL_FORBIDDEN');
-      if (a.status !== 'pending') throw new ApiError(409, 'QUOTATION_NOT_ACTIONABLE', { status: a.status });
-      await tx.update(approvalRequests).set({ status: input.decision === 'approve' ? 'approved' : 'rejected', decidedBy: actor.userId, decidedAt: new Date(), decisionNotes: input.notes ?? null }).where(eq(approvalRequests.id, id));
-      await audit(c, { action: input.decision === 'approve' ? 'approval.approved' : 'approval.rejected', entityType: 'approval', entityId: id, summary: input.notes, metadata: { requestType: a.requestType, entityType: a.entityType, entityId: a.entityId } }, tx);
-    });
+    await c.get('db').transaction((tx) => decideApproval(c, tx, id, input.decision, input.notes));
     return c.json({ ok: true });
   });
 }

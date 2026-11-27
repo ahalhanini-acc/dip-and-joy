@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "count": 167,
+  "version": 4,
+  "count": 168,
   "keys": [
     "accounting.accounts.manage",
     "accounting.accounts.view",
@@ -116,6 +116,7 @@
     "purchasing.requests.create",
     "purchasing.requests.view",
     "purchasing.returns.create",
+    "purchasing.view",
     "quotations.create",
     "quotations.revise",
     "quotations.send",

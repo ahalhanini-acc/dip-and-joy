@@ -2,7 +2,7 @@
 
 # Role & permission matrix
 
-Catalog version **3** · **167** keys · current phase **3** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
+Catalog version **4** · **168** keys · current phase **4** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
 
 These are the **default templates** seeded on first install. After that, role permissions live in the database and are edited in *Roles & permissions*; per-user grant/deny overrides are also supported. Every change is audited.
 
@@ -11,11 +11,11 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Role | Tier | Wildcard | Keys |
 |---|---|---|---|
 | Owner / Super Admin — المالك / المدير الأعلى | owner | yes | all (implicit) |
-| General Manager — المدير العام | manager | no | 165 |
+| General Manager — المدير العام | manager | no | 166 |
 | Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 37 |
-| Operations Manager — مدير العمليات | manager | no | 63 |
-| Warehouse Keeper — أمين المستودع | staff | no | 21 |
-| Accountant — المحاسب | staff | no | 51 |
+| Operations Manager — مدير العمليات | manager | no | 66 |
+| Warehouse Keeper — أمين المستودع | staff | no | 22 |
+| Accountant — المحاسب | staff | no | 52 |
 | HR Officer — مسؤول الموارد البشرية | staff | no | 18 |
 | Event Supervisor — مشرف المناسبة | staff | no | 16 |
 | Event Employee — موظف مناسبات | staff | no | 6 |
@@ -188,8 +188,9 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 
 | Key | Permission | Phase | OWN | GM | SALES | OPS | WH | ACC | HR | SUP | EMP | DRV |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| `purchasing.requests.view` | View purchase requests / عرض طلبات الشراء | 4 | ★ | ✅ |  |  | ✅ | ✅ |  |  |  |  |
-| `purchasing.requests.create` | Create purchase requests / إنشاء طلبات شراء | 4 | ★ | ✅ |  |  | ✅ |  |  |  |  |  |
+| `purchasing.view` | View purchasing documents (orders, receipts, invoices, returns) / عرض مستندات الشراء (أوامر، استلام، فواتير، مرتجعات) | 4 | ★ | ✅ |  | ✅ | ✅ | ✅ |  |  |  |  |
+| `purchasing.requests.view` | View purchase requests / عرض طلبات الشراء | 4 | ★ | ✅ |  | ✅ | ✅ | ✅ |  |  |  |  |
+| `purchasing.requests.create` | Create purchase requests / إنشاء طلبات شراء | 4 | ★ | ✅ |  | ✅ | ✅ |  |  |  |  |  |
 | `purchasing.requests.approve` | Approve purchase requests / الموافقة على طلبات الشراء | 4 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `purchasing.orders.create` | Create purchase orders / إنشاء أوامر شراء | 4 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `purchasing.orders.approve` | Approve purchase orders / اعتماد أوامر الشراء | 4 | ★ | ✅ |  |  |  |  |  |  |  |  |

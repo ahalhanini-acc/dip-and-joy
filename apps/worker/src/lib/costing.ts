@@ -1,5 +1,5 @@
 import type { Database } from '@dj/db';
-import { cartTypes, orderCartPackages, orderCarts, orderItems, orders, packageVersionItems, packageVersions, productCategories, products, recipeVersionItems, recipeVersions, unitConversions, units } from '@dj/db';
+import { cartTypes, orderCartPackages, orderCarts, orderItems, orders, packageVersionItems, packageVersions, productCategories, productValuations, products, recipeVersionItems, recipeVersions, unitConversions, units } from '@dj/db';
 import { type CostBreakdown, type Fils, lineCost, parseMoney, requiredQuantity, toDecimalString } from '@dj/shared';
 import { and, eq, isNull, or } from "drizzle-orm";
 import { getSettings } from './settings';
@@ -102,9 +102,10 @@ const bucketFor = (categoryCode: string | null, isService: boolean): keyof CostB
 export async function computeCosting(tx: Tx, orderId: string, manual: { equipment?: string; cartOperating?: string; other?: string } = {}) {
   const settings = await getSettings(tx as Database);
   const items = await tx
-    .select({ item: orderItems, p: products, unitCode: units.code, catCode: productCategories.code })
+    .select({ item: orderItems, p: products, unitCode: units.code, catCode: productCategories.code, avgCost: productValuations.averageUnitCost, onHand: productValuations.quantityOnHand })
     .from(orderItems)
     .innerJoin(products, eq(products.id, orderItems.productId))
+    .leftJoin(productValuations, eq(productValuations.productId, products.id))
     .innerJoin(units, eq(units.id, orderItems.unitId))
     .leftJoin(productCategories, eq(productCategories.id, products.categoryId))
     .where(eq(orderItems.orderId, orderId));
@@ -113,10 +114,12 @@ export async function computeCosting(tx: Tx, orderId: string, manual: { equipmen
   for (const r of items) {
     const bucket = bucketFor(r.catCode, r.p.isService);
     const invQty = await convertQuantity(tx, r.p.id, r.item.quantity, r.item.unitId, r.p.inventoryUnitId);
-    const warning = !r.p.standardCost ? 'NO_COST' : invQty === null ? 'UNIT_CONVERSION_MISSING' : null;
-    const cost: Fils | null = warning ? null : lineCost(invQty!, r.p.standardCost!);
+    // Moving weighted average once the product has stock (spec §17); otherwise the standard cost (decision P3-13).
+    const unitCost = r.onHand && Number(r.onHand) > 0 && r.avgCost && Number(r.avgCost) > 0 ? r.avgCost : r.p.standardCost;
+    const warning = !unitCost ? 'NO_COST' : invQty === null ? 'UNIT_CONVERSION_MISSING' : null;
+    const cost: Fils | null = warning ? null : lineCost(invQty!, unitCost!);
     if (cost !== null) costs[bucket] += cost;
-    lines.push({ itemId: r.item.id, productId: r.p.id, sku: r.p.sku, nameAr: r.p.nameAr, nameEn: r.p.nameEn, quantity: r.item.quantity, unitCode: r.unitCode, inventoryQuantity: invQty, unitCost: r.p.standardCost, cost: cost === null ? null : toDecimalString(cost), bucket, warning });
+    lines.push({ itemId: r.item.id, productId: r.p.id, sku: r.p.sku, nameAr: r.p.nameAr, nameEn: r.p.nameEn, quantity: r.item.quantity, unitCode: r.unitCode, inventoryQuantity: invQty, unitCost, cost: cost === null ? null : toDecimalString(cost), bucket, warning });
   }
   const carts = await tx.select({ oc: orderCarts, ct: cartTypes }).from(orderCarts).innerJoin(cartTypes, eq(cartTypes.id, orderCarts.cartTypeId)).where(eq(orderCarts.orderId, orderId));
   const hourCost = parseMoney(settings['pricing.labour_hour_cost']);

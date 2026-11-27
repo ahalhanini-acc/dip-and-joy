@@ -51,3 +51,19 @@ _Appended per phase below._
 | P3-11 | Units & categories | empty · seeded | **Seed generic units** (g, kg, ml, l, pc, pack, box, hour; kg→g, l→ml) **and the spec's example categories** as editable reference data | spec §14 examples | Easy (edit/deactivate) |
 | P3-12 | WhatsApp sharing of quotations | official API now · manual `wa.me` link | **Manual share link** now; official API in Phase 8 | spec §28 (unconfigured → manual) | n/a |
 | P3-13 | Cost basis for estimates | standard cost · weighted average | **Product standard cost** now; switches to moving weighted average when Phase 4 inventory exists | WAC needs receipts | Medium |
+
+### Phase 4
+
+| # | Question | Options | Choice | Why | How hard to change |
+|---|---|---|---|---|---|
+| P4-1 | Inventory valuation | FIFO · moving weighted average | **Moving weighted average per product (company-wide)**; batches keep their receipt cost for reference | spec §17 names WAC | Hard |
+| P4-2 | Negative stock | allow with approval · never | **Never** (checked under row lock + DB check constraint) | spec §17 "prevent unauthorized negative"; safest | Medium |
+| P4-3 | Adjustments | immediate with key · approval | **Approval required** (`inventory.adjust` requests, `inventory.adjust.approve` approves; never the requester); executed atomically on approval | spec §17 + §0.4 | Easy |
+| P4-4 | Who returns goods to suppliers | Warehouse keeper · purchasing/GM | **`purchasing.returns.create`** (GM by default, not in the warehouse template) — returns affect payables | conservative | Easy — Roles |
+| P4-5 | Stock reservations | per batch · per product at the warehouse | **Per product at MAIN**; availability = usable (non-expired, non-quarantined) on-hand − other orders' reservations; all-or-nothing reservation with a shortage list | simple & safe; FEFO picking happens at issuance (Phase 5) | Medium |
+| P4-6 | Same batch number received twice | reject · merge | **Merge only if the expiry date matches**, otherwise `BATCH_EXISTS` | batch traceability | Easy |
+| P4-7 | Stock-count corrections | vs. snapshot · vs. current balance | **vs. current balance at approval** (respects movements made during the count); approver ≠ submitter | avoids double-correcting | Easy |
+| P4-8 | Landed costs on supplier invoices | revalue stock now · record and post in accounting | **Recorded on the invoice**; accounting treatment in Phase 6 (no retroactive stock revaluation) | keeps ledger immutable | Medium |
+| P4-9 | Opening balances | any time · only before first movement | **Only for products with no movements**, key `inventory.adjust.approve` | prevents back-dated manipulation | Easy |
+| P4-10 | Viewing purchase orders | reuse requests key · own key | **New key `purchasing.view`** (catalog v4) for orders/receipts/invoices/returns | §0.2 | Easy |
+| P4-11 | Costing basis (resolves P3-13) | standard · WAC | **WAC once a product has stock**, standard cost before that | spec §17 | Easy |

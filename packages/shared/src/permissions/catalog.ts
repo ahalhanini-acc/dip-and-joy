@@ -10,10 +10,10 @@
  * - Bump PERMISSION_CATALOG_VERSION whenever keys are added or changed.
  */
 
-export const PERMISSION_CATALOG_VERSION = 3;
+export const PERMISSION_CATALOG_VERSION = 4;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
-export const CURRENT_PHASE = 3;
+export const CURRENT_PHASE = 4;
 
 export const PERMISSION_MODULES = {
   dashboard: { ar: 'لوحة التحكم', en: 'Dashboard' },
@@ -156,6 +156,7 @@ export const PERMISSIONS = [
   // ───────────── Phase 4 — purchasing & warehouse ─────────────
   p('suppliers.view', 'suppliers', 4, 'عرض الموردين', 'View suppliers'),
   p('suppliers.manage', 'suppliers', 4, 'إدارة الموردين', 'Manage suppliers'),
+  p('purchasing.view', 'purchasing', 4, 'عرض مستندات الشراء (أوامر، استلام، فواتير، مرتجعات)', 'View purchasing documents (orders, receipts, invoices, returns)'),
   p('purchasing.requests.view', 'purchasing', 4, 'عرض طلبات الشراء', 'View purchase requests'),
   p('purchasing.requests.create', 'purchasing', 4, 'إنشاء طلبات شراء', 'Create purchase requests'),
   p('purchasing.requests.approve', 'purchasing', 4, 'الموافقة على طلبات الشراء', 'Approve purchase requests'),

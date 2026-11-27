@@ -9,6 +9,8 @@ import { registerCrmRoutes } from './routes/crm';
 import { registerOrderRoutes } from './routes/orders';
 import { registerCatalogRoutes } from './routes/catalog';
 import { registerQuotationRoutes } from './routes/quotations';
+import { registerPurchasingRoutes } from './routes/purchasing';
+import { registerInventoryRoutes } from './routes/inventory';
 import { registerRoleRoutes } from './routes/roles';
 import { registerSettingsRoutes } from './routes/settings';
 import { registerSystemRoutes } from './routes/system';
@@ -60,6 +62,8 @@ export function createApp(deps: AppDeps) {
   registerOrderRoutes(app);
   registerCatalogRoutes(app);
   registerQuotationRoutes(app);
+  registerPurchasingRoutes(app);
+  registerInventoryRoutes(app);
 
   app.notFound((c) => c.json({ error: { code: 'NOT_FOUND' } }, 404));
 

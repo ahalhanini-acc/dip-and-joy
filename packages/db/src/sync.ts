@@ -12,7 +12,7 @@ import {
 } from '@dj/shared';
 import { eq, inArray, sql } from 'drizzle-orm';
 import type { Database } from './client';
-import { businessSettings, permissionCatalogVersions, permissions, productCategories, rolePermissions, roles, unitConversions, units } from './schema';
+import { businessSettings, inventoryLocations, permissionCatalogVersions, permissions, productCategories, rolePermissions, roles, unitConversions, units } from './schema';
 
 export class CatalogShrinkError extends Error {}
 
@@ -161,6 +161,14 @@ export async function seedCatalogDefaults(db: Database) {
   await db
     .insert(productCategories)
     .values(DEFAULT_CATEGORIES.map(([code, nameAr, nameEn], i) => ({ code, nameAr, nameEn, sortOrder: (i + 1) * 10 })))
+    .onConflictDoNothing();
+  // One central warehouse initially (spec §17) + a quarantine area. Event custody locations are created per order.
+  await db
+    .insert(inventoryLocations)
+    .values([
+      { code: 'MAIN', nameAr: 'المستودع الرئيسي', nameEn: 'Main warehouse', locationType: 'warehouse' as const },
+      { code: 'QUAR', nameAr: 'منطقة الحجر', nameEn: 'Quarantine', locationType: 'quarantine' as const },
+    ])
     .onConflictDoNothing();
 }
 

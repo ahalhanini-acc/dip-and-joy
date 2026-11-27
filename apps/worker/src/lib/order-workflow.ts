@@ -1,5 +1,5 @@
 import type { Database } from '@dj/db';
-import { eventMaterialIssues, orderCarts, orderStatusHistory, orders, resourceReservations } from '@dj/db';
+import { eventMaterialIssues, orderCarts, orderStatusHistory, orders, resourceReservations, stockReservations } from '@dj/db';
 import { type OperationalStatus, type TransitionRequirement, findTransition, hasPermission } from '@dj/shared';
 import { and, count, eq, inArray } from 'drizzle-orm';
 import type { Context } from 'hono';
@@ -77,7 +77,10 @@ export async function transitionOrder(
     .where(eq(orders.id, order.id))
     .returning();
   await tx.insert(orderStatusHistory).values({ orderId: order.id, kind: 'operational', fromStatus: order.operationalStatus, toStatus: to, changedBy: actor?.userId ?? null, notes: opts.notes ?? null, reason: opts.reason ?? null });
-  if (to === 'cancelled') await releaseOrderReservations(tx, order.id, actor?.userId ?? null, `order cancelled: ${opts.reason ?? ''}`.trim());
+  if (to === 'cancelled') {
+    await releaseOrderReservations(tx, order.id, actor?.userId ?? null, `order cancelled: ${opts.reason ?? ''}`.trim());
+    await tx.update(stockReservations).set({ status: 'released', updatedAt: now }).where(and(eq(stockReservations.orderId, order.id), eq(stockReservations.status, 'active')));
+  }
   await audit(c, { action: 'order.transition', entityType: 'order', entityId: order.id, summary: opts.reason, before: { status: order.operationalStatus }, after: { status: to }, metadata: { reference: order.reference } }, tx);
   return updated!;
 }

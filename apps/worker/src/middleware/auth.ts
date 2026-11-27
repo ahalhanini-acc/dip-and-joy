@@ -1,0 +1,99 @@
+import { roles, sessions, users } from '@dj/db';
+import { hasPermission, sha256Hex, type PermissionKey } from '@dj/shared';
+import { and, eq, gt, isNull } from 'drizzle-orm';
+import type { Context, MiddlewareHandler } from 'hono';
+import { getCookie } from 'hono/cookie';
+import type { AppEnv, AuthContext } from '../env';
+import { ApiError, forbidden, unauthenticated } from '../lib/errors';
+import { loadEffectivePermissions } from '../lib/permissions';
+import { getSettings } from '../lib/settings';
+
+export const SESSION_COOKIE_SECURE = '__Host-dj_sid';
+export const SESSION_COOKIE_DEV = 'dj_sid';
+
+/** Secure cookie (and __Host- prefix) whenever served over HTTPS; plain name only for http://localhost dev. */
+export function sessionCookieName(c: Context): string {
+  return new URL(c.req.url).protocol === 'https:' ? SESSION_COOKIE_SECURE : SESSION_COOKIE_DEV;
+}
+
+const TOUCH_INTERVAL_MS = 60_000;
+
+/** Resolves the session cookie into an AuthContext, or null. Expired/revoked/inactive → null. */
+export async function resolveSession(c: Context<AppEnv>): Promise<AuthContext | null> {
+  const token = getCookie(c, sessionCookieName(c));
+  if (!token || token.length < 32 || token.length > 128) return null;
+  const db = c.get('db');
+  const tokenHash = await sha256Hex(token);
+  const now = new Date();
+  const [row] = await db
+    .select({ session: sessions, user: users, role: roles })
+    .from(sessions)
+    .innerJoin(users, eq(users.id, sessions.userId))
+    .innerJoin(roles, eq(roles.id, users.roleId))
+    .where(
+      and(
+        eq(sessions.tokenHash, tokenHash),
+        isNull(sessions.revokedAt),
+        gt(sessions.expiresAt, now),
+        gt(sessions.idleExpiresAt, now),
+        eq(users.isActive, true),
+        isNull(users.deletedAt),
+      ),
+    );
+  if (!row) return null;
+
+  // Sliding idle expiry, written at most once a minute.
+  if (now.getTime() - row.session.lastSeenAt.getTime() > TOUCH_INTERVAL_MS) {
+    const settings = await getSettings(db);
+    const idle = new Date(now.getTime() + settings['security.session_idle_minutes'] * 60_000);
+    await db
+      .update(sessions)
+      .set({ lastSeenAt: now, idleExpiresAt: idle < row.session.expiresAt ? idle : row.session.expiresAt })
+      .where(eq(sessions.id, row.session.id));
+  }
+
+  const eff = await loadEffectivePermissions(db, row.user.id, row.role.id, row.role.isWildcard);
+  return {
+    sessionId: row.session.id,
+    user: {
+      id: row.user.id,
+      email: row.user.email,
+      fullName: row.user.fullName,
+      locale: row.user.locale,
+      mustChangePassword: row.user.mustChangePassword,
+      roleId: row.role.id,
+      roleKey: row.role.key,
+      roleNameAr: row.role.nameAr,
+      roleNameEn: row.role.nameEn,
+      tier: row.role.tier,
+      wildcard: row.role.isWildcard,
+    },
+    actor: {
+      userId: row.user.id,
+      tier: row.role.tier,
+      wildcard: row.role.isWildcard,
+      permissions: new Set(eff.effective),
+    },
+  };
+}
+
+export function requireAuth(opts: { allowWhilePasswordChangeRequired?: boolean } = {}): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    const auth = await resolveSession(c);
+    if (!auth) throw unauthenticated();
+    if (auth.user.mustChangePassword && !opts.allowWhilePasswordChangeRequired) {
+      throw new ApiError(403, 'PASSWORD_CHANGE_REQUIRED');
+    }
+    c.set('auth', auth);
+    await next();
+  };
+}
+
+/** Backend enforcement of a catalog permission key (Section 0.2). */
+export function requirePermission(key: PermissionKey): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    const auth = c.get('auth');
+    if (!hasPermission(auth.actor, key)) throw forbidden('FORBIDDEN', { permission: key });
+    await next();
+  };
+}

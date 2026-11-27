@@ -1,0 +1,31 @@
+{
+  "name": "@dj/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "generate": "tsx scripts/generate.ts",
+    "status": "tsx scripts/migrate.ts status",
+    "dry-run": "tsx scripts/migrate.ts dry-run",
+    "migrate": "tsx scripts/migrate.ts apply",
+    "seed": "tsx scripts/seed.ts",
+    "seed:e2e": "tsx scripts/seed-e2e.ts",
+    "bootstrap-owner": "tsx scripts/bootstrap-owner.ts",
+    "drift": "tsx scripts/drift.ts"
+  },
+  "dependencies": {
+    "@dj/shared": "*",
+    "@neondatabase/serverless": "1.2.2",
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "drizzle-kit": "0.31.11"
+  }
+}

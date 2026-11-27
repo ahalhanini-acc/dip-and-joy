@@ -1,0 +1,54 @@
+{
+  "name": "dip-and-joy",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "DIP & JOY — mobile event catering business management platform",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @dj/web",
+    "dev:api": "npm run dev -w @dj/worker",
+    "build": "npm run build -w @dj/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "check:catalog": "tsx scripts/check-catalog.ts",
+    "docs:permissions": "tsx scripts/gen-permission-matrix.ts",
+    "smoke": "tsx scripts/smoke-check.ts",
+    "db:generate": "npm run generate -w @dj/db",
+    "db:status": "npm run status -w @dj/db",
+    "db:dry-run": "npm run dry-run -w @dj/db",
+    "db:migrate": "npm run migrate -w @dj/db",
+    "db:seed": "npm run seed -w @dj/db",
+    "db:seed:e2e": "npm run seed:e2e -w @dj/db",
+    "db:bootstrap-owner": "npm run bootstrap-owner -w @dj/db",
+    "db:drift": "npm run drift -w @dj/db"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20261127.1": true
+  }
+}

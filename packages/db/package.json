@@ -19,7 +19,8 @@
     "bootstrap-owner": "tsx scripts/bootstrap-owner.ts",
     "drift": "tsx scripts/drift.ts",
     "rollback-last": "tsx scripts/migrate.ts rollback-last",
-    "prod-cleanup": "tsx scripts/prod-cleanup.ts"
+    "prod-cleanup": "tsx scripts/prod-cleanup.ts",
+    "sync-role": "tsx scripts/sync-role.ts"
   },
   "dependencies": {
     "@dj/shared": "*",

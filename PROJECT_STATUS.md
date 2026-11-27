@@ -8,7 +8,7 @@ Legend: ✅ implemented & tested · ⏳ pending · ⛔ externally blocked · �
 
 - **What happened:** `.dev.vars` held the **production** endpoint (`ep-cool-shape-bh5vvjzf`) while labelled `DB_TARGET="dev"`. The guard only checked that label, so the Phase 1 dry-run, migrations (133 tables), reference seed, bootstrap Owner and 5 DEV-ONLY E2E accounts were applied to production (~18:29–18:40 UTC). The assistant had noted the URL could not prove it was the dev branch but proceeded instead of stopping to confirm.
 - **Impact:** none on real data — production was empty before that day; only Phase 1 schema, reference data and test accounts were written. Nothing was deployed or pushed.
-- **Cleanup:** owner-approved one-off `npm run db:prod-cleanup` (all DOWN migrations in reverse + `drizzle` journal schema + `btree_gist`, one transaction, verified empty before COMMIT), **executed by the owner in their own terminal**; result output pending in the record.
+- **Cleanup: VERIFIED.** Owner-approved one-off `npm run db:prod-cleanup` (all DOWN migrations in reverse + `drizzle` journal schema + `btree_gist`, one transaction), executed by the owner in their own terminal on 2026-11-28. Owner-reported result, verified before and after COMMIT: "✓ Production is completely empty again: 0 tables / 0 triggers / 0 enums, no drizzle schema, no btree_gist."
 - **Fix:** production endpoint denylist (`packages/db/src/guards.ts`) enforced by every db script **and** by any non-production Worker; `DEV_DB_FINGERPRINT` is now **mandatory** and pinned to the confirmed dev branch (`br-super-bonus-bhqt1lck`, endpoint `ep-wild-shadow-bhvi3vox`). Scripts print the endpoint id + pin status on every run.
 - **Related (same session):** a Playwright failure snapshot exposed the dev-only `E2E_PASSWORD` in the assistant's output. It was rotated, the 5 E2E accounts re-seeded, artifacts deleted; the login form now clears the password field on submit and Playwright traces are opt-in (`PW_TRACE=1`).
 
@@ -36,7 +36,6 @@ Legend: ✅ implemented & tested · ⏳ pending · ⛔ externally blocked · �
 
 ## Externally blocked / owner actions
 
-- ⏳ Paste the production cleanup output (expected: "Production is completely empty again").
 - ⛔ Restore test of a Neon backup — `docs/backup-and-recovery.md`
 - ⛔ 2FA on GitHub / Neon / Cloudflare, login alerts
 - ⛔ Official logo · email provider for self-service password reset

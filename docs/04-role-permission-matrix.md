@@ -11,7 +11,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Role | Tier | Wildcard | Keys |
 |---|---|---|---|
 | Owner / Super Admin — المالك / المدير الأعلى | owner | yes | all (implicit) |
-| General Manager — المدير العام | manager | no | 165 |
+| General Manager — المدير العام | manager | no | 163 |
 | Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 37 |
 | Operations Manager — مدير العمليات | manager | no | 62 |
 | Warehouse Keeper — أمين المستودع | staff | no | 21 |
@@ -238,7 +238,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `accounting.journal.create` 🔒 | Create manual journal entries / إنشاء قيود يدوية | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `accounting.journal.post` 🔒 | Post journal entries / ترحيل القيود | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `accounting.journal.reverse` 🔒 | Reverse posted entries / عكس القيود المرحلة | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
-| `accounting.periods.manage` 🔒 | Close and lock fiscal periods / إغلاق وقفل الفترات المالية | 6 | ★ | ✅ |  |  |  |  |  |  |  |  |
+| `accounting.periods.manage` 🔒 | Close and lock fiscal periods / إغلاق وقفل الفترات المالية | 6 | ★ |  |  |  |  |  |  |  |  |  |
 
 ## Invoices — الفواتير
 
@@ -264,7 +264,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `receivables.view` 🔒 | View customer receivables / عرض ذمم العملاء | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `receivables.collect` | Manage collections / متابعة التحصيل | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `receivables.write_off.request` | Request receivable write-off / طلب شطب ذمة | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
-| `receivables.write_off.approve` 🔒 | Approve receivable write-off / اعتماد شطب الذمم | 6 | ★ | ✅ |  |  |  |  |  |  |  |  |
+| `receivables.write_off.approve` 🔒 | Approve receivable write-off / اعتماد شطب الذمم | 6 | ★ |  |  |  |  |  |  |  |  |  |
 
 ## Payables — ذمم الموردين
 

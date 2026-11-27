@@ -1,0 +1,33 @@
+# PROGRESS — resume point for autonomous work
+
+Owner mode (2026-11-28): build Phases 2→10 continuously; owner reviews afterwards. Plan: `docs/WORK-PLAN.md`.
+Hard rules: never connect to production · never deploy · never print/commit secrets · never print test failure snapshots (may contain passwords) · Section 0 for financial data · BLOCKED after 2 failed safe attempts.
+
+## Status
+
+| Phase | State | Commit | CI |
+|---|---|---|---|
+| 1 Foundation | ✅ approved | 6ba3316 + housekeeping | pending first run |
+| 2 CRM & booking | ⏳ next | | |
+| 3 Catalog, pricing, quotations | ⏳ | | |
+| 4 Purchasing & inventory | ⏳ | | |
+| 5 Event execution | ⏳ | | |
+| 6 Accounting & billing | ⏳ | | |
+| 7 HR, transport, assets, tasks | ⏳ | | |
+| 8 Website, feedback, notifications | ⏳ | | |
+| 9 Reports, PWA, security | ⏳ | | |
+| 10 Validation & readiness | ⏳ | | |
+
+## Current step
+
+Housekeeping after Phase 1 approval (B2 applied on dev, spec copied, plan written) → push → CI.
+
+## BLOCKED
+
+_None._
+
+## How to resume
+
+1. `git log --oneline | head`, read this file, `docs/WORK-PLAN.md`, `docs/DECISIONS-FOR-REVIEW.md`.
+2. `npm run db:status` (dev, pinned) → continue the phase marked "next"/"in progress".
+3. Gates before committing a phase: `npm run typecheck && npm run lint && npm run check:catalog && npm test && npm run test:e2e`.

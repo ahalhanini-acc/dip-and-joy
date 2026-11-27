@@ -55,6 +55,8 @@ export const ROLE_TEMPLATES: readonly RoleTemplate[] = [
     descriptionAr: 'إدارة شاملة للعمليات والمالية والموظفين، دون التحكم بحسابات المدراء الآخرين أو المالك.',
     descriptionEn: 'Full business management, without control over other managers or the owner.',
     include: ['*'],
+    // Decision B2 (owner, 2026-11-28): closing fiscal periods and approving write-offs stay with the Owner.
+    exclude: ['accounting.periods.manage', 'receivables.write_off.approve'],
   },
   {
     key: 'sales_cs',

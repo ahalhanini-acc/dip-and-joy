@@ -32,7 +32,8 @@
     "db:drift": "npm run drift -w @dj/db",
     "docs:generate": "tsx scripts/gen-docs.mts",
     "db:rollback-last": "npm run rollback-last -w @dj/db --",
-    "db:prod-cleanup": "npm run prod-cleanup -w @dj/db --"
+    "db:prod-cleanup": "npm run prod-cleanup -w @dj/db --",
+    "db:sync-role": "npm run sync-role -w @dj/db --"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

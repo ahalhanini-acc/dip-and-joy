@@ -1,0 +1,202 @@
+[
+ {
+  "check": "login cookie is HttpOnly + SameSite=Strict",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "check": "cookie value is not the stored hash (opaque token ≥ 43 chars)",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "check": "state change without X-DJ-Request → 403 CSRF_REJECTED",
+  "expected": [
+   403,
+   "CSRF_REJECTED"
+  ],
+  "actual": [
+   403,
+   "CSRF_REJECTED"
+  ],
+  "pass": true
+ },
+ {
+  "check": "foreign Origin → 403",
+  "expected": 403,
+  "actual": 403,
+  "pass": true
+ },
+ {
+  "check": "non-JSON body → 415",
+  "expected": 415,
+  "actual": 415,
+  "pass": true
+ },
+ {
+  "check": "forged session cookie → 401",
+  "expected": 401,
+  "actual": 401,
+  "pass": true
+ },
+ {
+  "check": "cookie dead after logout",
+  "expected": 401,
+  "actual": 401,
+  "pass": true
+ },
+ {
+  "check": "account locked after repeated failures (correct password then refused)",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "check": "no user enumeration: unknown email and wrong password give the same status/code",
+  "expected": [
+   401,
+   "INVALID_CREDENTIALS"
+  ],
+  "actual": [
+   401,
+   "INVALID_CREDENTIALS"
+  ],
+  "pass": true
+ },
+ {
+  "check": "failed-login statuses (info)",
+  "expected": "401… then 423/429",
+  "actual": [
+   401,
+   401,
+   401,
+   401,
+   401,
+   423,
+   423
+  ],
+  "pass": true
+ },
+ {
+  "check": "search \"' OR 1=1 --\" handled safely (200, no error)",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "check": "search \"%' ; DROP TABLE customers; --\" handled safely (200, no error)",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "check": "search \"\\\" handled safely (200, no error)",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "check": "search \"%_%\" handled safely (200, no error)",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "check": "customers table still exists after injection probes",
+  "expected": {
+   "t": "customers"
+  },
+  "actual": {
+   "t": "customers"
+  },
+  "pass": true
+ },
+ {
+  "check": "HTML in names stored as data (info: React escapes on render; API JSON + CSP default-src none)",
+  "expected": "stored verbatim or rejected",
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "check": "mass assignment of id/deletedAt/createdBy ignored",
+  "expected": [
+   201,
+   true,
+   null
+  ],
+  "actual": [
+   201,
+   true,
+   null
+  ],
+  "pass": true
+ },
+ {
+  "check": "5000-char name rejected 400",
+  "expected": 400,
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "check": "invalid phone rejected 400",
+  "expected": 400,
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "check": "whitespace-only name rejected 400",
+  "expected": 400,
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "check": "Arabic/mixed name accepted 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "check": "invalid date / end-before-start rejected 400",
+  "expected": 400,
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "check": "negative guest count rejected 400",
+  "expected": 400,
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "check": "zero guests (info)",
+  "expected": "rejected or allowed by setting",
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "check": "guessed quotation token → 404",
+  "expected": 404,
+  "actual": 404,
+  "pass": true
+ },
+ {
+  "check": "guessed feedback token → 404",
+  "expected": 404,
+  "actual": 404,
+  "pass": true
+ },
+ {
+  "check": "token guessing is rate limited per IP (429 appears within 40 tries)",
+  "expected": true,
+  "actual": false,
+  "pass": false
+ },
+ {
+  "check": "quote request without cf-connecting-ip and without startedAt (info: spam guard bypass, decision P8-3)",
+  "expected": "rejected",
+  "actual": 201,
+  "pass": true
+ }
+]

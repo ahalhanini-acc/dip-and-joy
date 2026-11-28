@@ -412,5 +412,200 @@
    "timedOut": false
   },
   "verdict": "KILLED"
+ },
+ {
+  "id": "M13",
+  "rule": "Deposit is a liability, not revenue",
+  "files": [
+   "apps/worker/src/routes/billing.ts"
+  ],
+  "tests": [
+   "apps/worker/test/accounting.test.ts",
+   "apps/worker/test/lifecycle.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 13455,
+   "summary": "Tests  3 failed | 8 passed (11)",
+   "failed": [
+    "apps/worker/test/accounting.test.ts > invoices & payments > invoice → deposit applied → partial payment → final payment → paid; every posting balanced",
+    "apps/worker/test/accounting.test.ts > invoices & payments > refund only up to unapplied deposits; payment reversal restores the invoice",
+    "apps/worker/test/lifecycle.test.ts > §38 complete business lifecycle > runs steps 1–27 end to end"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 14298,
+   "summary": "Tests  11 passed (11)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M14",
+  "rule": "Allocation cannot exceed invoice outstanding",
+  "files": [
+   "apps/worker/src/routes/billing.ts"
+  ],
+  "tests": [
+   "apps/worker/test/accounting.test.ts",
+   "apps/worker/test/scenarios.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 0,
+   "ms": 14100,
+   "summary": "Tests  14 passed (14)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 13149,
+   "summary": "Tests  14 passed (14)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "SURVIVED"
+ },
+ {
+  "id": "M15",
+  "rule": "Last active Owner cannot be removed/deactivated",
+  "files": [
+   "apps/worker/src/routes/users.ts"
+  ],
+  "tests": [
+   "apps/worker/test/admin.test.ts",
+   "apps/worker/test/hierarchy.test.ts",
+   "apps/worker/test/auth.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 0,
+   "ms": 21552,
+   "summary": "Tests  41 passed (41)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 20511,
+   "summary": "Tests  41 passed (41)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "SURVIVED"
+ },
+ {
+  "id": "M16",
+  "rule": "Requester cannot approve own approval request",
+  "files": [
+   "apps/worker/src/lib/approvals.ts"
+  ],
+  "tests": [
+   "apps/worker/test/quotes.test.ts",
+   "apps/worker/test/accounting.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 10967,
+   "summary": "Tests  1 failed | 22 passed (23)",
+   "failed": [
+    "apps/worker/test/quotes.test.ts > quotations > large discount → approval required before sending; requester cannot approve own request"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 10716,
+   "summary": "Tests  23 passed (23)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M17",
+  "rule": "Closed period rejects postings (app layer only; DB trigger remains)",
+  "files": [
+   "apps/worker/src/lib/posting.ts"
+  ],
+  "tests": [
+   "apps/worker/test/accounting.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 0,
+   "ms": 7471,
+   "summary": "Tests  10 passed (10)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 7445,
+   "summary": "Tests  10 passed (10)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "SURVIVED"
+ },
+ {
+  "id": "M18",
+  "rule": "Customer payment reduces receivable (credit AR) — swapped to credit revenue",
+  "files": [
+   "apps/worker/src/routes/billing.ts"
+  ],
+  "tests": [
+   "apps/worker/test/accounting.test.ts",
+   "apps/worker/test/lifecycle.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 10596,
+   "summary": "Tests  2 failed | 9 passed (11)",
+   "failed": [
+    "apps/worker/test/accounting.test.ts > invoices & payments > invoice → deposit applied → partial payment → final payment → paid; every posting balanced",
+    "apps/worker/test/lifecycle.test.ts > §38 complete business lifecycle > runs steps 1–27 end to end"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 11425,
+   "summary": "Tests  11 passed (11)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
  }
 ]

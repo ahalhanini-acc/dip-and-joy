@@ -18,7 +18,7 @@
 | 4 | Inventory | DONE (in C suite) — custody drift confirmed | same |
 | 5 | Scenario A / B | DONE on PGlite via real API — A passes except GL contribution 145 vs 130 (transport not in GL) | same |
 | 6 | Silent failures | DONE (report written; browser part pending) | SILENT_FAILURES_REPORT.md |
-| 7/C | Mutation tests (≥10) | RUNNING (18 defined; M01–M11 done: 10 killed, M07 survived) | evidence/mutation-run.log |
+| 7/C | Mutation tests (≥10) | DONE — 18 run: 14 killed, 4 survived (M07, M14, M15, M17); all restored | MUTATION_TEST_REPORT.md |
 | 8/D | 98 decisions | DONE by subagent (105 found) — row F corrected by me | OWNER_DECISIONS_REVIEW.csv |
 
 ## Confirmed defects so far
@@ -40,7 +40,7 @@
 ## DEV database access
 - 09:4x local: `npm run db:status`, `npm run db:drift` (SELECT-only) → evidence/dev-db-status-drift.log.
 - `audit/tools/dev-data-quality.mts` inside `BEGIN TRANSACTION READ ONLY` (write probe rejected) → evidence/dev-data-quality.json.
-- **Writes to DEV: none so far.** Planned: browser walk (seed:e2e resets DEV-only e2e accounts; sessions/login events).
+- Browser walk started (audit/playwright.audit.config.ts): DEV writes limited to `db:seed:e2e` (resets the DEV-only `e2e.*@dev.dipandjoy.test` accounts) + their sessions/login events. No business records are created (navigation only).
 
 ## Exact next action
 - Wait for mutations (M12–M18) → MUTATION_TEST_REPORT.md; run S-security suite; browser walk (audit/playwright.audit.config.ts); then FULL_SYSTEM_AUDIT, TEST_EXECUTION_REPORT, UI/responsive reports, PRODUCTION_READINESS_REPORT, EXECUTIVE_SUMMARY_AR, EVIDENCE_INDEX; final integrity check; push audit/v1.

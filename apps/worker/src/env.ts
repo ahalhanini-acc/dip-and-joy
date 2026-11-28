@@ -52,6 +52,8 @@ export interface Vars {
   files: FilesDeps | null;
   whatsapp: WhatsAppProvider | null;
   mfaKey: string | null;
+  /** DJ-AUDIT-0015: production build without MFA secret → privileged (Owner/Manager) access is refused. */
+  mfaFailClosed: boolean;
 }
 
 export type AppEnv = { Bindings: Env; Variables: Vars };

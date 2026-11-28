@@ -35,6 +35,8 @@ export interface AppDeps {
   getWhatsApp?: (env: Env) => WhatsAppProvider | null;
   /** Server secret for two-step verification; null = MFA unavailable. */
   getMfaKey?: (env: Env) => string | null;
+  /** True only for a production BUILD (compile-time, not APP_ENV). Missing MFA secret then fails closed. */
+  isProductionBuild?: (env: Env) => boolean;
 }
 
 /** Postgres errors raised by our integrity triggers/constraints → stable API codes. */
@@ -63,6 +65,7 @@ export function createApp(deps: AppDeps) {
     c.set('files', deps.getFiles?.(c.env) ?? null);
     c.set('whatsapp', deps.getWhatsApp?.(c.env) ?? null);
     c.set('mfaKey', deps.getMfaKey?.(c.env) ?? null);
+    c.set('mfaFailClosed', !c.get('mfaKey') && (deps.isProductionBuild?.(c.env) ?? false));
     try {
       await next();
     } finally {

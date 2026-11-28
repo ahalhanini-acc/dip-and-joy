@@ -79,6 +79,10 @@ if (process.env.SMOKE_URL) {
   }
   if (wrong.length) bad(`routes reachable without auth:\n  ${wrong.join('\n  ')}`);
   else ok(`${routes.length} protected routes return 401 unauthenticated at ${base}`);
+  // DJ-AUDIT-0015: a release without the MFA secret would lock Owners/Managers out (production fails closed).
+  const health = (await (await fetch(`${base}/api/health`)).json()) as { mfaConfigured?: boolean };
+  if (health.mfaConfigured !== true) bad('MFA_ENCRYPTION_KEY is not configured on this deployment (Owner/Manager login refused in production)');
+  else ok('two-step verification secret configured');
 } else {
   console.log(`· skipped live 401 check (set SMOKE_URL); ${routes.length} protected routes are covered in-process by the Vitest rbac suite`);
 }

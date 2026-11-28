@@ -26,7 +26,7 @@ export function ForbiddenPage() {
 export function NotFoundPage() {
   const { t } = useTranslation();
   return (
-    <Card>
+    <Card data-testid="not-found">
       <EmptyState
         icon={<Compass className="size-6" aria-hidden />}
         title={t('pages.notFoundTitle')}

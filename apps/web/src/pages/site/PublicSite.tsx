@@ -44,20 +44,20 @@ export function PublicLayout() {
   const { t } = useTranslation();
   const localized = useLocalized();
   const site = useSite();
-  const link = ({ isActive }: { isActive: boolean }) => cn('rounded-md px-3 py-2 text-sm hover:bg-muted', isActive && 'font-semibold text-primary');
+  const link = ({ isActive }: { isActive: boolean }) => cn('shrink-0 rounded-md px-3 py-2 text-sm hover:bg-muted', isActive && 'font-semibold text-primary');
   const page = (slug: string) => site.data?.pages.find((p) => p.slug === slug);
   return (
     <div className="flex min-h-dvh flex-col bg-background" data-testid="public-site">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
           <Link to="/site" aria-label="DIP & JOY"><Logo /></Link>
-          <nav className="flex flex-1 flex-wrap items-center gap-1">
+          <nav className="order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto whitespace-nowrap sm:order-none sm:mx-0 sm:w-auto sm:flex-1 sm:flex-wrap">
             <NavLink to="/site/carts" className={link}>{t('site.carts')}</NavLink>
             <NavLink to="/site/packages" className={link}>{t('site.packages')}</NavLink>
             <NavLink to="/site/faq" className={link}>{t('site.faq')}</NavLink>
             {page('about') && <NavLink to="/site/p/about" className={link}>{localized({ nameAr: page('about')!.titleAr, nameEn: page('about')!.titleEn })}</NavLink>}
           </nav>
-          <LanguageSwitch />
+          <LanguageSwitch className="ms-auto sm:ms-0" />
           <Button asChild size="sm"><Link to="/site/request">{t('site.requestQuote')}</Link></Button>
         </div>
       </header>

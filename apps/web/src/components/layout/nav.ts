@@ -22,13 +22,15 @@ export const NAV_SECTIONS: { label: string | null; items: NavItem[] }[] = [
   },
   {
     label: 'nav.operations',
-    items: [{ to: '/carts', label: 'nav.carts', icon: ShoppingCart, permission: 'carts.units.view' }],
+    items: [
+      { to: '/events', label: 'nav.events', icon: CalendarCheck, permission: 'events.view' },
+      { to: '/carts', label: 'nav.carts', icon: ShoppingCart, permission: 'carts.units.view' },
+      { to: '/checklist-templates', label: 'nav.checklists', icon: ClipboardList, permission: 'checklists.templates.manage' },
+    ],
   },
   {
     label: 'nav.warehouse',
     items: [
-      { to: '/events', label: 'nav.events', icon: CalendarCheck, permission: 'events.view' },
-      { to: '/checklist-templates', label: 'nav.checklists', icon: ClipboardList, permission: 'checklists.templates.manage' },
       { to: '/inventory', label: 'nav.inventory', icon: Boxes, permission: 'inventory.view' },
       { to: '/purchasing', label: 'nav.purchasing', icon: Truck, permission: 'purchasing.view' },
       { to: '/suppliers', label: 'nav.suppliers', icon: Factory, permission: 'suppliers.view' },

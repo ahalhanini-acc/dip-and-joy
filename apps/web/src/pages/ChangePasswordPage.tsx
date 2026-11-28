@@ -19,7 +19,7 @@ export function ChangePasswordPage() {
       <div className="flex flex-1 items-center justify-center px-4 pb-16">
         <div className="w-full max-w-md">
           <div className="mb-8 flex justify-center">
-            <Logo className="scale-125" />
+            <Logo variant="primary" className="h-28" />
           </div>
           <Card>
             <CardHeader>

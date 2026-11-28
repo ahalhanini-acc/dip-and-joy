@@ -36,7 +36,7 @@ export function LoginPage() {
       <div className="flex flex-1 items-center justify-center px-4 pb-16">
         <div className="w-full max-w-md">
           <div className="mb-8 flex flex-col items-center gap-2 text-center">
-            <Logo className="scale-125" />
+            <Logo variant="primary" className="h-32" />
             <p className="text-sm text-muted-foreground">{t('app.tagline')}</p>
           </div>
           <Card>

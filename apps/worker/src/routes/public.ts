@@ -6,7 +6,7 @@ import type { AppEnv } from '../env';
 import { audit } from '../lib/audit';
 import { ApiError, notFound, parseJson, uuidParam } from '../lib/errors';
 import { notifyPermission } from '../lib/notify';
-import { rateLimit } from '../lib/rate-limit';
+import { lookupPublicToken, rateLimit } from '../lib/rate-limit';
 import { PUBLIC, perm, route } from '../lib/registry';
 import { nextNumber } from '../lib/sequences';
 import { getSettings } from '../lib/settings';
@@ -67,7 +67,7 @@ export function registerPublicRoutes(app: Hono<AppEnv>) {
     await rateLimit(c, 'public-quote-request', settings['engagement.public_quote_requests_per_hour'], 3600);
     const input = await parseJson(c, publicQuoteRequestSchema);
     // Spam protection: hidden honeypot field + a minimum fill time.
-    if ((input.website && input.website.length > 0) || (input.startedAt !== undefined && Date.now() - input.startedAt < 3000)) throw new ApiError(400, 'SPAM_REJECTED');
+    if ((input.website && input.website.length > 0) || Date.now() - input.startedAt < 3000) throw new ApiError(400, 'SPAM_REJECTED');
     const phone = normalizePhone(input.phone);
     if (!phone) throw new ApiError(400, 'INVALID_PHONE');
     const out = await c.get('db').transaction(async (tx) => {
@@ -102,10 +102,11 @@ export function registerPublicRoutes(app: Hono<AppEnv>) {
   });
   async function findRequest(c: Context<AppEnv>) {
     const token = c.req.param('token') ?? '';
-    if (!/^[A-Za-z0-9_-]{43}$/.test(token)) throw notFound();
-    const [r] = await c.get('db').select({ r: feedbackRequests, ref: orders.reference, name: customers.fullName, date: events.eventDate }).from(feedbackRequests).innerJoin(orders, eq(orders.id, feedbackRequests.orderId)).innerJoin(customers, eq(customers.id, orders.customerId)).innerJoin(events, eq(events.orderId, orders.id)).where(eq(feedbackRequests.tokenHash, await sha256Hex(token)));
-    if (!r) throw notFound();
-    return r;
+    return lookupPublicToken(c, async () => {
+      if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+      const [r] = await c.get('db').select({ r: feedbackRequests, ref: orders.reference, name: customers.fullName, date: events.eventDate }).from(feedbackRequests).innerJoin(orders, eq(orders.id, feedbackRequests.orderId)).innerJoin(customers, eq(customers.id, orders.customerId)).innerJoin(events, eq(events.orderId, orders.id)).where(eq(feedbackRequests.tokenHash, await sha256Hex(token)));
+      return r ?? null;
+    });
   }
   route(app, 'GET', '/api/public/feedback/:token', PUBLIC, async (c) => {
     await rateLimit(c, 'public-feedback', 30, 600);
@@ -115,8 +116,8 @@ export function registerPublicRoutes(app: Hono<AppEnv>) {
   });
   route(app, 'POST', '/api/public/feedback/:token', PUBLIC, async (c) => {
     await rateLimit(c, 'public-feedback-submit', 10, 600);
-    const input = await parseJson(c, feedbackSubmitSchema);
     const r = await findRequest(c);
+    const input = await parseJson(c, feedbackSubmitSchema);
     if (r.r.submittedAt) throw new ApiError(409, 'FEEDBACK_ALREADY_SUBMITTED');
     if (r.r.expiresAt < new Date()) throw new ApiError(410, 'LINK_EXPIRED');
     await c.get('db').transaction(async (tx) => {

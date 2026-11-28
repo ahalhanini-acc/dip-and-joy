@@ -1,0 +1,1945 @@
+[
+ {
+  "route": "/",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "أهلاً، E2E Owner",
+  "dir": "rtl",
+  "ms": 1676
+ },
+ {
+  "route": "/customers",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "العملاء",
+  "dir": "rtl",
+  "ms": 1841
+ },
+ {
+  "route": "/inquiries",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الاستفسارات",
+  "dir": "rtl",
+  "ms": 1953
+ },
+ {
+  "route": "/orders",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الطلبات والمناسبات",
+  "dir": "rtl",
+  "ms": 2082
+ },
+ {
+  "route": "/orders/new",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "طلب جديد",
+  "dir": "rtl",
+  "ms": 2017
+ },
+ {
+  "route": "/calendar",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "التقويم",
+  "dir": "rtl",
+  "ms": 1853
+ },
+ {
+  "route": "/carts",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "العربات",
+  "dir": "rtl",
+  "ms": 1815
+ },
+ {
+  "route": "/catalog/products",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المنتجات",
+  "dir": "rtl",
+  "ms": 1835
+ },
+ {
+  "route": "/catalog/recipes",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الوصفات",
+  "dir": "rtl",
+  "ms": 1836
+ },
+ {
+  "route": "/catalog/packages",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الباقات",
+  "dir": "rtl",
+  "ms": 1818
+ },
+ {
+  "route": "/events",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المناسبات",
+  "dir": "rtl",
+  "ms": 1712
+ },
+ {
+  "route": "/checklist-templates",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "قوالب قوائم التحقق",
+  "dir": "rtl",
+  "ms": 2369
+ },
+ {
+  "route": "/website",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "محتوى الموقع",
+  "dir": "rtl",
+  "ms": 1763
+ },
+ {
+  "route": "/feedback",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "التقييمات والشكاوى",
+  "dir": "rtl",
+  "ms": 2151
+ },
+ {
+  "route": "/messaging",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "واتساب والإشعارات",
+  "dir": "rtl",
+  "ms": 1945
+ },
+ {
+  "route": "/my-work",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "عملي",
+  "dir": "rtl",
+  "ms": 1791
+ },
+ {
+  "route": "/tasks",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المهام",
+  "dir": "rtl",
+  "ms": 1747
+ },
+ {
+  "route": "/employees",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الموظفون",
+  "dir": "rtl",
+  "ms": 1717
+ },
+ {
+  "route": "/attendance",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الحضور والإجازات",
+  "dir": "rtl",
+  "ms": 1812
+ },
+ {
+  "route": "/payroll",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الرواتب",
+  "dir": "rtl",
+  "ms": 1826
+ },
+ {
+  "route": "/transport",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "النقل والمركبات",
+  "dir": "rtl",
+  "ms": 1780
+ },
+ {
+  "route": "/assets",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الأصول والصيانة",
+  "dir": "rtl",
+  "ms": 1801
+ },
+ {
+  "route": "/reports",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "التقارير الإدارية",
+  "dir": "rtl",
+  "ms": 1898
+ },
+ {
+  "route": "/invoices",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الفواتير",
+  "dir": "rtl",
+  "ms": 1764
+ },
+ {
+  "route": "/payments",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المقبوضات والدفعات",
+  "dir": "rtl",
+  "ms": 1773
+ },
+ {
+  "route": "/receivables",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الذمم والتحصيل",
+  "dir": "rtl",
+  "ms": 1716
+ },
+ {
+  "route": "/accounting",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المحاسبة",
+  "dir": "rtl",
+  "ms": 1791
+ },
+ {
+  "route": "/financial-reports",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "التقارير المالية",
+  "dir": "rtl",
+  "ms": 1808
+ },
+ {
+  "route": "/inventory",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المخزون",
+  "dir": "rtl",
+  "ms": 2022
+ },
+ {
+  "route": "/purchasing",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المشتريات",
+  "dir": "rtl",
+  "ms": 1771
+ },
+ {
+  "route": "/suppliers",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الموردون",
+  "dir": "rtl",
+  "ms": 1694
+ },
+ {
+  "route": "/approvals",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الموافقات",
+  "dir": "rtl",
+  "ms": 1814
+ },
+ {
+  "route": "/admin/lookups",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "القوائم المرجعية",
+  "dir": "rtl",
+  "ms": 1859
+ },
+ {
+  "route": "/admin/users",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المستخدمون",
+  "dir": "rtl",
+  "ms": 1842
+ },
+ {
+  "route": "/admin/roles",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الأدوار والصلاحيات",
+  "dir": "rtl",
+  "ms": 1812
+ },
+ {
+  "route": "/admin/audit",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "سجل التدقيق",
+  "dir": "rtl",
+  "ms": 1773
+ },
+ {
+  "route": "/admin/login-history",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "سجل الدخول",
+  "dir": "rtl",
+  "ms": 1800
+ },
+ {
+  "route": "/admin/settings",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الإعدادات",
+  "dir": "rtl",
+  "ms": 1695
+ },
+ {
+  "route": "/account",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "حسابي",
+  "dir": "rtl",
+  "ms": 1712
+ },
+ {
+  "route": "/this-route-does-not-exist",
+  "lang": "ar",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "",
+  "dir": "rtl",
+  "ms": 1480
+ },
+ {
+  "route": "/",
+  "lang": "ar",
+  "viewport": "360x800",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "أهلاً، E2E Owner",
+  "dir": "rtl",
+  "ms": 1533
+ },
+ {
+  "route": "/customers",
+  "lang": "ar",
+  "viewport": "360x800",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "العملاء",
+  "dir": "rtl",
+  "ms": 1767
+ },
+ {
+  "route": "/orders",
+  "lang": "ar",
+  "viewport": "360x800",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الطلبات والمناسبات",
+  "dir": "rtl",
+  "ms": 1775
+ },
+ {
+  "route": "/orders/new",
+  "lang": "ar",
+  "viewport": "360x800",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "طلب جديد",
+  "dir": "rtl",
+  "ms": 1812
+ },
+ {
+  "route": "/calendar",
+  "lang": "ar",
+  "viewport": "360x800",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "التقويم",
+  "dir": "rtl",
+  "ms": 1833
+ },
+ {
+  "route": "/events",
+  "lang": "ar",
+  "viewport": "360x800",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المناسبات",
+  "dir": "rtl",
+  "ms": 1717
+ },
+ {
+  "route": "/invoices",
+  "lang": "ar",
+  "viewport": "360x800",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الفواتير",
+  "dir": "rtl",
+  "ms": 1758
+ },
+ {
+  "route": "/receivables",
+  "lang": "ar",
+  "viewport": "360x800",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الذمم والتحصيل",
+  "dir": "rtl",
+  "ms": 1692
+ },
+ {
+  "route": "/inventory",
+  "lang": "ar",
+  "viewport": "360x800",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المخزون",
+  "dir": "rtl",
+  "ms": 2016
+ },
+ {
+  "route": "/payroll",
+  "lang": "ar",
+  "viewport": "360x800",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الرواتب",
+  "dir": "rtl",
+  "ms": 1688
+ },
+ {
+  "route": "/",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "أهلاً، E2E Owner",
+  "dir": "rtl",
+  "ms": 1595
+ },
+ {
+  "route": "/customers",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "العملاء",
+  "dir": "rtl",
+  "ms": 1766
+ },
+ {
+  "route": "/orders",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الطلبات والمناسبات",
+  "dir": "rtl",
+  "ms": 1762
+ },
+ {
+  "route": "/orders/new",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "طلب جديد",
+  "dir": "rtl",
+  "ms": 1832
+ },
+ {
+  "route": "/calendar",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "التقويم",
+  "dir": "rtl",
+  "ms": 1817
+ },
+ {
+  "route": "/events",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المناسبات",
+  "dir": "rtl",
+  "ms": 1728
+ },
+ {
+  "route": "/invoices",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الفواتير",
+  "dir": "rtl",
+  "ms": 1753
+ },
+ {
+  "route": "/receivables",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الذمم والتحصيل",
+  "dir": "rtl",
+  "ms": 1710
+ },
+ {
+  "route": "/inventory",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المخزون",
+  "dir": "rtl",
+  "ms": 2030
+ },
+ {
+  "route": "/payroll",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الرواتب",
+  "dir": "rtl",
+  "ms": 1744
+ },
+ {
+  "route": "/",
+  "lang": "ar",
+  "viewport": "768x1024",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "أهلاً، E2E Owner",
+  "dir": "rtl",
+  "ms": 1601
+ },
+ {
+  "route": "/customers",
+  "lang": "ar",
+  "viewport": "768x1024",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "العملاء",
+  "dir": "rtl",
+  "ms": 1783
+ },
+ {
+  "route": "/orders",
+  "lang": "ar",
+  "viewport": "768x1024",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الطلبات والمناسبات",
+  "dir": "rtl",
+  "ms": 1819
+ },
+ {
+  "route": "/orders/new",
+  "lang": "ar",
+  "viewport": "768x1024",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "طلب جديد",
+  "dir": "rtl",
+  "ms": 1809
+ },
+ {
+  "route": "/calendar",
+  "lang": "ar",
+  "viewport": "768x1024",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "التقويم",
+  "dir": "rtl",
+  "ms": 1819
+ },
+ {
+  "route": "/events",
+  "lang": "ar",
+  "viewport": "768x1024",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المناسبات",
+  "dir": "rtl",
+  "ms": 1792
+ },
+ {
+  "route": "/invoices",
+  "lang": "ar",
+  "viewport": "768x1024",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الفواتير",
+  "dir": "rtl",
+  "ms": 1754
+ },
+ {
+  "route": "/receivables",
+  "lang": "ar",
+  "viewport": "768x1024",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الذمم والتحصيل",
+  "dir": "rtl",
+  "ms": 1767
+ },
+ {
+  "route": "/inventory",
+  "lang": "ar",
+  "viewport": "768x1024",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المخزون",
+  "dir": "rtl",
+  "ms": 2024
+ },
+ {
+  "route": "/payroll",
+  "lang": "ar",
+  "viewport": "768x1024",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الرواتب",
+  "dir": "rtl",
+  "ms": 1729
+ },
+ {
+  "route": "/",
+  "lang": "ar",
+  "viewport": "1024x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "أهلاً، E2E Owner",
+  "dir": "rtl",
+  "ms": 1572
+ },
+ {
+  "route": "/customers",
+  "lang": "ar",
+  "viewport": "1024x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "العملاء",
+  "dir": "rtl",
+  "ms": 1810
+ },
+ {
+  "route": "/orders",
+  "lang": "ar",
+  "viewport": "1024x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الطلبات والمناسبات",
+  "dir": "rtl",
+  "ms": 1767
+ },
+ {
+  "route": "/orders/new",
+  "lang": "ar",
+  "viewport": "1024x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "طلب جديد",
+  "dir": "rtl",
+  "ms": 1808
+ },
+ {
+  "route": "/calendar",
+  "lang": "ar",
+  "viewport": "1024x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "التقويم",
+  "dir": "rtl",
+  "ms": 1868
+ },
+ {
+  "route": "/events",
+  "lang": "ar",
+  "viewport": "1024x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المناسبات",
+  "dir": "rtl",
+  "ms": 1720
+ },
+ {
+  "route": "/invoices",
+  "lang": "ar",
+  "viewport": "1024x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الفواتير",
+  "dir": "rtl",
+  "ms": 1779
+ },
+ {
+  "route": "/receivables",
+  "lang": "ar",
+  "viewport": "1024x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الذمم والتحصيل",
+  "dir": "rtl",
+  "ms": 1705
+ },
+ {
+  "route": "/inventory",
+  "lang": "ar",
+  "viewport": "1024x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المخزون",
+  "dir": "rtl",
+  "ms": 2334
+ },
+ {
+  "route": "/payroll",
+  "lang": "ar",
+  "viewport": "1024x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الرواتب",
+  "dir": "rtl",
+  "ms": 1696
+ },
+ {
+  "route": "/",
+  "lang": "ar",
+  "viewport": "1920x1080",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "أهلاً، E2E Owner",
+  "dir": "rtl",
+  "ms": 1530
+ },
+ {
+  "route": "/customers",
+  "lang": "ar",
+  "viewport": "1920x1080",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "العملاء",
+  "dir": "rtl",
+  "ms": 1750
+ },
+ {
+  "route": "/orders",
+  "lang": "ar",
+  "viewport": "1920x1080",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الطلبات والمناسبات",
+  "dir": "rtl",
+  "ms": 1779
+ },
+ {
+  "route": "/orders/new",
+  "lang": "ar",
+  "viewport": "1920x1080",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "طلب جديد",
+  "dir": "rtl",
+  "ms": 1846
+ },
+ {
+  "route": "/calendar",
+  "lang": "ar",
+  "viewport": "1920x1080",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "التقويم",
+  "dir": "rtl",
+  "ms": 1823
+ },
+ {
+  "route": "/events",
+  "lang": "ar",
+  "viewport": "1920x1080",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المناسبات",
+  "dir": "rtl",
+  "ms": 1716
+ },
+ {
+  "route": "/invoices",
+  "lang": "ar",
+  "viewport": "1920x1080",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الفواتير",
+  "dir": "rtl",
+  "ms": 1776
+ },
+ {
+  "route": "/receivables",
+  "lang": "ar",
+  "viewport": "1920x1080",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الذمم والتحصيل",
+  "dir": "rtl",
+  "ms": 1721
+ },
+ {
+  "route": "/inventory",
+  "lang": "ar",
+  "viewport": "1920x1080",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "المخزون",
+  "dir": "rtl",
+  "ms": 2009
+ },
+ {
+  "route": "/payroll",
+  "lang": "ar",
+  "viewport": "1920x1080",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "الرواتب",
+  "dir": "rtl",
+  "ms": 1728
+ },
+ {
+  "route": "/",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Welcome, E2E Owner",
+  "dir": "ltr",
+  "ms": 1599
+ },
+ {
+  "route": "/customers",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Customers",
+  "dir": "ltr",
+  "ms": 1877
+ },
+ {
+  "route": "/inquiries",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Inquiries",
+  "dir": "ltr",
+  "ms": 1858
+ },
+ {
+  "route": "/orders",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Orders & events",
+  "dir": "ltr",
+  "ms": 1770
+ },
+ {
+  "route": "/orders/new",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "New order",
+  "dir": "ltr",
+  "ms": 1833
+ },
+ {
+  "route": "/calendar",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Calendar",
+  "dir": "ltr",
+  "ms": 1862
+ },
+ {
+  "route": "/carts",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Carts",
+  "dir": "ltr",
+  "ms": 1709
+ },
+ {
+  "route": "/catalog/products",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Products",
+  "dir": "ltr",
+  "ms": 1811
+ },
+ {
+  "route": "/catalog/recipes",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Recipes",
+  "dir": "ltr",
+  "ms": 1753
+ },
+ {
+  "route": "/catalog/packages",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Packages",
+  "dir": "ltr",
+  "ms": 1758
+ },
+ {
+  "route": "/events",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Events",
+  "dir": "ltr",
+  "ms": 1700
+ },
+ {
+  "route": "/checklist-templates",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Checklist templates",
+  "dir": "ltr",
+  "ms": 1818
+ },
+ {
+  "route": "/website",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Website content",
+  "dir": "ltr",
+  "ms": 1741
+ },
+ {
+  "route": "/feedback",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Feedback & complaints",
+  "dir": "ltr",
+  "ms": 1708
+ },
+ {
+  "route": "/messaging",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "WhatsApp & notifications",
+  "dir": "ltr",
+  "ms": 1756
+ },
+ {
+  "route": "/my-work",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "My work",
+  "dir": "ltr",
+  "ms": 1836
+ },
+ {
+  "route": "/tasks",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Tasks",
+  "dir": "ltr",
+  "ms": 1707
+ },
+ {
+  "route": "/employees",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Employees",
+  "dir": "ltr",
+  "ms": 1694
+ },
+ {
+  "route": "/attendance",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Attendance & leave",
+  "dir": "ltr",
+  "ms": 1738
+ },
+ {
+  "route": "/payroll",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Payroll",
+  "dir": "ltr",
+  "ms": 1674
+ },
+ {
+  "route": "/transport",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Transport & vehicles",
+  "dir": "ltr",
+  "ms": 1740
+ },
+ {
+  "route": "/assets",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Assets & maintenance",
+  "dir": "ltr",
+  "ms": 1754
+ },
+ {
+  "route": "/reports",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Management reports",
+  "dir": "ltr",
+  "ms": 1955
+ },
+ {
+  "route": "/invoices",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Invoices",
+  "dir": "ltr",
+  "ms": 1916
+ },
+ {
+  "route": "/payments",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Payments",
+  "dir": "ltr",
+  "ms": 1967
+ },
+ {
+  "route": "/receivables",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Receivables & payables",
+  "dir": "ltr",
+  "ms": 1701
+ },
+ {
+  "route": "/accounting",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Accounting",
+  "dir": "ltr",
+  "ms": 1821
+ },
+ {
+  "route": "/financial-reports",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Financial reports",
+  "dir": "ltr",
+  "ms": 1919
+ },
+ {
+  "route": "/inventory",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Inventory",
+  "dir": "ltr",
+  "ms": 2071
+ },
+ {
+  "route": "/purchasing",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Purchasing",
+  "dir": "ltr",
+  "ms": 2390
+ },
+ {
+  "route": "/suppliers",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Suppliers",
+  "dir": "ltr",
+  "ms": 2116
+ },
+ {
+  "route": "/approvals",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Approvals",
+  "dir": "ltr",
+  "ms": 1921
+ },
+ {
+  "route": "/admin/lookups",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Reference lists",
+  "dir": "ltr",
+  "ms": 2101
+ },
+ {
+  "route": "/admin/users",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Users",
+  "dir": "ltr",
+  "ms": 1951
+ },
+ {
+  "route": "/admin/roles",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Roles & permissions",
+  "dir": "ltr",
+  "ms": 2189
+ },
+ {
+  "route": "/admin/audit",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Audit log",
+  "dir": "ltr",
+  "ms": 1747
+ },
+ {
+  "route": "/admin/login-history",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Login history",
+  "dir": "ltr",
+  "ms": 1816
+ },
+ {
+  "route": "/admin/settings",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "Settings",
+  "dir": "ltr",
+  "ms": 1709
+ },
+ {
+  "route": "/account",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "My account",
+  "dir": "ltr",
+  "ms": 1736
+ },
+ {
+  "route": "/this-route-does-not-exist",
+  "lang": "en",
+  "viewport": "1366x768",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF"
+  ],
+  "apiFailures": [],
+  "overflowPx": 0,
+  "heading": "",
+  "dir": "ltr",
+  "ms": 1487
+ },
+ {
+  "route": "/site",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "apiFailures": [
+   "401 /api/auth/me"
+  ],
+  "overflowPx": 0,
+  "heading": "عربات حلويات متنقلة لمناسباتكم",
+  "dir": "rtl",
+  "ms": 1862
+ },
+ {
+  "route": "/site/carts",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "apiFailures": [
+   "401 /api/auth/me"
+  ],
+  "overflowPx": 0,
+  "heading": "العربات",
+  "dir": "rtl",
+  "ms": 1425
+ },
+ {
+  "route": "/site/packages",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "apiFailures": [
+   "401 /api/auth/me"
+  ],
+  "overflowPx": 0,
+  "heading": "الباقات",
+  "dir": "rtl",
+  "ms": 1456
+ },
+ {
+  "route": "/site/faq",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "apiFailures": [
+   "401 /api/auth/me"
+  ],
+  "overflowPx": 0,
+  "heading": "الأسئلة الشائعة",
+  "dir": "rtl",
+  "ms": 1417
+ },
+ {
+  "route": "/site/request",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "ok",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "apiFailures": [
+   "401 /api/auth/me"
+  ],
+  "overflowPx": 0,
+  "heading": "اطلب عرض سعر",
+  "dir": "rtl",
+  "ms": 1349
+ },
+ {
+  "route": "/q/invalid-token-xyz",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "no-main",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "apiFailures": [
+   "401 /api/auth/me",
+   "404 /api/public/quotations/invalid-token-xyz"
+  ],
+  "overflowPx": 0,
+  "heading": "",
+  "dir": "rtl",
+  "ms": 1048
+ },
+ {
+  "route": "/f/invalid-token-xyz",
+  "lang": "ar",
+  "viewport": "390x844",
+  "status": "no-main",
+  "consoleErrors": [
+   "Loading the font 'data:font/woff2;base64,d09GMgABAAAAAAxUABQAAAAAF4gAAAvnAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGj4bhRIcKD9IVkFSgToGYD9TVEFUWCceAIEsL0wRCAqNJIpZC0QAMIpEATYCJAOBBAQgBYV8B3oMBxufFDOjJpx0PxT/1YF",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "apiFailures": [
+   "401 /api/auth/me",
+   "404 /api/public/feedback/invalid-token-xyz"
+  ],
+  "overflowPx": 0,
+  "heading": "قيّم مناسبتك",
+  "dir": "rtl",
+  "ms": 955
+ }
+]

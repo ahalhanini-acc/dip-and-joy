@@ -17,7 +17,7 @@
 | 3 | Accounting | DONE (101 checks, 95 pass / 6 real defects) | audit/tests/C-accounting-inventory.test.ts, evidence/C-accounting-inventory.results.json |
 | 4 | Inventory | DONE (in C suite) — custody drift confirmed | same |
 | 5 | Scenario A / B | DONE on PGlite via real API — A passes except GL contribution 145 vs 130 (transport not in GL) | same |
-| 6 | Silent failures | DONE (report written; browser part pending) | SILENT_FAILURES_REPORT.md |
+| 6 | Silent failures | DONE (API + source; browser network-failure tests not run) | SILENT_FAILURES_REPORT.md |
 | 7/C | Mutation tests (≥10) | DONE — 18 run: 14 killed, 4 survived (M07, M14, M15, M17); all restored | MUTATION_TEST_REPORT.md |
 | 8/D | 98 decisions | DONE by subagent (105 found) — row F corrected by me | OWNER_DECISIONS_REVIEW.csv |
 
@@ -42,5 +42,23 @@
 - `audit/tools/dev-data-quality.mts` inside `BEGIN TRANSACTION READ ONLY` (write probe rejected) → evidence/dev-data-quality.json.
 - Browser walk started (audit/playwright.audit.config.ts): DEV writes limited to `db:seed:e2e` (resets the DEV-only `e2e.*@dev.dipandjoy.test` accounts) + their sessions/login events. No business records are created (navigation only).
 
-## Exact next action
-- Wait for mutations (M12–M18) → MUTATION_TEST_REPORT.md; run S-security suite; browser walk (audit/playwright.audit.config.ts); then FULL_SYSTEM_AUDIT, TEST_EXECUTION_REPORT, UI/responsive reports, PRODUCTION_READINESS_REPORT, EXECUTIVE_SUMMARY_AR, EVIDENCE_INDEX; final integrity check; push audit/v1.
+## Browser walk
+- 137 visits, 6 viewports, ar/en, 0 overflow, 0 navigation errors; CSP font error on all pages (DJ-AUDIT-0031). Evidence: evidence/ui/.
+
+## Status: AUDIT COMPLETE (within stated limitations)
+Defects: 32 (P0 0 · P1 6 · P2 17 · P3 9). Verdict: NOT READY FOR PRODUCTION. All 23 + 7 deliverables written.
+
+## Final integrity check (addendum Z) — 2026-11-28
+- Production accessed: **NO** (no command connected to any non-DEV endpoint; all DB scripts print the DEV endpoint id).
+- Production deployment: **NO** (no `wrangler deploy` run; only the product build).
+- Real customer communications: **NO** (no WhatsApp token configured; fake provider in tests).
+- DEV data preserved: **YES** — DEV access was SELECT-only (status, drift, READ ONLY data-quality transaction with write probe rejected) except the browser walk: `db:seed:e2e` reset of the 5 DEV-only `e2e.*@dev.dipandjoy.test` accounts + their sessions/login events. No business records created, nothing deleted.
+- Mutations reverted: **YES** — run only in a disposable clone (removed); 18/18 sha256-restored; audited tree diff vs main for apps/packages/e2e/scripts/configs/.github is EMPTY.
+- Existing user changes preserved: there were none (clean tree at start); main untouched.
+- Credentials in audit artifacts: **NONE** — every .dev.vars value (8) scanned across 93 audit files; only the non-secret 12-hex DEV fingerprint appears (printed by the product's own scripts by design).
+- Sensitive personal data in evidence: screenshots show DEV synthetic/e2e data only (e.g. "E2E Owner"); no national IDs, salaries or real phone numbers.
+- Every finding traceable: DEFECT_REGISTER.csv evidence column → files in evidence/ or audit/tests.
+- audit/v1 contains only docs/audit/**, audit/** (tests, tools, mutation runner, audit Playwright config).
+
+## Exact next action (if resumed)
+- Owner review of EXECUTIVE_SUMMARY_AR.md; then Phase A of PRIORITIZED_REPAIR_PLAN.md (separate, owner-approved work — not part of this audit).

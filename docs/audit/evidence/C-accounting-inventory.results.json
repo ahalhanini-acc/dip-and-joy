@@ -1,0 +1,790 @@
+[
+ {
+  "id": "SA",
+  "check": "goods receipt 20 kg @5.000 → 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "public inquiry accepted 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "customer created 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "quotation total = 250.000",
+  "expected": "250.000",
+  "actual": "250.000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "quotation accepted by customer → 200",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "deposit recorded 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "deposit NOT recognised as revenue (event_revenue unchanged)",
+  "expected": "0.000",
+  "actual": "0.000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "deposit credited to customer_deposits liability (−50.000 debit-positive)",
+  "expected": "-50.000",
+  "actual": "-50.000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "employee created 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "employee assigned 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "order scheduled",
+  "expected": "scheduled",
+  "actual": "scheduled",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "transport assignment 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "transport cost 15.000 recorded 200",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "issued 16 kg",
+  "expected": "16.0000",
+  "actual": "16.0000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "issuance moves value to event_custody, NOT expense (cogs unchanged)",
+  "expected": [
+   "80.000",
+   "0.000"
+  ],
+  "actual": [
+   "80.000",
+   "0.000"
+  ],
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "return reconciled 200",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "reconcile 200",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "manager approval closes order operationally",
+  "expected": "operationally_closed",
+  "actual": "operationally_closed",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "payroll run created 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "payroll posted by a different person 200",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "invoice created 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "invoice total 250.000, issued",
+  "expected": [
+   "250.000",
+   "issued"
+  ],
+  "actual": [
+   "250.000",
+   "issued"
+  ],
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "after deposit applied: outstanding 200.000",
+  "expected": "200.000",
+  "actual": "200.000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "operational status closed while unpaid (independence)",
+  "expected": [
+   "operationally_closed",
+   "partially_paid"
+  ],
+  "actual": [
+   "operationally_closed",
+   "partially_paid"
+  ],
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "receivables include 200.000",
+  "expected": "200.000",
+  "actual": "200.000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "event profitability: revenue/materials/labour/transport/profit",
+  "expected": [
+   "250.000",
+   "80.000",
+   "25.000",
+   "15.000",
+   "130.000"
+  ],
+  "actual": [
+   "250.000",
+   "80.000",
+   "25.000",
+   "15.000",
+   "130.000"
+  ],
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "GL event_revenue = 250.000 (credit)",
+  "expected": "-250.000",
+  "actual": "-250.000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "GL direct costs posted to ledger = 120.000 (cogs+salaries for this run; transport?)",
+  "expected": [
+   "80.000",
+   "25.000"
+  ],
+  "actual": [
+   "80.000",
+   "25.000"
+  ],
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "GENERAL LEDGER contribution for the order = 130.000 (spec: transport is a direct cost)",
+  "expected": "130.000",
+  "actual": "145.000",
+  "pass": false
+ },
+ {
+  "id": "SA",
+  "check": "app P&L net profit = independent GL net income (same range)",
+  "expected": "145.000",
+  "actual": "145.000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "event custody fully cleared",
+  "expected": "0.000",
+  "actual": "0.000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "partial payment 75.000 → 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "outstanding 125.000",
+  "expected": "125.000",
+  "actual": "125.000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "final payment 125.000 → 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "outstanding 0.000 and paid",
+  "expected": [
+   "0.000",
+   "paid"
+  ],
+  "actual": [
+   "0.000",
+   "paid"
+  ],
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "payments created NO additional revenue",
+  "expected": "-250.000",
+  "actual": "-250.000",
+  "pass": true
+ },
+ {
+  "id": "SA",
+  "check": "AR control for Scenario A back to its pre-invoice level",
+  "expected": "0.000",
+  "actual": "0.000",
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "receipt 10 kg @5.000",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "issued 10 kg",
+  "expected": "10.0000",
+  "actual": "10.0000",
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "second issue call with a new key does NOT double-issue (issuedQuantity stays 10)",
+  "expected": "10.0000",
+  "actual": "10.0000",
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "second issue response (info)",
+  "expected": "rejected or no-op",
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "return of 11 kg against 10 issued is rejected (4xx)",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "valid reconciliation 200",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "consumed cost 35.000 → cogs",
+  "expected": "35.000",
+  "actual": "35.000",
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "waste cost 5.000 → waste_expense",
+  "expected": "5.000",
+  "actual": "5.000",
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "usable returned 10.000 back to inventory (net inventory change −40.000 from issue)",
+  "expected": "-40.000",
+  "actual": "-40.000",
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "event custody 0",
+  "expected": "0.000",
+  "actual": "0.000",
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "stock: warehouse 2 kg, custody 0",
+  "expected": [
+   "2.0000",
+   "0.0000"
+  ],
+  "actual": [
+   "2.0000",
+   "0.0000"
+  ],
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "duplicate reconciliation with a new key rejected (4xx)",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "after both duplicates: warehouse still 2 kg",
+  "expected": "2.0000",
+  "actual": "2.0000",
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "same-key duplicate response (info)",
+  "expected": "replay",
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "SB",
+  "check": "invariant issued = usable + consumed + waste (independent SQL on stock_movements)",
+  "expected": [
+   "consumption:7.0000",
+   "event_issuance:10.0000",
+   "event_return:2.0000",
+   "waste:1.0000"
+  ],
+  "actual": [
+   "consumption:7.0000",
+   "event_issuance:10.0000",
+   "event_return:2.0000",
+   "waste:1.0000"
+  ],
+  "pass": true
+ },
+ {
+  "id": "SB-drift",
+  "check": "custody quantity 0 after full consumption",
+  "expected": "0.0000",
+  "actual": "0.0000",
+  "pass": true
+ },
+ {
+  "id": "SB-drift",
+  "check": "custody GL value returns to its prior level (expected 0 change)",
+  "expected": "0.000",
+  "actual": "-20.000",
+  "pass": false
+ },
+ {
+  "id": "SB-drift",
+  "check": "consumption cost = 20.000 (cost at issue)",
+  "expected": "20.000",
+  "actual": "40.000",
+  "pass": false
+ },
+ {
+  "id": "GL",
+  "check": "no unbalanced posted entries",
+  "expected": 0,
+  "actual": 0,
+  "pass": true
+ },
+ {
+  "id": "GL",
+  "check": "trial balance total debits = credits (independent)",
+  "expected": "1165.000",
+  "actual": "1165.000",
+  "pass": true
+ },
+ {
+  "id": "GL",
+  "check": "app trial balance reports balanced",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "GL",
+  "check": "Assets − (Liabilities + Equity + current earnings) = 0",
+  "expected": "0.000",
+  "actual": "0.000",
+  "pass": true
+ },
+ {
+  "id": "GL",
+  "check": "app balance sheet reports balanced",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "GL",
+  "check": "AR subledger (open invoice balances) = AR control account",
+  "expected": "0.000",
+  "actual": "0.000",
+  "pass": true
+ },
+ {
+  "id": "GL",
+  "check": "inventory valuation (product_valuations.total_value, all locations) = inventory + event_custody GL",
+  "expected": "110.000",
+  "actual": "110.000",
+  "pass": true
+ },
+ {
+  "id": "GL",
+  "check": "AP subledger = AP control",
+  "expected": "0.000",
+  "actual": "0.000",
+  "pass": true
+ },
+ {
+  "id": "GL",
+  "check": "GRNI open balance (info: goods received, not invoiced)",
+  "expected": "-270.000",
+  "actual": "-270.000",
+  "pass": true
+ },
+ {
+  "id": "IMM",
+  "check": "DB rejects: UPDATE posted line amount",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "IMM",
+  "check": "DB rejects: DELETE posted lines",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "IMM",
+  "check": "DB rejects: UPDATE posted entry date",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "IMM",
+  "check": "DB rejects: DELETE posted entry",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "IMM",
+  "check": "DB rejects: UPDATE stock movement qty",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "IMM",
+  "check": "DB rejects: DELETE audit log row",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "IMM",
+  "check": "DB rejects: UPDATE payment amount",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "IMM",
+  "check": "DB rejects: DELETE payment",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "IMM",
+  "check": "DB rejects: UPDATE issued invoice total",
+  "expected": true,
+  "actual": false,
+  "pass": false
+ },
+ {
+  "id": "JRN",
+  "check": "unbalanced manual entry rejected 400",
+  "expected": 400,
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "id": "JRN",
+  "check": "balanced manual draft 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "JRN",
+  "check": "creator cannot post own entry (four-eyes) 403",
+  "expected": 403,
+  "actual": 403,
+  "pass": true
+ },
+ {
+  "id": "JRN",
+  "check": "another person posts 200",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "JRN",
+  "check": "reverse once 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "JRN",
+  "check": "reverse twice rejected 409",
+  "expected": 409,
+  "actual": 409,
+  "pass": true
+ },
+ {
+  "id": "JRN",
+  "check": "GM cannot close period (owner-only per decision B2) 403",
+  "expected": 403,
+  "actual": 403,
+  "pass": true
+ },
+ {
+  "id": "JRN",
+  "check": "owner closes period 200",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "JRN",
+  "check": "posting into closed period rejected 409",
+  "expected": 409,
+  "actual": 409,
+  "pass": true
+ },
+ {
+  "id": "JRN",
+  "check": "DB blocks moving a posted entry into the closed period",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "manual invoice 201",
+  "expected": 201,
+  "actual": 201,
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "issue 200",
+  "expected": 200,
+  "actual": 200,
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "same key submitted twice concurrently → exactly 1 payment",
+  "expected": 1,
+  "actual": 1,
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "statuses (info)",
+  "expected": "201 + replay",
+  "actual": [
+   201,
+   200,
+   false,
+   true
+  ],
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "same key + different amount → must be rejected (409/422), not silently replayed",
+  "expected": true,
+  "actual": false,
+  "pass": false
+ },
+ {
+  "id": "PAY",
+  "check": "same key different body response (info)",
+  "expected": "4xx",
+  "actual": [
+   200,
+   true
+  ],
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "other user, same key (info)",
+  "expected": "own scope",
+  "actual": [
+   200,
+   true
+  ],
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "allocation exceeding outstanding (60.000) rejected",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "allocation exceeding the payment amount rejected",
+  "expected": true,
+  "actual": true,
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "payment amount zero rejected 400",
+  "expected": 400,
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "payment amount negative rejected 400",
+  "expected": 400,
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "payment amount 4 decimals rejected 400",
+  "expected": 400,
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "payment amount huge rejected 400",
+  "expected": 400,
+  "actual": 400,
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "invoice outstanding = 60.000 after one 40.000 payment",
+  "expected": "60.000",
+  "actual": "60.000",
+  "pass": true
+ },
+ {
+  "id": "PAY",
+  "check": "FAILURE INJECTION: posting fails → invoice issue rejected and invoice stays draft with no journal",
+  "expected": [
+   true,
+   "draft",
+   "0"
+  ],
+  "actual": [
+   true,
+   "draft",
+   "0"
+  ],
+  "pass": true
+ },
+ {
+  "id": "GRN",
+  "check": "responses (info)",
+  "expected": "201 then 4xx",
+  "actual": [
+   201,
+   200,
+   true
+  ],
+  "pass": true
+ },
+ {
+  "id": "GRN",
+  "check": "second receipt with reused key and DIFFERENT lines is rejected, not silently replayed as success",
+  "expected": true,
+  "actual": false,
+  "pass": false
+ },
+ {
+  "id": "GRN",
+  "check": "stock reflects only the first receipt (3 kg)",
+  "expected": "3.0000",
+  "actual": "3.0000",
+  "pass": true
+ }
+]

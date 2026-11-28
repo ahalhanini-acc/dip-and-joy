@@ -1,0 +1,9 @@
+ROLE general_manager 170 accounting.journal.view customers.view customers.view_contact employees.view employees.view_compensation orders.view payroll.advances.manage payroll.post payroll.run payroll.view reports.financial.aging reports.financial.balance_sheet reports.financial.cash_flow reports.financial.general_ledger reports.financial.pnl reports.financial.tax reports.financial.trial_balance roles.manage roles.view sessions.revoke sessions.view users.create users.deactivate users.edit users.mfa.reset users.permissions.manage users.reset_password users.view
+ROLE operations_manager 66 customers.view customers.view_contact employees.view orders.view
+ROLE sales_cs 38 customers.view customers.view_contact orders.view
+ROLE warehouse_keeper 22 orders.view
+ROLE accountant 52 accounting.journal.view customers.view customers.view_contact orders.view payroll.view reports.financial.aging reports.financial.balance_sheet reports.financial.cash_flow reports.financial.general_ledger reports.financial.pnl reports.financial.tax reports.financial.trial_balance
+ROLE hr_officer 19 employees.view employees.view_compensation payroll.advances.manage payroll.run payroll.view users.view
+ROLE event_supervisor 16 customers.view orders.view
+ROLE event_employee 6 
+ROLE driver 7 

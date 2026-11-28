@@ -1,0 +1,8 @@
+typecheck exit=0
+lint exit=1
+check:catalog exit=0
+lint(re-run, after audit-file fix) exit=1
+vitest exit=1
+build exit=0
+npm-audit exit=1
+down-migration isolated rerun exit=0

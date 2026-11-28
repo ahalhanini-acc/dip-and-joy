@@ -1,0 +1,30 @@
+routes 318 { public: 11, permission: 291, authenticated: 16 }
+catalog version 7 keys 172
+public         GET    /api/health
+public         POST   /api/auth/login
+public         POST   /api/auth/mfa/verify
+authenticated  POST   /api/auth/mfa/setup
+authenticated  POST   /api/auth/mfa/enable
+authenticated  POST   /api/auth/mfa/disable
+authenticated  POST   /api/auth/logout
+authenticated  GET    /api/auth/me
+authenticated  PATCH  /api/auth/me
+authenticated  POST   /api/auth/change-password
+authenticated  GET    /api/auth/sessions
+authenticated  POST   /api/auth/sessions/:id/revoke
+authenticated  GET    /api/auth/login-history
+authenticated  GET    /api/lookups
+public         GET    /api/public/quotations/:token
+public         POST   /api/public/quotations/:token/accept
+public         POST   /api/public/quotations/:token/reject
+authenticated  GET    /api/files/:token
+authenticated  GET    /api/me/assignments
+public         GET    /api/public/site
+public         GET    /api/public/pages/:slug
+public         POST   /api/public/quote-requests
+public         GET    /api/public/feedback/:token
+public         POST   /api/public/feedback/:token
+authenticated  GET    /api/notifications
+authenticated  POST   /api/notifications/:id/read
+authenticated  POST   /api/notifications/read-all
+catalog keys used by >=1 route: 157  unused keys: customers.view_contact customers.merge orders.view_financials products.view_cost pricing.view_margins pricing.override pricing.discount.apply pricing.discount.approve pricing.low_margin.approve inventory.view_valuation receivables.write_off.approve employees.view_compensation tasks.view_all reports.budget.view reports.export

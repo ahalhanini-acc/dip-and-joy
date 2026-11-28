@@ -36,9 +36,5 @@ jobs:
       - name: Worker bundle check (dry run, no deploy)
         run: npx wrangler deploy --dry-run --env "" --outdir .wrangler/dry-run
 
-  # E2E needs a Neon branch. Run it only when the owner has configured the CI_DATABASE_URL secret
-  # for a dedicated, disposable CI branch. Migrations are NEVER applied to production by CI.
-  # e2e:
-  #   needs: verify
-  #   if: ${{ secrets.CI_DATABASE_URL != '' }}
-  #   ...
+  # E2E needs a temporary Neon branch and a Neon API key that only the owner can create.
+  # Steps and the ready job: docs/ci-e2e.md. Migrations are NEVER applied to production by CI.

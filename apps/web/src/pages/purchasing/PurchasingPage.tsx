@@ -18,9 +18,10 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import { useSuppliers } from './SuppliersPage';
+import { todayInBusinessTz } from '@/lib/dates';
 
 const tone = (s: string) => (['approved', 'received', 'posted', 'paid', 'converted'].includes(s) ? 'success' : ['rejected', 'cancelled'].includes(s) ? 'danger' : ['submitted', 'partially_received', 'sent'].includes(s) ? 'warning' : 'outline');
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayInBusinessTz();
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 
 export function PurchasingPage() {

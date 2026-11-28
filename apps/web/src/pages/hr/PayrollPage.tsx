@@ -15,6 +15,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import { newKey, usePaymentMethods } from '../finance/InvoicesPage';
+import { todayInBusinessTz } from '@/lib/dates';
 
 interface Run { id: string; number: string; periodStart: string; periodEnd: string; status: string; createdBy: string | null }
 
@@ -26,8 +27,11 @@ export function PayrollPage() {
   const q = useQuery({ queryKey: ['payroll'], queryFn: () => api<{ items: Run[] }>('/api/payroll-runs') });
   const [open, setOpen] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const now = new Date();
-  const [period, setPeriod] = useState({ periodStart: new Date(now.getFullYear(), now.getMonth(), 1).toLocaleDateString('en-CA'), periodEnd: new Date(now.getFullYear(), now.getMonth() + 1, 0).toLocaleDateString('en-CA') });
+  const [period, setPeriod] = useState(() => {
+    const [y, m] = todayInBusinessTz().split('-').map(Number) as [number, number];
+    const mm = String(m).padStart(2, '0');
+    return { periodStart: `${y}-${mm}-01`, periodEnd: `${y}-${mm}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}` };
+  });
   const [error, setError] = useState<unknown>(null);
   return (
     <div>

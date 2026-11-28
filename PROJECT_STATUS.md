@@ -1,8 +1,22 @@
 # PROJECT_STATUS — DIP & JOY
 
-_Last updated: 2026-11-28 · **Phase 1 complete on the Neon dev branch — awaiting owner approval to start Phase 2**_
+_Last updated: 2026-11-28 · **Audit repairs in progress (see below); the Phase 1–10 history follows**_
 
 Legend: ✅ implemented & tested · ⏳ pending · ⛔ externally blocked · 📋 later phase
+
+## Audit repair status (2026-11-28)
+
+| Step | Branch / PR | What | Status |
+|---|---|---|---|
+| Repair A | `fix/phase-a` · PR #1 | P1 defects 0001–0007, last-Owner and invoice-balance tests | ✅ merged |
+| Brand | `brand/logo` · PR #2 | official logo pack wired in; temporary logo removed | ✅ merged |
+| Repair A2 | `fix/phase-a2` · PR #3 | 0008 invoice lock (migration 0009, applied to **DEV** only), 0015 MFA fail-closed in production, 0030 public-link rate limit | ✅ merged |
+| Repair B–F (part) | `fix/phase-b-f` | FE-18 Amman dates, FE-23 drafts wiped on logout/expire, bundle split (906 → 197 kB entry), 0010 test timing, tests for surviving mutations M07/M17, CI E2E documented | see PR |
+| Waits for the accountant | — | 0013 payroll proration, 0014 credit notes on paid invoices, 0026 landed cost/GRNI, 0019 Jordan tax/JoFotara/payroll; confirm PA-4 and PA-5 | ⛔ |
+| Waits for the owner | — | Neon API key for CI E2E (`docs/ci-e2e.md`); `DEV_DB_FINGERPRINT` on staging when created; `MFA_ENCRYPTION_KEY` in production before go-live; migration 0009 on production (owner-run) | ⛔ |
+| Not started (features) | — | 0009 unenforced keys, 0011/0012 guard parsing, 0016 WhatsApp consent/retry, 0017 dashboard KPIs, 0018 statements/receipts, 0021–0023 frontend silent failures, invoice print view, other FE P3 items | ⏳ |
+
+Audit suite: 79/79 tests; accounting checks 101/101; security checks 28/28. All 4 mutations that survived the audit are now killed.
 
 ## Incident 2026-11-27 — dev scripts ran against the production branch
 

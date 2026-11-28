@@ -19,6 +19,7 @@ import { api, qs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import type { Paged } from '@/lib/types';
+import { todayInBusinessTz } from '@/lib/dates';
 
 export interface Account { id: string; code: string; nameAr: string; nameEn: string; accountType: string; parentId: string | null; isPostable: boolean; systemKey: string | null; isActive: boolean; balance: string }
 export const useAccounts = () => useQuery({ queryKey: ['accounts'], queryFn: () => api<{ items: Account[] }>('/api/accounts') });
@@ -178,7 +179,7 @@ function ManualEntryDialog({ onClose }: { onClose: () => void }) {
   const localized = useLocalized();
   const qc = useQueryClient();
   const accounts = useAccounts();
-  const [head, setHead] = useState({ entryDate: new Date().toISOString().slice(0, 10), description: '' });
+  const [head, setHead] = useState({ entryDate: todayInBusinessTz(), description: '' });
   const [lines, setLines] = useState([{ accountId: '', debit: '', credit: '' }, { accountId: '', debit: '', credit: '' }]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -222,7 +223,7 @@ function PeriodsTab() {
   const { date } = useFormat();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['periods'], queryFn: () => api<{ items: { id: string; fiscalYear: number; periodNumber: number; startDate: string; endDate: string; status: string }[] }>('/api/accounting-periods') });
-  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [year, setYear] = useState(todayInBusinessTz().slice(0, 4));
   const [action, setAction] = useState<{ id: string; action: 'close' | 'reopen' | 'lock' } | null>(null);
   const [error, setError] = useState<unknown>(null);
   return (

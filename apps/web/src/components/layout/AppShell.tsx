@@ -15,6 +15,7 @@ import { useLocalized } from '@/lib/format';
 import { useOnline } from '@/lib/useOnline';
 import { cn } from '@/lib/utils';
 import { NAV_SECTIONS } from './nav';
+import { clearAllDrafts } from '@/lib/drafts';
 
 const COLLAPSE_KEY = 'dj.sidebar.collapsed';
 
@@ -141,6 +142,7 @@ function UserMenu() {
     } finally {
       clear();
       qc.clear();
+      clearAllDrafts(); // FE-23: drafts (incl. a visitor's quote request) never outlive the session on this device
       navigate('/login', { replace: true });
     }
   };

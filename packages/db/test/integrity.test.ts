@@ -255,22 +255,25 @@ describe('issued invoices are locked at the database level (DJ-AUDIT-0008)', () 
 });
 
 describe('reversibility: every DOWN migration restores the previous state', () => {
-  it('applying all DOWN files in reverse leaves an empty public schema', async () => {
-    const fresh = await createTestDatabase({ seed: false });
-    try {
-      const downs = readdirSync(join(MIGRATIONS_FOLDER, 'down')).filter((f) => f.endsWith('.down.sql')).sort().reverse();
-      const ups = readdirSync(MIGRATIONS_FOLDER).filter((f) => f.endsWith('.sql'));
-      expect(downs.length).toBe(ups.length);
-      for (const f of downs) {
-        const sql = readFileSync(join(MIGRATIONS_FOLDER, 'down', f), 'utf8');
-        for (const stmt of sql.split('--> statement-breakpoint').map((s) => s.trim()).filter(Boolean)) await fresh.client.exec(stmt);
-      }
-      const t = await fresh.client.query<{ n: number }>(`SELECT count(*)::int n FROM information_schema.tables WHERE table_schema='public'`);
-      const e = await fresh.client.query<{ n: number }>(`SELECT count(*)::int n FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE t.typtype='e' AND n.nspname='public'`);
-      const fn = await fresh.client.query<{ n: number }>(`SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname LIKE 'dj_%'`);
-      expect([t.rows[0]!.n, e.rows[0]!.n, fn.rows[0]!.n]).toEqual([0, 0, 0]);
-    } finally {
-      await fresh.close();
+  // DJ-AUDIT-0010: building the fresh database (all UP migrations) is the slow part; it runs in a hook (hook
+  // timeout) so the test itself measures only the DOWN files, with an explicit generous limit for loaded CI machines.
+  let fresh: Awaited<ReturnType<typeof createTestDatabase>>;
+  beforeAll(async () => {
+    fresh = await createTestDatabase({ seed: false });
+  }, 180_000);
+  afterAll(async () => fresh?.close());
+
+  it('applying all DOWN files in reverse leaves an empty public schema', { timeout: 120_000 }, async () => {
+    const downs = readdirSync(join(MIGRATIONS_FOLDER, 'down')).filter((f) => f.endsWith('.down.sql')).sort().reverse();
+    const ups = readdirSync(MIGRATIONS_FOLDER).filter((f) => f.endsWith('.sql'));
+    expect(downs.length).toBe(ups.length);
+    for (const f of downs) {
+      const sql = readFileSync(join(MIGRATIONS_FOLDER, 'down', f), 'utf8');
+      for (const stmt of sql.split('--> statement-breakpoint').map((s) => s.trim()).filter(Boolean)) await fresh.client.exec(stmt);
     }
+    const t = await fresh.client.query<{ n: number }>(`SELECT count(*)::int n FROM information_schema.tables WHERE table_schema='public'`);
+    const e = await fresh.client.query<{ n: number }>(`SELECT count(*)::int n FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE t.typtype='e' AND n.nspname='public'`);
+    const fn = await fresh.client.query<{ n: number }>(`SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname LIKE 'dj_%'`);
+    expect([t.rows[0]!.n, e.rows[0]!.n, fn.rows[0]!.n]).toEqual([0, 0, 0]);
   });
 });

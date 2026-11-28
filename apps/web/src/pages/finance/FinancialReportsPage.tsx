@@ -13,10 +13,11 @@ import { api, qs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import { useAccounts } from './AccountingPage';
+import { todayInBusinessTz } from '@/lib/dates';
 
 interface Line { accountId: string; code: string; nameAr: string; nameEn: string; debit: string; credit: string; balance: string; netDebit?: string; netCredit?: string }
-const yearStart = () => `${new Date().getFullYear()}-01-01`;
-const today = () => new Date().toISOString().slice(0, 10);
+const yearStart = () => `${todayInBusinessTz().slice(0, 4)}-01-01`;
+const today = () => todayInBusinessTz();
 
 const TABS = [
   { key: 'tb', perm: 'reports.financial.trial_balance', label: 'finance.trialBalance' },

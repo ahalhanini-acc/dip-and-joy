@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { api, qs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
+import { todayInBusinessTz } from '@/lib/dates';
 
 const TABS = [
   { key: 'sales', perm: 'reports.sales.view' },
@@ -37,8 +38,8 @@ export function CsvButton({ path, range }: { path: string; range: Range }) {
 export function ReportsPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
-  const year = new Date().getFullYear();
-  const [range, setRange] = useState<Range>({ from: `${year}-01-01`, to: new Date().toISOString().slice(0, 10) });
+  const year = todayInBusinessTz().slice(0, 4);
+  const [range, setRange] = useState<Range>({ from: `${year}-01-01`, to: todayInBusinessTz() });
   const visible = TABS.filter((x) => can(x.perm));
   return (
     <div>

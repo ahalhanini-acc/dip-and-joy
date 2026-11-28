@@ -17,6 +17,7 @@ import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/format';
 import type { Paged } from '@/lib/types';
 import { CreateCustomerDialog } from './CreateCustomerDialog';
+import { DownloadLink } from '@/components/ui/download-link';
 
 export interface CustomerRow {
   id: string; code: string; customerType: string; fullName: string; companyName: string | null; phonePrimary: string | null; phoneSecondary: string | null;
@@ -47,11 +48,9 @@ export function CustomersListPage() {
         actions={
           <>
             {can('customers.export') && (
-              <Button variant="outline" asChild>
-                <a href="/api/customers/export.csv" download>
-                  <Download /> {t('customers.export')}
-                </a>
-              </Button>
+              <DownloadLink variant="outline" href="/api/customers/export.csv" filename="customers.csv">
+                <Download /> {t('customers.export')}
+              </DownloadLink>
             )}
             {can('customers.create') && (
               <Button onClick={() => setOpen(true)} data-testid="new-customer">

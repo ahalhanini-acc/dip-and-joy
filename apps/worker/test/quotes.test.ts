@@ -152,6 +152,18 @@ describe('quotations', () => {
     expect(old!.status).toBe('superseded');
   });
 
+  it('rejecting an approval requires a reason; approving does not (DJ-AUDIT-0021 FE-20)', async () => {
+    const o = await newOrder('2027-05-06');
+    const q = await sales.call('POST', `/api/orders/${o.id}/quotations`, { pricingMethod: 'package', discount: { type: 'percent', value: '15' } });
+    const approval = q.json.version.approvals[0].id;
+    const owner = await h.as('owner');
+    for (const notes of [undefined, '', '  ', 'no']) {
+      const r = await owner.call('POST', `/api/approvals/${approval}/decide`, { decision: 'reject', notes });
+      expect(r.status, String(notes)).toBe(400);
+    }
+    expect((await owner.call('POST', `/api/approvals/${approval}/decide`, { decision: 'reject', notes: 'discount too high for this date' })).status).toBe(200);
+  });
+
   it('low margin → approval by pricing.low_margin.approve', async () => {
     const o = await newOrder('2027-05-05');
     const q = await gm.call('POST', `/api/orders/${o.id}/quotations`, { pricingMethod: 'cost_plus_markup', markupPercent: '10' });

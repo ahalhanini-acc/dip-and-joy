@@ -21,6 +21,7 @@ import type { Catalog, LoginEventRow, SessionRow, UserRow } from '@/lib/types';
 import { NotFoundPage } from '../StatusPages';
 import { TempPasswordNotice } from './TempPasswordNotice';
 import { TierBadge, UserStatusBadge, useRoles } from './shared';
+import { AsyncButton } from '@/components/ui/async-button';
 
 interface UserDetail {
   user: UserRow;
@@ -410,9 +411,9 @@ function PermissionsPanel({ user, canEdit }: { user: UserRow; canEdit: boolean }
         {error !== null && <ErrorAlert error={error} />}
         {dirty && (
           <div className="flex gap-2">
-            <Button
+            <AsyncButton
               loading={busy}
-              onClick={async () => {
+              action={async () => {
                 setBusy(true);
                 setError(null);
                 try {
@@ -428,7 +429,7 @@ function PermissionsPanel({ user, canEdit }: { user: UserRow; canEdit: boolean }
               }}
             >
               {t('common.saveChanges')}
-            </Button>
+            </AsyncButton>
             <Button variant="outline" onClick={() => setDraft(null)}>
               {t('common.cancel')}
             </Button>

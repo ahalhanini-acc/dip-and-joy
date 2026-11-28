@@ -19,6 +19,7 @@ import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import { useSuppliers } from './SuppliersPage';
 import { todayInBusinessTz } from '@/lib/dates';
+import { AsyncButton } from '@/components/ui/async-button';
 
 const tone = (s: string) => (['approved', 'received', 'posted', 'paid', 'converted'].includes(s) ? 'success' : ['rejected', 'cancelled'].includes(s) ? 'danger' : ['submitted', 'partially_received', 'sent'].includes(s) ? 'warning' : 'outline');
 const today = () => todayInBusinessTz();
@@ -66,7 +67,7 @@ function RequestsTab() {
     <div>
       {can('purchasing.requests.create') && <div className="flex justify-end p-4"><Button onClick={() => setCreating(true)}><Plus /> {t('purchasing.newRequest')}</Button></div>}
       {error !== null && <div className="px-4"><ErrorAlert error={error} /></div>}
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('purchasing.empty')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('purchasing.empty')} /> : (
         <Table>
           <THead><TR><TH>{t('purchasing.number')}</TH><TH>{t('purchasing.requester')}</TH><TH>{t('purchasing.neededBy')}</TH><TH>{t('common.status')}</TH><TH /></TR></THead>
           <TBody>
@@ -74,7 +75,7 @@ function RequestsTab() {
               <TR key={r.id}>
                 <TD className="ltr-data">{r.number}</TD><TD>{r.requesterName}</TD><TD>{r.neededBy ? date(r.neededBy) : '—'}</TD>
                 <TD><Badge tone={tone(r.status)}>{t(`status.doc.${r.status}`)}</Badge></TD>
-                <TD className="flex gap-1">{r.status === 'submitted' && can('purchasing.requests.approve') && r.requestedBy !== me?.user.id && (<><Button size="sm" onClick={() => act(() => api(`/api/purchase-requests/${r.id}/approve`, { method: 'POST' }))}>{t('purchasing.approve')}</Button><Button size="sm" variant="outline" onClick={() => setRejecting(r.id)}>{t('purchasing.reject')}</Button></>)}</TD>
+                <TD className="flex gap-1">{r.status === 'submitted' && can('purchasing.requests.approve') && r.requestedBy !== me?.user.id && (<><AsyncButton size="sm" action={() => act(() => api(`/api/purchase-requests/${r.id}/approve`, { method: 'POST' }))}>{t('purchasing.approve')}</AsyncButton><Button size="sm" variant="outline" onClick={() => setRejecting(r.id)}>{t('purchasing.reject')}</Button></>)}</TD>
               </TR>
             ))}
           </TBody>
@@ -146,7 +147,7 @@ function OrdersTab() {
     <div>
       {can('purchasing.orders.create') && <div className="flex justify-end p-4"><Button onClick={() => setCreating(true)} data-testid="new-po"><Plus /> {t('purchasing.newOrder')}</Button></div>}
       {error !== null && <div className="px-4"><ErrorAlert error={error} /></div>}
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('purchasing.empty')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('purchasing.empty')} /> : (
         <Table data-testid="po-table">
           <THead><TR><TH>{t('purchasing.number')}</TH><TH>{t('purchasing.supplier')}</TH><TH>{t('purchasing.orderDate')}</TH><TH>{t('purchasing.total')}</TH><TH>{t('common.status')}</TH><TH /></TR></THead>
           <TBody>
@@ -155,7 +156,7 @@ function OrdersTab() {
                 <TD className="ltr-data">{po.number}</TD><TD>{po.supplierName}</TD><TD>{date(po.orderDate)}</TD><TD className="tabular-nums">{money(parseMoney(po.total))}</TD>
                 <TD><Badge tone={tone(po.status)}>{t(`status.doc.${po.status}`)}</Badge></TD>
                 <TD className="flex gap-1">
-                  {po.status === 'draft' && can('purchasing.orders.approve') && po.createdBy !== me?.user.id && <Button size="sm" onClick={() => act(() => api(`/api/purchase-orders/${po.id}/approve`, { method: 'POST' }))}>{t('purchasing.approve')}</Button>}
+                  {po.status === 'draft' && can('purchasing.orders.approve') && po.createdBy !== me?.user.id && <AsyncButton size="sm" action={() => act(() => api(`/api/purchase-orders/${po.id}/approve`, { method: 'POST' }))}>{t('purchasing.approve')}</AsyncButton>}
                   {['approved', 'sent', 'partially_received'].includes(po.status) && can('purchasing.receipts.create') && <Button size="sm" variant="secondary" onClick={() => setReceiving(po)} data-testid="receive-po"><PackageCheck /> {t('purchasing.receive')}</Button>}
                 </TD>
               </TR>
@@ -231,7 +232,7 @@ function ReceiptsTab() {
         {can('purchasing.receipts.create') && <Button variant="secondary" onClick={openDirect} data-testid="direct-receipt"><Plus /> {t('purchasing.direct')}</Button>}
         {can('purchasing.returns.create') && <Button variant="outline" onClick={() => setReturning(true)}>{t('purchasing.newReturn')}</Button>}
       </div>
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('purchasing.empty')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('purchasing.empty')} /> : (
         <Table>
           <THead><TR><TH>{t('purchasing.number')}</TH><TH>{t('purchasing.supplier')}</TH><TH>{t('audit.time')}</TH><TH>{t('common.status')}</TH></TR></THead>
           <TBody>{q.data.items.map((r) => <TR key={r.id}><TD className="ltr-data">{r.number}</TD><TD>{r.supplierName}</TD><TD>{dateTime(r.receivedAt)}</TD><TD><Badge tone={tone(r.status)}>{t(`status.doc.${r.status}`)}</Badge></TD></TR>)}</TBody>
@@ -290,7 +291,7 @@ function InvoicesTab() {
     <div>
       {can('purchasing.invoices.create') && <div className="flex justify-end p-4"><Button onClick={() => setCreating(true)}><Plus /> {t('purchasing.newInvoice')}</Button></div>}
       {error !== null && <div className="px-4"><ErrorAlert error={error} /></div>}
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('purchasing.empty')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('purchasing.empty')} /> : (
         <Table>
           <THead><TR><TH>{t('purchasing.number')}</TH><TH>{t('purchasing.supplierInvoiceNo')}</TH><TH>{t('purchasing.supplier')}</TH><TH>{t('purchasing.dueDate')}</TH><TH>{t('purchasing.total')}</TH><TH>{t('common.status')}</TH><TH /></TR></THead>
           <TBody>
@@ -298,7 +299,7 @@ function InvoicesTab() {
               <TR key={i.id}>
                 <TD className="ltr-data">{i.number}</TD><TD className="ltr-data">{i.supplierInvoiceNumber}</TD><TD>{i.supplierName}</TD><TD>{date(i.dueDate)}</TD><TD className="tabular-nums">{money(parseMoney(i.total))}</TD>
                 <TD><Badge tone={tone(i.status)}>{t(`status.doc.${i.status}`)}</Badge></TD>
-                <TD>{i.status === 'draft' && can('purchasing.invoices.create') && <Button size="sm" onClick={async () => { setError(null); try { await api(`/api/supplier-invoices/${i.id}/post`, { method: 'POST' }); await qc.invalidateQueries({ queryKey: ['/api/supplier-invoices'] }); } catch (e) { setError(e); } }}>{t('purchasing.post')}</Button>}</TD>
+                <TD>{i.status === 'draft' && can('purchasing.invoices.create') && <AsyncButton size="sm" action={async () => { setError(null); try { await api(`/api/supplier-invoices/${i.id}/post`, { method: 'POST' }); await qc.invalidateQueries({ queryKey: ['/api/supplier-invoices'] }); } catch (e) { setError(e); } }}>{t('purchasing.post')}</AsyncButton>}</TD>
               </TR>
             ))}
           </TBody>

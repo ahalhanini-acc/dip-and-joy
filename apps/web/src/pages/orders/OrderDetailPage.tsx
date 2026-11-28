@@ -24,6 +24,7 @@ import { OrderStock } from '../inventory/InventoryPage';
 import { OrderFinance } from '../finance/InvoicesPage';
 import { OrderCrew } from '../ops/OpsPages';
 import { FeedbackLinkButton } from '../engagement/EngagementPages';
+import { AsyncButton } from '@/components/ui/async-button';
 
 export interface OrderDetail {
   id: string; reference: string; operationalStatus: string; financialStatus: string; rowVersion: number; inquiryId: string | null; customerId: string;
@@ -288,9 +289,9 @@ function EditCartsDialog({ order, onClose, onDone }: { order: OrderDetail; onClo
         {error !== null && <ErrorAlert error={error} />}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button
+          <AsyncButton
             loading={busy}
-            onClick={async () => {
+            action={async () => {
               setBusy(true);
               setError(null);
               try {
@@ -305,7 +306,7 @@ function EditCartsDialog({ order, onClose, onDone }: { order: OrderDetail; onClo
             }}
           >
             {t('common.saveChanges')}
-          </Button>
+          </AsyncButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

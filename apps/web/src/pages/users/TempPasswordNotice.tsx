@@ -1,8 +1,8 @@
 import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/feedback';
+import { AsyncButton } from '@/components/ui/async-button';
 
 export function TempPasswordNotice({ password }: { password: string }) {
   const { t } = useTranslation();
@@ -14,11 +14,11 @@ export function TempPasswordNotice({ password }: { password: string }) {
         <code className="ltr-data flex-1 select-all font-mono text-lg tracking-wider" data-testid="temp-password">
           {password}
         </code>
-        <Button
+        <AsyncButton
           type="button"
           variant="outline"
           size="sm"
-          onClick={async () => {
+          action={async () => {
             try {
               await navigator.clipboard.writeText(password);
               setCopied(true);
@@ -30,7 +30,7 @@ export function TempPasswordNotice({ password }: { password: string }) {
         >
           {copied ? <Check /> : <Copy />}
           {copied ? t('common.copied') : t('common.copy')}
-        </Button>
+        </AsyncButton>
       </div>
       <Alert tone="warning">{t('users.tempPasswordWarning')}</Alert>
     </div>

@@ -17,6 +17,7 @@ import { useAuth } from '@/lib/auth';
 import { useTaxRates } from '@/lib/catalog';
 import { useFormat, useLocalized } from '@/lib/format';
 import type { OrderDetail } from './OrderDetailPage';
+import { AsyncButton } from '@/components/ui/async-button';
 
 interface PackageRow { id: string; code: string; nameAr: string; nameEn: string; cartTypeId: string | null; activeVersion: { id: string; version: number; price: string | null; pricePerGuest: string | null } | null }
 interface ItemRow { id: string; orderCartId: string | null; sku: string; nameAr: string; nameEn: string; quantity: string; calculatedQuantity: string | null; unitCode: string; adjustmentReason: string | null; isAdditional: boolean }
@@ -64,7 +65,7 @@ export function OrderPricing({ order, onChanged }: { order: OrderDetail; onChang
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle>{t('quote.section')}</CardTitle>
         <div className="flex flex-wrap gap-2">
-          {editable && <Button size="sm" variant="outline" onClick={() => run(() => api(`/api/orders/${order.id}/items/recalculate`, { method: 'POST' }))}><RefreshCw /> {t('quote.recalculate')}</Button>}
+          {editable && <AsyncButton size="sm" variant="outline" action={() => run(() => api(`/api/orders/${order.id}/items/recalculate`, { method: 'POST' }))}><RefreshCw /> {t('quote.recalculate')}</AsyncButton>}
           {can('quotations.create') && QUOTABLE.includes(order.operationalStatus) && <Button size="sm" onClick={() => setBuilding(true)} data-testid="build-quote"><Calculator /> {t('quote.build')}</Button>}
           {can('quotations.revise') && ['confirmed', 'scheduled'].includes(order.operationalStatus) && <Button size="sm" variant="outline" onClick={() => setRevising(true)}>{t('quote.revise')}</Button>}
         </div>
@@ -126,7 +127,7 @@ export function OrderPricing({ order, onChanged }: { order: OrderDetail; onChang
         {can('quotations.view') && (
           <section className="flex flex-col gap-2">
             <h3 className="text-base">{t('quote.versions')}</h3>
-            {versions.isPending ? <TableSkeleton rows={2} /> : !versions.data?.versions.length ? <EmptyState title={t('quote.noVersions')} icon={<FileText className="size-6" aria-hidden />} /> : (
+            {versions.isPending ? <TableSkeleton rows={2} /> : versions.isError ? <ErrorAlert error={versions.error} onRetry={() => void versions.refetch()} /> : !versions.data?.versions.length ? <EmptyState title={t('quote.noVersions')} icon={<FileText className="size-6" aria-hidden />} /> : (
               <ul className="flex flex-col divide-y divide-border" data-testid="quote-versions">
                 {versions.data.versions.map((v) => (
                   <li key={v.id} className="flex flex-col gap-2 py-3 text-sm">
@@ -138,9 +139,9 @@ export function OrderPricing({ order, onChanged }: { order: OrderDetail; onChang
                       <span className="ms-auto flex gap-1">
                         <Button size="sm" variant="ghost" asChild><Link to={`/quotations/${v.id}/print`} target="_blank"><Printer /> {t('quote.print')}</Link></Button>
                         {can('quotations.send') && (v.status === 'draft' || v.status === 'sent') && !v.approvals.some((a) => a.status !== 'approved') && (
-                          <Button size="sm" onClick={async () => { setError(null); try { setLink(await api(`/api/quotation-versions/${v.id}/send`, { method: 'POST' })); await refresh(); } catch (err) { setError(err); } }} data-testid={`send-quote-${v.version}`}>
+                          <AsyncButton size="sm" action={async () => { setError(null); try { setLink(await api(`/api/quotation-versions/${v.id}/send`, { method: 'POST' })); await refresh(); } catch (err) { setError(err); } }} data-testid={`send-quote-${v.version}`}>
                             <Send /> {v.status === 'sent' ? t('quote.resend') : t('quote.send')}
-                          </Button>
+                          </AsyncButton>
                         )}
                       </span>
                     </div>
@@ -176,7 +177,7 @@ function LinkDialog({ link, order, onClose }: { link: { url: string; validUntil:
       <DialogContent title={t('quote.linkTitle')} description={t('quote.linkBody', { date: dateTime(link.validUntil) })}>
         <div className="flex items-center gap-2 rounded-md border border-border bg-muted p-2">
           <code className="ltr-data flex-1 break-all text-xs" data-testid="quote-link">{link.url}</code>
-          <Button size="sm" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(link.url); setCopied(true); } catch { /* selectable */ } }}><Copy /> {copied ? t('common.copied') : t('common.copy')}</Button>
+          <AsyncButton size="sm" variant="outline" action={async () => { try { await navigator.clipboard.writeText(link.url); setCopied(true); } catch { /* selectable */ } }}><Copy /> {copied ? t('common.copied') : t('common.copy')}</AsyncButton>
         </div>
         <DialogFooter>
           {phone.length > 6 && <Button variant="secondary" asChild><a href={wa} target="_blank" rel="noreferrer"><MessageCircle /> {t('quote.whatsapp')}</a></Button>}

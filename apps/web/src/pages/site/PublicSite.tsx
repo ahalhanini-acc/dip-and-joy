@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState, ErrorAlert, Skeleton } from '@/components/ui/feedback';
 import { Field, Input, NativeSelect, Textarea } from '@/components/ui/input';
-import { api } from '@/lib/api';
+import { api, errorCode } from '@/lib/api';
 import { useDraft } from '@/lib/drafts';
 import { useLocalized } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -179,7 +179,7 @@ export function SitePage() {
   const q = useQuery({ queryKey: ['public-page', slug], queryFn: () => api<{ page: { titleAr: string; titleEn: string; bodyAr: string | null; bodyEn: string | null; seoTitleAr: string | null; seoTitleEn: string | null; seoDescriptionAr: string | null; seoDescriptionEn: string | null } }>(`/api/public/pages/${slug}`), retry: false });
   const p = q.data?.page;
   useSeo(p ? localized({ nameAr: p.seoTitleAr || p.titleAr, nameEn: p.seoTitleEn || p.titleEn }) : 'DIP & JOY', p ? localized({ nameAr: p.seoDescriptionAr ?? '', nameEn: p.seoDescriptionEn ?? '' }) : null);
-  if (q.isError) return <EmptyState title={t('site.notFound')} />;
+  if (q.isError) return errorCode(q.error) === 'NOT_FOUND' ? <EmptyState title={t('site.notFound')} /> : <ErrorAlert error={q.error} onRetry={() => void q.refetch()} />;
   if (!p) return <Skeleton className="h-40" />;
   return <article className="mx-auto max-w-3xl"><h1 className="mb-6 text-3xl font-bold text-heading">{localized({ nameAr: p.titleAr, nameEn: p.titleEn })}</h1><div className="whitespace-pre-wrap leading-relaxed">{localized({ nameAr: p.bodyAr ?? '', nameEn: p.bodyEn ?? '' })}</div></article>;
 }

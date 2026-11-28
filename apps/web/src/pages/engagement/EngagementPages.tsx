@@ -19,6 +19,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import { newKey } from '../finance/InvoicesPage';
+import { AsyncButton } from '@/components/ui/async-button';
 
 // ───────────── Website content ─────────────
 interface Page { id: string; slug: string; titleAr: string; titleEn: string; bodyAr: string | null; bodyEn: string | null; seoDescriptionAr: string | null; seoDescriptionEn: string | null; isPublished: boolean }
@@ -56,7 +57,7 @@ function PagesTab() {
   return (
     <div>
       <div className="flex justify-end p-4"><Button onClick={() => setEditing({ isPublished: false })}><Plus /> {t('eng.newPage')}</Button></div>
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
         <Table>
           <THead><TR><TH>{t('eng.slug')}</TH><TH>{t('tasks.taskTitle')}</TH><TH>{t('common.status')}</TH><TH /></TR></THead>
           <TBody>{q.data.items.map((p) => <TR key={p.id}><TD className="ltr-data">/site/p/{p.slug}</TD><TD>{localized({ nameAr: p.titleAr, nameEn: p.titleEn })}</TD><TD><PublishedBadge on={p.isPublished} /></TD><TD><Button size="sm" variant="ghost" onClick={() => setEditing(p)}>{t('common.edit')}</Button></TD></TR>)}</TBody>
@@ -111,7 +112,7 @@ function FaqsTab() {
         <Button type="submit" size="sm" className="self-start"><Plus /> {t('eng.newFaq')}</Button>
       </form>
       {error !== null && <ErrorAlert error={error} />}
-      <ul className="flex flex-col gap-2">{q.data?.items.map((x) => <li key={x.id} className="flex items-center justify-between gap-2 rounded-md border border-border p-2 text-sm"><span>{localized({ nameAr: x.questionAr, nameEn: x.questionEn })}</span><Button size="sm" variant="ghost" onClick={async () => { await api(`/api/website/faqs/${x.id}`, { method: 'PATCH', body: { isPublished: !x.isPublished } }); await qc.invalidateQueries({ queryKey: ['website-faqs'] }); }}><PublishedBadge on={x.isPublished} /></Button></li>)}</ul>
+      <ul className="flex flex-col gap-2">{q.data?.items.map((x) => <li key={x.id} className="flex items-center justify-between gap-2 rounded-md border border-border p-2 text-sm"><span>{localized({ nameAr: x.questionAr, nameEn: x.questionEn })}</span><AsyncButton size="sm" variant="ghost" action={async () => { await api(`/api/website/faqs/${x.id}`, { method: 'PATCH', body: { isPublished: !x.isPublished } }); await qc.invalidateQueries({ queryKey: ['website-faqs'] }); }}><PublishedBadge on={x.isPublished} /></AsyncButton></li>)}</ul>
     </div>
   );
 }
@@ -165,7 +166,7 @@ function RatingsTab() {
       {!q.data.items.length ? <EmptyState title={t('common.none')} /> : (
         <Table>
           <THead><TR><TH>{t('orders.reference')}</TH><TH>{t('finance.customer')}</TH><TH>{t('fb.overallExperience')}</TH><TH>{t('fb.comments')}</TH><TH>{t('eng.consent')}</TH><TH /></TR></THead>
-          <TBody>{q.data.items.map((f) => <TR key={f.id}><TD className="ltr-data">{f.orderReference}<span className="block text-xs text-muted-foreground">{dateTime(f.createdAt)}</span></TD><TD>{f.customerName}</TD><TD><Badge tone={f.overallExperience >= 4 ? 'success' : f.overallExperience <= 2 ? 'danger' : 'warning'}>{f.overallExperience}/5</Badge></TD><TD className="max-w-xs text-sm">{f.comments}</TD><TD>{f.publishConsent ? '✓' : '—'}</TD><TD>{can('feedback.publish') && f.publishConsent && <Button size="sm" variant="ghost" onClick={async () => { await api(`/api/feedback/${f.id}/publish`, { method: 'POST' }); await qc.invalidateQueries({ queryKey: ['feedback-list'] }); }}>{f.publishedAt ? t('eng.unpublish') : t('eng.publish')}</Button>}</TD></TR>)}</TBody>
+          <TBody>{q.data.items.map((f) => <TR key={f.id}><TD className="ltr-data">{f.orderReference}<span className="block text-xs text-muted-foreground">{dateTime(f.createdAt)}</span></TD><TD>{f.customerName}</TD><TD><Badge tone={f.overallExperience >= 4 ? 'success' : f.overallExperience <= 2 ? 'danger' : 'warning'}>{f.overallExperience}/5</Badge></TD><TD className="max-w-xs text-sm">{f.comments}</TD><TD>{f.publishConsent ? '✓' : '—'}</TD><TD>{can('feedback.publish') && f.publishConsent && <AsyncButton size="sm" variant="ghost" action={async () => { await api(`/api/feedback/${f.id}/publish`, { method: 'POST' }); await qc.invalidateQueries({ queryKey: ['feedback-list'] }); }}>{f.publishedAt ? t('eng.unpublish') : t('eng.publish')}</AsyncButton>}</TD></TR>)}</TBody>
         </Table>
       )}
     </div>
@@ -185,7 +186,7 @@ function ComplaintsTab() {
   return (
     <div>
       {can('complaints.manage') && <div className="flex justify-end p-4"><Button onClick={() => setCreating(true)}><Plus /> {t('eng.newComplaint')}</Button></div>}
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
         <Table data-testid="complaints-table">
           <THead><TR><TH>{t('purchasing.number')}</TH><TH>{t('finance.customer')}</TH><TH>{t('eng.category')}</TH><TH>{t('eng.responsible')}</TH><TH>{t('common.status')}</TH><TH /></TR></THead>
           <TBody>{q.data.items.map((x) => <TR key={x.id}><TD className="ltr-data">{x.number}<span className="block text-xs text-muted-foreground">{dateTime(x.createdAt)}</span></TD><TD>{x.customerName}{x.orderReference && <span className="ltr-data block text-xs text-muted-foreground">{x.orderReference}</span>}</TD><TD>{x.category}<span className="block max-w-xs text-xs text-muted-foreground">{x.description}</span></TD><TD>{x.responsibleName ?? '—'}</TD><TD><Badge tone={x.status === 'resolved' || x.status === 'closed' ? 'success' : x.status === 'open' ? 'danger' : 'warning'}>{t(`eng.complaintStatus.${x.status}`)}</Badge></TD><TD>{can('complaints.manage') && <Button size="sm" variant="ghost" onClick={() => setEditing(x)}>{t('common.edit')}</Button>}</TD></TR>)}</TBody>
@@ -251,10 +252,10 @@ export function MessagingPage() {
   const [tpl, setTpl] = useState({ name: '', language: 'ar', category: 'utility', body: '' });
   const [rec, setRec] = useState({ title: '', freq: 'DAILY' });
   const [error, setError] = useState<unknown>(null);
-  const run = async (fn: () => Promise<unknown>, key: string) => { setError(null); try { await fn(); await qc.invalidateQueries({ queryKey: [key] }); } catch (e) { setError(e); } };
+  const run = async (fn: () => Promise<unknown>, key: string): Promise<boolean> => { setError(null); try { await fn(); await qc.invalidateQueries({ queryKey: [key] }); return true; } catch (e) { setError(e); return false; } };
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={t('eng.messaging')} subtitle={t('eng.messagingSubtitle')} actions={can('system.jobs.run') && <Button variant="outline" onClick={() => run(async () => { const r = await api<{ recurringTasks: number; notifications: number }>('/api/system/jobs/run', { method: 'POST' }); toast.success(t('eng.jobsDone', { tasks: r.recurringTasks, notifications: r.notifications })); }, 'notifications')}>{t('eng.runJobs')}</Button>} />
+      <PageHeader title={t('eng.messaging')} subtitle={t('eng.messagingSubtitle')} actions={can('system.jobs.run') && <AsyncButton variant="outline" action={() => run(async () => { const r = await api<{ recurringTasks: number; notifications: number }>('/api/system/jobs/run', { method: 'POST' }); toast.success(t('eng.jobsDone', { tasks: r.recurringTasks, notifications: r.notifications })); }, 'notifications')}>{t('eng.runJobs')}</AsyncButton>} />
       {error !== null && <ErrorAlert error={error} />}
       {status.data && (status.data.configured ? <Alert tone="info">{t('eng.configured', { provider: status.data.provider })}</Alert> : <div data-testid="wa-unconfigured"><Alert tone="warning">{t('eng.notConfigured')}</Alert></div>)}
       {can('notifications.whatsapp.send') && (
@@ -263,7 +264,7 @@ export function MessagingPage() {
           <CardContent className="flex flex-col gap-3">
             <ul className="text-sm">{templates.data?.items.map((x) => <li key={x.id}><span className="ltr-data font-medium">{x.name}</span> · {x.language} · <span className="text-muted-foreground">{x.body}</span></li>)}</ul>
             {can('notifications.whatsapp.configure') && (
-              <form className="grid gap-2 sm:grid-cols-[10rem_6rem_8rem_1fr_auto]" onSubmit={(e) => { e.preventDefault(); void run(() => api('/api/whatsapp/templates', { method: 'POST', body: { ...tpl, variables: [...tpl.body.matchAll(/\{\{\s*([a-z_]+)\s*\}\}/g)].map((m) => m[1]).filter((v) => v !== 'customer_name') } }), 'wa-templates').then(() => setTpl({ ...tpl, name: '', body: '' })); }}>
+              <form className="grid gap-2 sm:grid-cols-[10rem_6rem_8rem_1fr_auto]" onSubmit={(e) => { e.preventDefault(); void run(() => api('/api/whatsapp/templates', { method: 'POST', body: { ...tpl, variables: [...tpl.body.matchAll(/\{\{\s*([a-z_]+)\s*\}\}/g)].map((m) => m[1]).filter((v) => v !== 'customer_name') } }), 'wa-templates').then((ok) => ok && setTpl({ ...tpl, name: '', body: '' })); }}>
                 <Input aria-label={t('eng.templateName')} placeholder={t('eng.templateName')} dir="ltr" value={tpl.name} onChange={(e) => setTpl({ ...tpl, name: e.target.value })} required />
                 <NativeSelect aria-label={t('eng.language')} value={tpl.language} onChange={(e) => setTpl({ ...tpl, language: e.target.value })}><option value="ar">AR</option><option value="en">EN</option></NativeSelect>
                 <NativeSelect aria-label={t('eng.category')} value={tpl.category} onChange={(e) => setTpl({ ...tpl, category: e.target.value })}><option value="utility">utility</option><option value="marketing">marketing</option></NativeSelect>
@@ -277,7 +278,7 @@ export function MessagingPage() {
       {can('notifications.delivery_logs.view') && (
         <Card>
           <CardHeader><CardTitle>{t('eng.deliveries')}</CardTitle></CardHeader>
-          <CardContent>{!log.data?.items.length ? <EmptyState title={t('common.none')} /> : <Table><THead><TR><TH>{t('audit.time')}</TH><TH>{t('eng.recipient')}</TH><TH>{t('common.status')}</TH></TR></THead><TBody>{log.data.items.map((d) => <TR key={d.id}><TD className="text-xs">{dateTime(d.createdAt)}</TD><TD>{d.customerName} <span className="ltr-data text-xs text-muted-foreground">{d.recipient}</span></TD><TD><Badge tone={d.status === 'submitted' || d.status === 'delivered' || d.status === 'read' ? 'success' : d.status === 'failed' ? 'danger' : 'outline'}>{t(`eng.deliveryStatus.${d.status}`)}</Badge></TD></TR>)}</TBody></Table>}</CardContent>
+          <CardContent>{log.isError ? <ErrorAlert error={log.error} onRetry={() => void log.refetch()} /> : !log.data?.items.length ? <EmptyState title={t('common.none')} /> : <Table><THead><TR><TH>{t('audit.time')}</TH><TH>{t('eng.recipient')}</TH><TH>{t('common.status')}</TH></TR></THead><TBody>{log.data.items.map((d) => <TR key={d.id}><TD className="text-xs">{dateTime(d.createdAt)}</TD><TD>{d.customerName} <span className="ltr-data text-xs text-muted-foreground">{d.recipient}</span></TD><TD><Badge tone={d.status === 'submitted' || d.status === 'delivered' || d.status === 'read' ? 'success' : d.status === 'failed' ? 'danger' : 'outline'}>{t(`eng.deliveryStatus.${d.status}`)}</Badge></TD></TR>)}</TBody></Table>}</CardContent>
         </Card>
       )}
       {can('tasks.templates.manage') && (
@@ -285,7 +286,7 @@ export function MessagingPage() {
           <CardHeader><CardTitle>{t('eng.recurring')}</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-3">
             <ul className="text-sm">{recurring.data?.items.map((r) => <li key={r.id} className={r.isActive ? '' : 'text-muted-foreground line-through'}>{r.title} · <span className="ltr-data">{r.rrule}</span> · {t('eng.nextRun')}: {dateTime(r.nextRunAt)}</li>)}</ul>
-            <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => api('/api/recurring-tasks', { method: 'POST', body: { title: rec.title, rrule: rec.freq === 'MONTHLY' ? 'FREQ=MONTHLY;BYMONTHDAY=1' : rec.freq === 'WEEKLY' ? 'FREQ=WEEKLY;BYDAY=SA' : 'FREQ=DAILY' } }), 'recurring').then(() => setRec({ ...rec, title: '' })); }}>
+            <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => api('/api/recurring-tasks', { method: 'POST', body: { title: rec.title, rrule: rec.freq === 'MONTHLY' ? 'FREQ=MONTHLY;BYMONTHDAY=1' : rec.freq === 'WEEKLY' ? 'FREQ=WEEKLY;BYDAY=SA' : 'FREQ=DAILY' } }), 'recurring').then((ok) => ok && setRec({ ...rec, title: '' })); }}>
               <Input className="w-64" aria-label={t('tasks.taskTitle')} placeholder={t('tasks.taskTitle')} value={rec.title} onChange={(e) => setRec({ ...rec, title: e.target.value })} required minLength={2} />
               <NativeSelect className="w-auto" aria-label={t('eng.rrule')} value={rec.freq} onChange={(e) => setRec({ ...rec, freq: e.target.value })}><option value="DAILY">{t('eng.daily')}</option><option value="WEEKLY">{t('eng.weekly')}</option><option value="MONTHLY">{t('eng.monthly')}</option></NativeSelect>
               <Button type="submit" size="sm"><Plus /> {t('common.add')}</Button>
@@ -333,10 +334,27 @@ export function FeedbackLinkButton({ orderId, status }: { orderId: string; statu
   const { t } = useTranslation();
   const { can } = useAuth();
   const [error, setError] = useState<unknown>(null);
+  const [link, setLink] = useState<string | null>(null);
   if (!can('feedback.request') || !['service_completed', 'returning', 'returned', 'under_reconciliation', 'awaiting_manager_approval', 'operationally_closed'].includes(status)) return null;
+  const create = async () => {
+    setError(null);
+    try {
+      const r = await api<{ url: string }>(`/api/orders/${orderId}/feedback-link`, { method: 'POST' });
+      setLink(r.url); // always shown, so the link is never lost (FE-14)
+      try {
+        await navigator.clipboard.writeText(r.url);
+        toast.success(t('eng.linkCopied'));
+      } catch {
+        toast.info(t('eng.linkCreatedCopyManually'));
+      }
+    } catch (e) {
+      setError(e);
+    }
+  };
   return (
     <span className="inline-flex flex-col gap-1">
-      <Button size="sm" variant="outline" onClick={async () => { setError(null); try { const r = await api<{ url: string }>(`/api/orders/${orderId}/feedback-link`, { method: 'POST' }); await navigator.clipboard?.writeText(r.url).catch(() => undefined); toast.success(t('eng.linkCopied')); } catch (e) { setError(e); } }}><Star /> {t('eng.feedbackLink')}</Button>
+      <AsyncButton size="sm" variant="outline" action={create}><Star /> {t('eng.feedbackLink')}</AsyncButton>
+      {link && <Input readOnly dir="ltr" value={link} aria-label={t('eng.feedbackLink')} onFocus={(e) => e.currentTarget.select()} data-testid="feedback-link-url" />}
       {error !== null && <ErrorAlert error={error} />}
     </span>
   );

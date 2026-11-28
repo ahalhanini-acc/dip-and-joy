@@ -16,6 +16,7 @@ import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import { newKey, usePaymentMethods } from '../finance/InvoicesPage';
 import { todayInBusinessTz } from '@/lib/dates';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 interface Run { id: string; number: string; periodStart: string; periodEnd: string; status: string; createdBy: string | null }
 
@@ -26,6 +27,7 @@ export function PayrollPage() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['payroll'], queryFn: () => api<{ items: Run[] }>('/api/payroll-runs') });
   const [open, setOpen] = useState<string | null>(null);
+  const [creatingBusy, setCreatingBusy] = useState(false);
   const [creating, setCreating] = useState(false);
   const [period, setPeriod] = useState(() => {
     const [y, m] = todayInBusinessTz().split('-').map(Number) as [number, number];
@@ -46,13 +48,13 @@ export function PayrollPage() {
       </Card>
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent title={t('hr.newRun')}>
-          <form className="flex flex-col gap-3" onSubmit={async (e) => { e.preventDefault(); setError(null); try { const r = await api<{ id: string }>('/api/payroll-runs', { method: 'POST', body: period }); await qc.invalidateQueries({ queryKey: ['payroll'] }); setCreating(false); setOpen(r.id); } catch (err) { setError(err); } }}>
+          <form className="flex flex-col gap-3" onSubmit={async (e) => { e.preventDefault(); if (creatingBusy) return; setCreatingBusy(true); setError(null); try { const r = await api<{ id: string }>('/api/payroll-runs', { method: 'POST', body: period }); await qc.invalidateQueries({ queryKey: ['payroll'] }); setCreating(false); setOpen(r.id); } catch (err) { setError(err); } finally { setCreatingBusy(false); } }}>
             <div className="grid grid-cols-2 gap-3">
               <Field id="pr-from" label={t('hr.from')}><Input id="pr-from" type="date" dir="ltr" value={period.periodStart} onChange={(e) => setPeriod({ ...period, periodStart: e.target.value })} /></Field>
               <Field id="pr-to" label={t('hr.to')}><Input id="pr-to" type="date" dir="ltr" value={period.periodEnd} onChange={(e) => setPeriod({ ...period, periodEnd: e.target.value })} /></Field>
             </div>
             {error !== null && <ErrorAlert error={error} />}
-            <DialogFooter><Button type="button" variant="outline" onClick={() => setCreating(false)}>{t('common.cancel')}</Button><Button type="submit">{t('hr.newRun')}</Button></DialogFooter>
+            <DialogFooter><Button type="button" variant="outline" onClick={() => setCreating(false)}>{t('common.cancel')}</Button><Button type="submit" loading={creatingBusy}>{t('hr.newRun')}</Button></DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
@@ -73,6 +75,8 @@ function RunDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const [key] = useState(newKey);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState<'cancel' | 'post' | null>(null);
+  const refreshRun = () => Promise.all([qc.invalidateQueries({ queryKey: ['payroll'] }), qc.invalidateQueries({ queryKey: ['payroll-run', id] })]);
   const act = async (fn: () => Promise<unknown>) => { setBusy(true); setError(null); try { await fn(); await Promise.all([qc.invalidateQueries({ queryKey: ['payroll'] }), qc.invalidateQueries({ queryKey: ['payroll-run', id] })]); } catch (e) { setError(e); } finally { setBusy(false); } };
   const f = (v: string) => money(parseMoney(v));
   return (
@@ -86,8 +90,9 @@ function RunDialog({ id, onClose }: { id: string; onClose: () => void }) {
             </Table>
             {error !== null && <ErrorAlert error={error} />}
             <DialogFooter className="flex-wrap">
-              {q.data.run.status === 'calculated' && can('payroll.run') && <Button variant="outline" loading={busy} onClick={() => act(() => api(`/api/payroll-runs/${id}/cancel`, { method: 'POST', body: { reason: 'recalculate' } }))}>{t('common.cancel')}</Button>}
-              {q.data.run.status === 'calculated' && can('payroll.post') && q.data.run.createdBy !== me?.user.id && <Button loading={busy} onClick={() => act(() => api(`/api/payroll-runs/${id}/post`, { method: 'POST' }))}>{t('hr.post')}</Button>}
+              {/* FE-12: cancelling needs a confirmation and the user's own reason (audit trail); posting needs a confirmation. */}
+              {q.data.run.status === 'calculated' && can('payroll.run') && <Button variant="danger" disabled={busy} onClick={() => setConfirm('cancel')} data-testid="payroll-cancel">{t('hr.cancelRun')}</Button>}
+              {q.data.run.status === 'calculated' && can('payroll.post') && q.data.run.createdBy !== me?.user.id && <Button disabled={busy} onClick={() => setConfirm('post')}>{t('hr.post')}</Button>}
               {q.data.run.status === 'posted' && !q.data.paid && can('payroll.post') && (
                 <div className="flex items-center gap-2">
                   <NativeSelect className="w-auto" aria-label={t('finance.method')} value={method} onChange={(e) => setMethod(e.target.value)}><option value="">{t('finance.method')}…</option>{pm.data?.methods.map((m) => <option key={m.id} value={m.id}>{localized(m)}</option>)}</NativeSelect>
@@ -99,6 +104,24 @@ function RunDialog({ id, onClose }: { id: string; onClose: () => void }) {
           </>
         )}
       </DialogContent>
+      <ConfirmDialog
+        open={confirm === 'cancel'}
+        onOpenChange={(o) => !o && setConfirm(null)}
+        title={t('hr.cancelRun')}
+        body={t('hr.cancelRunBody')}
+        tone="danger"
+        requireReason
+        confirmLabel={t('hr.cancelRun')}
+        onConfirm={async (reason) => { await api(`/api/payroll-runs/${id}/cancel`, { method: 'POST', body: { reason } }); await refreshRun(); }}
+      />
+      <ConfirmDialog
+        open={confirm === 'post'}
+        onOpenChange={(o) => !o && setConfirm(null)}
+        title={t('hr.post')}
+        body={t('hr.postRunBody')}
+        confirmLabel={t('hr.post')}
+        onConfirm={async () => { await api(`/api/payroll-runs/${id}/post`, { method: 'POST' }); await refreshRun(); }}
+      />
     </Dialog>
   );
 }

@@ -6,6 +6,9 @@ import type { Me } from './types';
 interface AuthValue {
   me: Me | null;
   loading: boolean;
+  /** Set when the session check failed for a reason other than "not logged in" (server down, network). */
+  error: unknown;
+  retry: () => void;
   /** UI-only convenience. The backend is the security boundary and re-checks every request. */
   can: (permission: string) => boolean;
   refresh: () => Promise<void>;
@@ -40,7 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     qc.setQueryData(['me'], null);
     qc.removeQueries({ predicate: (query) => query.queryKey[0] !== 'me' });
   }, [qc]);
-  const value = useMemo(() => ({ me, loading: q.isPending, can, refresh, clear }), [me, q.isPending, can, refresh, clear]);
+  // DJ-AUDIT-0021 (FE-16): a server/network failure is NOT "logged out" — the UI shows the error with a retry.
+  const error = q.isError ? q.error : null;
+  const retry = useCallback(() => void q.refetch(), [q]);
+  const value = useMemo(() => ({ me, loading: q.isPending, error, retry, can, refresh, clear }), [me, q.isPending, error, retry, can, refresh, clear]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

@@ -17,6 +17,7 @@ import { useLocalized } from '@/lib/format';
 import { useLookups } from '@/lib/lookups';
 import { cn } from '@/lib/utils';
 import { CreateCustomerDialog } from '../customers/CreateCustomerDialog';
+import { AsyncButton } from '@/components/ui/async-button';
 
 export interface CartType { id: string; code: string; nameAr: string; nameEn: string; isActive: boolean; defaultServiceMinutes: number }
 export interface CartDraft { id?: string; cartTypeId: string; cartUnitId: string; extraHours: string; staffCount: string }
@@ -146,11 +147,11 @@ export function OrderCreatePage() {
             {step < 3 ? (
               <Button type="button" disabled={!stepOk} onClick={() => setStep(step + 1)}>{t('common.continue')}</Button>
             ) : (
-              <Button
+              <AsyncButton
                 type="button"
                 loading={busy}
                 data-testid="create-order"
-                onClick={async () => {
+                action={async () => {
                   setBusy(true);
                   setError(null);
                   try {
@@ -178,7 +179,7 @@ export function OrderCreatePage() {
                 }}
               >
                 {t('orders.create')}
-              </Button>
+              </AsyncButton>
             )}
           </div>
         </CardContent>

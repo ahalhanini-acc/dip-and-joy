@@ -225,7 +225,7 @@ export function AppShell() {
       >
         <div className={cn('flex h-16 items-center border-b border-border px-4', collapsed && 'justify-center px-0')}>
           <Link to="/" aria-label={t('app.name')}>
-            <Logo compact={collapsed} />
+            {collapsed ? <Logo variant="mark" /> : <Logo />}
           </Link>
         </div>
         <SidebarNav collapsed={collapsed} />
@@ -266,7 +266,7 @@ export function AppShell() {
             <Menu className="size-5" />
           </button>
           <div className="lg:hidden">
-            <Logo compact />
+            <Logo className="h-10" />
           </div>
           <div className="hidden min-w-0 flex-1 lg:block">
             <Breadcrumbs />

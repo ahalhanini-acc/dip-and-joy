@@ -38,7 +38,8 @@ Legend: ✅ implemented & tested · ⏳ pending · ⛔ externally blocked · �
 
 - ⛔ Restore test of a Neon backup — `docs/backup-and-recovery.md`
 - ⛔ 2FA on GitHub / Neon / Cloudflare, login alerts
-- ⛔ Official logo · email provider for self-service password reset
+- ⛔ Email provider for self-service password reset
+- ✅ Official logo pack wired in (2026-11-28, `apps/web/public/brand`): favicons, PWA icons, sidebar/website headers, login, quotation document + footer. No invoice print/PDF view exists yet, so the invoice logo waits for that feature.
 - ⏳ Push to GitHub / first CI run (awaiting instruction)
 
 ## Next steps

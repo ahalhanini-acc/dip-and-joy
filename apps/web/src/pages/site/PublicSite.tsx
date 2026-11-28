@@ -50,7 +50,7 @@ export function PublicLayout() {
     <div className="flex min-h-dvh flex-col bg-background" data-testid="public-site">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
-          <Link to="/site" aria-label="DIP & JOY"><Logo /></Link>
+          <Link to="/site" aria-label="DIP & JOY"><Logo className="h-12" /></Link>
           <nav className="order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto whitespace-nowrap sm:order-none sm:mx-0 sm:w-auto sm:flex-1 sm:flex-wrap">
             <NavLink to="/site/carts" className={link}>{t('site.carts')}</NavLink>
             <NavLink to="/site/packages" className={link}>{t('site.packages')}</NavLink>

@@ -35,7 +35,7 @@ export function QuotationDocument({ content }: { content: QuotationContent }) {
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-lg border border-border bg-surface p-6 shadow-card print:border-0 print:shadow-none md:p-10" data-testid="quotation-document">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
         <div className="flex flex-col gap-1">
-          <Logo />
+          <Logo variant="primary" className="h-20 print:h-24" />
           <p className="text-sm text-muted-foreground">{pick(content.company.nameAr, content.company.nameEn)}</p>
           {content.company.phone && <p className="ltr-data text-xs text-muted-foreground">{content.company.phone}</p>}
         </div>
@@ -100,6 +100,10 @@ export function QuotationDocument({ content }: { content: QuotationContent }) {
           <p className="whitespace-pre-wrap">{en ? content.termsEn : content.termsAr}</p>
         </section>
       )}
+      <footer className="mt-auto flex items-center justify-between gap-4 border-t border-border pt-4 text-xs text-muted-foreground" data-testid="document-footer">
+        <Logo variant="wordmark" className="h-10" />
+        {content.company.email && <span className="ltr-data">{content.company.email}</span>}
+      </footer>
     </article>
   );
 }

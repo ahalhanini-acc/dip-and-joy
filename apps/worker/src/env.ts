@@ -7,6 +7,8 @@ import type { WhatsAppProvider } from './lib/whatsapp';
 export interface Env {
   DATABASE_URL: string;
   APP_ENV: 'development' | 'staging' | 'production';
+  /** Pinned database fingerprint (sha256 host/path, 12 hex). REQUIRED for every non-production build (DJ-AUDIT-0001). */
+  DEV_DB_FINGERPRINT?: string;
   /** Optional comma-separated extra origins allowed for state-changing requests (e.g. Vite dev server). */
   ALLOWED_ORIGINS?: string;
   ASSETS?: Fetcher;

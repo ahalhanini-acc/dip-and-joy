@@ -209,7 +209,7 @@ describe('journal & periods', () => {
   it('back-fill is idempotent (nothing left to post twice)', async () => {
     const a = await acct.call('POST', '/api/accounting/backfill');
     expect(a.status).toBe(200);
-    expect(a.json).toEqual({ movements: 0, supplierInvoices: 0 });
+    expect(a.json).toEqual({ movements: 0, supplierInvoices: 0, transport: 0 }); // transport: DJ-AUDIT-0007 back-fill
     expect(await linesFor('nope')).toEqual([]);
   });
 });

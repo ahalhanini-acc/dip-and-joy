@@ -1,0 +1,150 @@
+[
+ {
+  "id": "M14",
+  "rule": "Write-off approved later cannot exceed the outstanding balance (billing.ts write-off executor)",
+  "edits": [
+   {
+    "file": "apps/worker/src/routes/billing.ts",
+    "find": "  if (amount > outstanding(inv)) throw new ApiError(409, 'OVER_ALLOCATION', { outstanding: s(outstanding(inv)) });",
+    "replace": ""
+   }
+  ],
+  "tests": [
+   "apps/worker/test/phase-a.test.ts"
+  ],
+  "filter": "0027"
+ },
+ {
+  "id": "M14b",
+  "rule": "Payment/deposit allocation cannot exceed the invoice balance (applyToInvoice)",
+  "edits": [
+   {
+    "file": "apps/worker/src/routes/billing.ts",
+    "find": "  if (amount > outstanding(inv)) throw new ApiError(409, 'OVERPAYMENT', { outstanding: s(outstanding(inv)), amount: s(amount) });",
+    "replace": ""
+   }
+  ],
+  "tests": [
+   "apps/worker/test/phase-a.test.ts"
+  ],
+  "filter": "0027"
+ },
+ {
+  "id": "M15",
+  "rule": "Last active Owner cannot be removed",
+  "edits": [
+   {
+    "file": "apps/worker/src/routes/users.ts",
+    "find": "  if (n === 0) throw new ApiError(409, 'LAST_OWNER_PROTECTED');",
+    "replace": ""
+   }
+  ],
+  "tests": [
+   "apps/worker/test/phase-a.test.ts"
+  ],
+  "filter": "0028"
+ },
+ {
+  "id": "N01",
+  "rule": "Worker connects only to the pinned fingerprint (0001)",
+  "edits": [
+   {
+    "file": "packages/db/src/guards.ts",
+    "find": "  if (pinnedFingerprint !== fp) return { ok: false, reason: 'database fingerprint does not match DEV_DB_FINGERPRINT' };",
+    "replace": ""
+   }
+  ],
+  "tests": [
+   "apps/worker/test/isolation.test.ts"
+  ]
+ },
+ {
+  "id": "N02",
+  "rule": "APP_ENV cannot promote a non-production build to production (0002)",
+  "edits": [
+   {
+    "file": "packages/db/src/guards.ts",
+    "find": "  if (deployEnv === 'production') {",
+    "replace": "  if (deployEnv === 'production' || appEnv === 'production') {"
+   }
+  ],
+  "tests": [
+   "apps/worker/test/isolation.test.ts"
+  ]
+ },
+ {
+  "id": "N03",
+  "rule": "Role assignment obeys no-escalation (0003)",
+  "edits": [
+   {
+    "file": "apps/worker/src/routes/users.ts",
+    "find": "      enforce(canMoveBetweenRoles(actor, await roleKeys(db, target.role), await roleKeys(db, newRole)));\n",
+    "replace": ""
+   }
+  ],
+  "tests": [
+   "apps/worker/test/phase-a.test.ts"
+  ],
+  "filter": "0003"
+ },
+ {
+  "id": "N04",
+  "rule": "Idempotency key bound to request content (0004)",
+  "edits": [
+   {
+    "file": "apps/worker/src/lib/idempotency.ts",
+    "find": "(!legacy && existing!.requestHash !== requestHash)",
+    "replace": "false"
+   }
+  ],
+  "tests": [
+   "apps/worker/test/phase-a.test.ts"
+  ],
+  "filter": "0004"
+ },
+ {
+  "id": "N05",
+  "rule": "Custody outflows at issue cost (0006)",
+  "edits": [
+   {
+    "file": "apps/worker/src/lib/stock.ts",
+    "find": "    if (loc?.type === 'event_custody') {",
+    "replace": "    if (loc?.type === ('none' as string)) {"
+   }
+  ],
+  "tests": [
+   "apps/worker/test/phase-a.test.ts"
+  ],
+  "filter": "0006"
+ },
+ {
+  "id": "N06",
+  "rule": "Transport cost posted to the ledger (0007)",
+  "edits": [
+   {
+    "file": "apps/worker/src/routes/operations.ts",
+    "find": "      const journal = await syncTransportCostJournal(tx, id, c.get('auth').user.id);",
+    "replace": "      const journal = null as { entryNumber: string } | null;"
+   }
+  ],
+  "tests": [
+   "apps/worker/test/phase-a.test.ts"
+  ],
+  "filter": "0007"
+ },
+ {
+  "id": "N07",
+  "rule": "Event profitability reads transport from the ledger (0007)",
+  "edits": [
+   {
+    "file": "apps/worker/src/routes/reports.ts",
+    "find": "      const transport = exp(['transport_expense']);",
+    "replace": "      const transport = 0n;"
+   }
+  ],
+  "tests": [
+   "apps/worker/test/phase-a.test.ts"
+  ],
+  "filter": "0007"
+ }
+]

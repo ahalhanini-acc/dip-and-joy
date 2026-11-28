@@ -1,8 +1,10 @@
 import type { Database } from '@dj/db';
-import { loginEvents, permissions, roles, sessions, userPermissionOverrides, users } from '@dj/db';
+import { loginEvents, permissions, rolePermissions, roles, sessions, userPermissionOverrides, users } from '@dj/db';
 import {
   type Decision,
+  PERMISSION_KEYS,
   canAssignRole,
+  canMoveBetweenRoles,
   canChangePermissionKeys,
   canManageAccount,
   createUserSchema,
@@ -55,6 +57,12 @@ async function loadTarget(db: Executor, id: string) {
     .where(and(eq(users.id, id), isNull(users.deletedAt)));
   if (!row) throw notFound();
   return row;
+}
+
+/** Keys a role grants: the whole catalog for the wildcard Owner role, otherwise its role_permissions rows. */
+async function roleKeys(db: Executor, role: typeof roles.$inferSelect): Promise<string[]> {
+  if (role.isWildcard) return [...PERMISSION_KEYS];
+  return (await db.select({ k: rolePermissions.permissionKey }).from(rolePermissions).where(eq(rolePermissions.roleId, role.id))).map((r) => r.k);
 }
 
 async function loadRole(db: Executor, roleId: string) {
@@ -123,6 +131,7 @@ export function registerUserRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, createUserSchema);
     const role = await loadRole(db, input.roleId);
     enforce(canAssignRole(actor, { tier: role.tier, wildcard: role.isWildcard }));
+    enforce(canMoveBetweenRoles(actor, [], await roleKeys(db, role)));
     const [dupe] = await db.select({ id: users.id }).from(users).where(eq(users.email, input.email));
     if (dupe) throw new ApiError(409, 'EMAIL_TAKEN');
     const temporaryPassword = generateTemporaryPassword();
@@ -161,6 +170,7 @@ export function registerUserRoutes(app: Hono<AppEnv>) {
     if (input.roleId && input.roleId !== target.role.id) {
       newRole = await loadRole(db, input.roleId);
       enforce(canAssignRole(actor, { tier: newRole.tier, wildcard: newRole.isWildcard }));
+      enforce(canMoveBetweenRoles(actor, await roleKeys(db, target.role), await roleKeys(db, newRole)));
       if (target.role.isWildcard && !newRole.isWildcard) await assertNotLastActiveOwner(db, target.user.id);
     }
     const patch = {

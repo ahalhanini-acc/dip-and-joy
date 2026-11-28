@@ -53,7 +53,7 @@ import { createApproval, registerApprovalExecutor } from '../lib/approvals';
 import { audit } from '../lib/audit';
 import { ApiError, forbidden, notFound, parseJson, parseValue, uuidParam } from '../lib/errors';
 import { registerTransitionHook } from '../lib/order-workflow';
-import { postJournal } from '../lib/posting';
+import { postJournal, syncTransportCostJournal } from '../lib/posting';
 import { perm, route } from '../lib/registry';
 import type { Tx } from '../lib/stock';
 import { orderWindow, reserveEmployee } from './hr';
@@ -172,9 +172,13 @@ export function registerOperationsRoutes(app: Hono<AppEnv>) {
     const id = uuidParam(c, 'id');
     const input = await parseJson(c, transportUpdateSchema);
     const row = await c.get('db').transaction(async (tx) => {
+      const [locked] = await tx.select({ id: transportationAssignments.id }).from(transportationAssignments).where(eq(transportationAssignments.id, id)).for('update');
+      if (!locked) throw notFound();
       const [u] = await tx.update(transportationAssignments).set({ ...input, actualDepartureAt: input.actualDepartureAt ? new Date(input.actualDepartureAt) : input.actualDepartureAt === null ? null : undefined, actualReturnAt: input.actualReturnAt ? new Date(input.actualReturnAt) : input.actualReturnAt === null ? null : undefined, updatedAt: new Date() }).where(eq(transportationAssignments.id, id)).returning();
       if (!u) throw notFound();
-      await audit(c, { action: 'transport.updated', entityType: 'order', entityId: u.orderId, metadata: { fields: Object.keys(input) } }, tx);
+      // DJ-AUDIT-0007: recorded transport costs reach the ledger in the same transaction.
+      const journal = await syncTransportCostJournal(tx, id, c.get('auth').user.id);
+      await audit(c, { action: 'transport.updated', entityType: 'order', entityId: u.orderId, metadata: { fields: Object.keys(input), journal: journal?.entryNumber ?? null } }, tx);
       return u;
     });
     return c.json({ item: row });
@@ -183,10 +187,14 @@ export function registerOperationsRoutes(app: Hono<AppEnv>) {
     const id = uuidParam(c, 'id');
     const { reason } = await parseJson(c, reasonSchema);
     await c.get('db').transaction(async (tx) => {
-      const [t] = await tx.select().from(transportationAssignments).where(eq(transportationAssignments.id, id));
+      const [t] = await tx.select().from(transportationAssignments).where(eq(transportationAssignments.id, id)).for('update');
       if (!t) throw notFound();
+      // DJ-AUDIT-0007: a cancelled assignment carries no cost; its posted cost is reversed by a new entry.
+      // The previous amounts stay in the audit record below and in the posted journal history.
+      await tx.update(transportationAssignments).set({ fuelCost: '0', deliveryCost: '0', otherCost: '0', updatedAt: new Date() }).where(eq(transportationAssignments.id, id));
+      await syncTransportCostJournal(tx, id, c.get('auth').user.id);
       if (t.reservationId) await tx.update(resourceReservations).set({ status: 'cancelled', releasedAt: new Date(), releasedBy: c.get('auth').user.id, releaseReason: reason, updatedAt: new Date() }).where(and(eq(resourceReservations.id, t.reservationId), inArray(resourceReservations.status, ['hold', 'confirmed'])));
-      await audit(c, { action: 'transport.cancelled', entityType: 'order', entityId: t.orderId, summary: reason }, tx);
+      await audit(c, { action: 'transport.cancelled', entityType: 'order', entityId: t.orderId, summary: reason, before: { fuelCost: t.fuelCost, deliveryCost: t.deliveryCost, otherCost: t.otherCost } }, tx);
     });
     return c.json({ ok: true });
   });

@@ -317,7 +317,7 @@ export function registerEventRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, issueMaterialsSchema);
     const actorId = c.get('auth').user.id;
     const out = await c.get('db').transaction((tx) =>
-      once(tx, 'material_issue', input.idempotencyKey, actorId, async () => {
+      once(tx, 'material_issue', input.idempotencyKey, actorId, { path: c.req.path, body: input }, async () => {
         const order = await lockOrder(tx, orderId);
         const allowed = input.kind === 'planned' ? ['preparing'] : ['preparing', 'ready_for_departure', 'departed', 'at_venue', 'in_service'];
         if (!allowed.includes(order.operationalStatus)) throw new ApiError(409, 'STAGE_NOT_ALLOWED', { status: order.operationalStatus });
@@ -367,7 +367,7 @@ export function registerEventRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, returnMaterialsSchema);
     const actorId = c.get('auth').user.id;
     const out = await c.get('db').transaction((tx) =>
-      once(tx, 'material_return', input.idempotencyKey, actorId, async () => {
+      once(tx, 'material_return', input.idempotencyKey, actorId, { path: c.req.path, body: input }, async () => {
         const order = await lockOrder(tx, orderId);
         if (!['returned', 'under_reconciliation'].includes(order.operationalStatus)) throw new ApiError(409, 'STAGE_NOT_ALLOWED', { status: order.operationalStatus });
         const custody = await ensureCustody(tx, order);

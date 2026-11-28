@@ -220,11 +220,14 @@ function ReceiptsTab() {
   const q = useDocs<{ id: string; number: string; supplierName: string; receivedAt: string; status: string }>('/api/goods-receipts');
   const [direct, setDirect] = useState(false);
   const [returning, setReturning] = useState(false);
-  const [key] = useState(newKey);
+  // DJ-AUDIT-0005: one idempotency key per receipt (new each time the dialog opens). Retries inside the same dialog
+  // reuse it (no double posting); a second receipt never reuses the first one's key.
+  const [key, setKey] = useState(newKey);
+  const openDirect = () => { setKey(newKey()); setDirect(true); };
   return (
     <div>
       <div className="flex flex-wrap justify-end gap-2 p-4">
-        {can('purchasing.receipts.create') && <Button variant="secondary" onClick={() => setDirect(true)}><Plus /> {t('purchasing.direct')}</Button>}
+        {can('purchasing.receipts.create') && <Button variant="secondary" onClick={openDirect} data-testid="direct-receipt"><Plus /> {t('purchasing.direct')}</Button>}
         {can('purchasing.returns.create') && <Button variant="outline" onClick={() => setReturning(true)}>{t('purchasing.newReturn')}</Button>}
       </div>
       {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('purchasing.empty')} /> : (

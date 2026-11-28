@@ -234,7 +234,7 @@ export function registerPurchasingRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, goodsReceiptSchema);
     const actorId = c.get('auth').user.id;
     const out = await c.get('db').transaction((tx) =>
-      once(tx, 'grn', input.idempotencyKey, actorId, async () => {
+      once(tx, 'grn', input.idempotencyKey, actorId, { path: c.req.path, body: input }, async () => {
         const main = await locationByCode(tx, 'MAIN');
         let po: typeof purchaseOrders.$inferSelect | undefined;
         if (input.purchaseOrderId) {
@@ -324,7 +324,7 @@ export function registerPurchasingRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, purchaseReturnSchema);
     const actorId = c.get('auth').user.id;
     const out = await c.get('db').transaction((tx) =>
-      once(tx, 'purchase_return', input.idempotencyKey, actorId, async () => {
+      once(tx, 'purchase_return', input.idempotencyKey, actorId, { path: c.req.path, body: input }, async () => {
         const main = await locationByCode(tx, 'MAIN');
         const number = await nextNumber(tx, { key: 'purchase_return', prefix: 'PRT', yearly: true });
         const [pr] = await tx.insert(purchaseReturns).values({ number, supplierId: input.supplierId, goodsReceiptId: input.goodsReceiptId ?? null, status: 'posted', reason: input.reason, postedAt: new Date(), postedBy: actorId }).returning();

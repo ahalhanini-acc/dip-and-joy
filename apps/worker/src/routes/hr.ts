@@ -348,7 +348,7 @@ export function registerHrRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, advanceSchema);
     const actorId = c.get('auth').user.id;
     const out = await c.get('db').transaction((tx) =>
-      once(tx, 'employee_advance', input.idempotencyKey, actorId, async () => {
+      once(tx, 'employee_advance', input.idempotencyKey, actorId, { path: c.req.path, body: input }, async () => {
         const [pm] = await tx.select().from(paymentMethods).where(eq(paymentMethods.id, input.paymentMethodId));
         if (!pm?.defaultCashBankAccountId) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'paymentMethodId', code: 'invalid' }]);
         const cb = await cashAccountFor(tx, pm.defaultCashBankAccountId);
@@ -482,7 +482,7 @@ export function registerHrRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, payrollPaySchema);
     const actorId = c.get('auth').user.id;
     const out = await c.get('db').transaction((tx) =>
-      once(tx, 'payroll_pay', input.idempotencyKey, actorId, async () => {
+      once(tx, 'payroll_pay', input.idempotencyKey, actorId, { path: c.req.path, body: input }, async () => {
         const [run] = await tx.select().from(payrollRuns).where(eq(payrollRuns.id, id)).for('update');
         if (!run) throw notFound();
         if (run.status !== 'posted') throw new ApiError(409, 'DOCUMENT_NOT_APPROVED', { status: run.status });

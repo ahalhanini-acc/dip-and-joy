@@ -80,3 +80,15 @@ export function canEditRole(actor: Actor, role: RoleRef): Decision {
   if (isPrivileged(role.tier) && actor.tier !== 'owner') return deny('PRIVILEGED_ROLE_OWNER_ONLY');
   return ALLOW;
 }
+
+/**
+ * Moving a user from one role to another grants the new role's keys and removes the old role's keys
+ * (DJ-AUDIT-0003). The same no-escalation rule as direct overrides applies to every key that changes.
+ * For a new account `fromKeys` is empty. Wildcard roles are represented by the full catalog.
+ */
+export function canMoveBetweenRoles(actor: Actor, fromKeys: Iterable<string>, toKeys: Iterable<string>): Decision {
+  const from = new Set(fromKeys);
+  const to = new Set(toKeys);
+  const changed = [...[...to].filter((k) => !from.has(k)), ...[...from].filter((k) => !to.has(k))];
+  return canChangePermissionKeys(actor, changed);
+}

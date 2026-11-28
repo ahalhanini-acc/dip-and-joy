@@ -295,7 +295,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, paymentSchema);
     const actorId = c.get('auth').user.id;
     const out = await c.get('db').transaction((tx) =>
-      once(tx, 'payment', input.idempotencyKey, actorId, async () => {
+      once(tx, 'payment', input.idempotencyKey, actorId, { path: c.req.path, body: input }, async () => {
         const amount = m(input.amount);
         if (amount <= 0n) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'amount', code: 'positive' }]);
         const allocTotal = input.allocations.reduce((a, x) => a + m(x.amount), 0n);
@@ -347,7 +347,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, refundSchema);
     const actorId = c.get('auth').user.id;
     const out = await c.get('db').transaction((tx) =>
-      once(tx, 'refund', input.idempotencyKey, actorId, async () => {
+      once(tx, 'refund', input.idempotencyKey, actorId, { path: c.req.path, body: input }, async () => {
         const amount = m(input.amount);
         const [cust] = await tx.select().from(customers).where(eq(customers.id, input.customerId)).for('update');
         if (!cust) throw notFound();
@@ -438,7 +438,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, supplierPaymentSchema);
     const actorId = c.get('auth').user.id;
     const out = await c.get('db').transaction((tx) =>
-      once(tx, 'supplier_payment', input.idempotencyKey, actorId, async () => {
+      once(tx, 'supplier_payment', input.idempotencyKey, actorId, { path: c.req.path, body: input }, async () => {
         const amount = m(input.amount);
         const allocTotal = input.allocations.reduce((a, x) => a + m(x.amount), 0n);
         if (amount <= 0n || allocTotal !== amount) throw new ApiError(400, 'OVER_ALLOCATION', { amount: s(amount), allocated: s(allocTotal) });

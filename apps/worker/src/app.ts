@@ -2,6 +2,7 @@ import type { Database } from '@dj/db';
 import { Hono } from 'hono';
 import type { AppEnv, Env } from './env';
 import type { FilesDeps } from './lib/files';
+import type { WhatsAppProvider } from './lib/whatsapp';
 import { ApiError, redact } from './lib/errors';
 import { csrfGuard, requestMeta, securityHeaders } from './middleware/security';
 import { registerAuditRoutes } from './routes/audit';
@@ -15,7 +16,9 @@ import { registerInventoryRoutes } from './routes/inventory';
 import { registerEventRoutes } from './routes/events';
 import { registerAccountingRoutes } from './routes/accounting';
 import { registerBillingRoutes } from './routes/billing';
+import { registerEngagementRoutes } from './routes/engagement';
 import { registerHrRoutes } from './routes/hr';
+import { registerPublicRoutes } from './routes/public';
 import { registerOperationsRoutes } from './routes/operations';
 import { registerRoleRoutes } from './routes/roles';
 import { registerSettingsRoutes } from './routes/settings';
@@ -27,6 +30,8 @@ export interface AppDeps {
   getDb: (env: Env) => { db: Database; close: () => Promise<void> };
   /** Sensitive document storage + link signing key; null when not configured. */
   getFiles?: (env: Env) => FilesDeps | null;
+  /** Messaging provider; null = unconfigured (never claims a message was sent). */
+  getWhatsApp?: (env: Env) => WhatsAppProvider | null;
 }
 
 /** Postgres errors raised by our integrity triggers/constraints → stable API codes. */
@@ -52,6 +57,7 @@ export function createApp(deps: AppDeps) {
     const { db, close } = deps.getDb(c.env);
     c.set('db', db);
     c.set('files', deps.getFiles?.(c.env) ?? null);
+    c.set('whatsapp', deps.getWhatsApp?.(c.env) ?? null);
     try {
       await next();
     } finally {
@@ -81,6 +87,8 @@ export function createApp(deps: AppDeps) {
   registerAccountingRoutes(app);
   registerHrRoutes(app);
   registerOperationsRoutes(app);
+  registerPublicRoutes(app);
+  registerEngagementRoutes(app);
 
   app.notFound((c) => c.json({ error: { code: 'NOT_FOUND' } }, 404));
 

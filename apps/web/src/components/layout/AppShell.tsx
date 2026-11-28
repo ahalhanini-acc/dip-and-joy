@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useMatches, useNavigate } from 'react-router';
 import { Logo } from '@/components/brand/Logo';
+import { NotificationBell } from './NotificationBell';
 import { Alert } from '@/components/ui/feedback';
 import { setLocale, type Locale } from '@/i18n';
 import { api } from '@/lib/api';
@@ -263,6 +264,7 @@ export function AppShell() {
           </div>
           <div className="ms-auto flex items-center gap-1">
             <ConnectionStatus />
+            <NotificationBell />
             <LanguageSwitch />
             <UserMenu />
           </div>

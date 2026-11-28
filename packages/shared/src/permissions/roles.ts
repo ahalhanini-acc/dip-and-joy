@@ -86,6 +86,7 @@ export const ROLE_TEMPLATES: readonly RoleTemplate[] = [
       'quotations.*',
       'pricing.discount.apply',
       'feedback.view',
+      'feedback.request',
       'complaints.*',
       'website.submissions.view',
       'notifications.whatsapp.send',

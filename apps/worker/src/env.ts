@@ -1,6 +1,7 @@
 import type { Database } from '@dj/db';
 import type { Actor, RoleTier } from '@dj/shared';
 import type { FilesDeps } from './lib/files';
+import type { WhatsAppProvider } from './lib/whatsapp';
 
 /** Worker bindings. Secrets (DATABASE_URL) come from .dev.vars locally and Cloudflare secrets in production. */
 export interface Env {
@@ -13,6 +14,9 @@ export interface Env {
   SENSITIVE_FILES?: R2Bucket;
   /** Secret used to sign short-lived download links. */
   FILE_SIGNING_KEY?: string;
+  /** WhatsApp Cloud API credentials (optional; integration shows as unconfigured without them). */
+  WHATSAPP_TOKEN?: string;
+  WHATSAPP_PHONE_NUMBER_ID?: string;
 }
 
 export interface AuthUser {
@@ -41,6 +45,7 @@ export interface Vars {
   ip: string | null;
   userAgent: string | null;
   files: FilesDeps | null;
+  whatsapp: WhatsAppProvider | null;
 }
 
 export type AppEnv = { Bindings: Env; Variables: Vars };

@@ -17,7 +17,6 @@ import {
   quotationLines,
   quotationVersions,
   quotations,
-  rateLimitBuckets,
   resourceReservations,
   taxRates,
   transportationZones,
@@ -42,7 +41,7 @@ import {
   toDecimalString,
   type PricingInput,
 } from '@dj/shared';
-import { and, asc, desc, eq, inArray, max, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, max, ne } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { decideApproval } from '../lib/approvals';
@@ -50,6 +49,7 @@ import { audit } from '../lib/audit';
 import { computeCosting, recalculateOrderItems } from '../lib/costing';
 import { ApiError, forbidden, notFound, parseJson, uuidParam } from '../lib/errors';
 import { lockOrder, registerPrerequisite, transitionOrder } from '../lib/order-workflow';
+import { rateLimit } from '../lib/rate-limit';
 import { PUBLIC, perm, route } from '../lib/registry';
 import { blockedWindow, expireHolds } from '../lib/reservations';
 import { nextNumber } from '../lib/sequences';
@@ -72,20 +72,6 @@ registerPrerequisite('quotation_accepted', async (tx, order) => (await latestVer
 
 async function pendingApprovals(tx: Pick<Database, 'select'>, versionId: string) {
   return tx.select().from(approvalRequests).where(and(eq(approvalRequests.entityType, 'quotation_version'), eq(approvalRequests.entityId, versionId)));
-}
-
-/** Simple fixed-window rate limit for public endpoints (per IP + scope). */
-async function rateLimit(c: Context<AppEnv>, scope: string, maxHits: number, windowSeconds: number) {
-  const ip = c.get('ip') ?? 'unknown';
-  const now = Date.now();
-  const windowStart = new Date(now - (now % (windowSeconds * 1000)));
-  const [row] = await c
-    .get('db')
-    .insert(rateLimitBuckets)
-    .values({ bucketKey: `${scope}:${ip}`, windowStart, count: 1 })
-    .onConflictDoUpdate({ target: [rateLimitBuckets.bucketKey, rateLimitBuckets.windowStart], set: { count: sql`${rateLimitBuckets.count} + 1` } })
-    .returning({ count: rateLimitBuckets.count });
-  if (row!.count > maxHits) throw new ApiError(429, 'RATE_LIMITED');
 }
 
 /** Public-safe content: names, event details, lines and totals — NEVER costs or margins (spec §16). */

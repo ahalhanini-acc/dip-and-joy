@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "count": 169,
+  "version": 6,
+  "count": 171,
   "keys": [
     "accounting.accounts.manage",
     "accounting.accounts.view",
@@ -56,6 +56,7 @@
     "events.reconcile",
     "events.view",
     "feedback.publish",
+    "feedback.request",
     "feedback.view",
     "inquiries.assign",
     "inquiries.convert",
@@ -155,6 +156,7 @@
     "settings.view",
     "suppliers.manage",
     "suppliers.view",
+    "system.jobs.run",
     "tasks.create",
     "tasks.manage",
     "tasks.templates.manage",

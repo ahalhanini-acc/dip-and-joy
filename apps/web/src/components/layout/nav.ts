@@ -1,4 +1,4 @@
-import { BadgeCheck, BookOpen, CalendarClock, HardHat, KanbanSquare, Users2, Wallet, Wrench, Banknote, BarChart3, Landmark, Receipt, Scale, Boxes, CalendarCheck, Factory, Truck, CalendarDays, ClipboardList, Package, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BookOpen, Globe, MessageCircle, Star, CalendarClock, HardHat, KanbanSquare, Users2, Wallet, Wrench, Banknote, BarChart3, Landmark, Receipt, Scale, Boxes, CalendarCheck, Factory, Truck, CalendarDays, ClipboardList, Package, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
 
 /** Central navigation config. Each entry is shown only if the user holds its permission key. */
 export interface NavItem {
@@ -32,6 +32,14 @@ export const NAV_SECTIONS: { label: string | null; items: NavItem[] }[] = [
       { to: '/inventory', label: 'nav.inventory', icon: Boxes, permission: 'inventory.view' },
       { to: '/purchasing', label: 'nav.purchasing', icon: Truck, permission: 'purchasing.view' },
       { to: '/suppliers', label: 'nav.suppliers', icon: Factory, permission: 'suppliers.view' },
+    ],
+  },
+  {
+    label: 'nav.engagement',
+    items: [
+      { to: '/website', label: 'nav.website', icon: Globe, permission: 'website.content.manage|website.submissions.view' },
+      { to: '/feedback', label: 'nav.feedback', icon: Star, permission: 'feedback.view|complaints.view' },
+      { to: '/messaging', label: 'nav.messaging', icon: MessageCircle, permission: 'notifications.whatsapp.send|notifications.delivery_logs.view|system.jobs.run' },
     ],
   },
   {

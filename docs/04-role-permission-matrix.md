@@ -2,7 +2,7 @@
 
 # Role & permission matrix
 
-Catalog version **5** · **169** keys · current phase **7** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
+Catalog version **6** · **171** keys · current phase **8** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
 
 These are the **default templates** seeded on first install. After that, role permissions live in the database and are edited in *Roles & permissions*; per-user grant/deny overrides are also supported. Every change is audited.
 
@@ -11,8 +11,8 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Role | Tier | Wildcard | Keys |
 |---|---|---|---|
 | Owner / Super Admin — المالك / المدير الأعلى | owner | yes | all (implicit) |
-| General Manager — المدير العام | manager | no | 167 |
-| Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 37 |
+| General Manager — المدير العام | manager | no | 169 |
+| Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 38 |
 | Operations Manager — مدير العمليات | manager | no | 66 |
 | Warehouse Keeper — أمين المستودع | staff | no | 22 |
 | Accountant — المحاسب | staff | no | 52 |
@@ -358,6 +358,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Key | Permission | Phase | OWN | GM | SALES | OPS | WH | ACC | HR | SUP | EMP | DRV |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | `feedback.view` | View customer feedback / عرض تقييمات العملاء | 8 | ★ | ✅ | ✅ | ✅ |  |  |  |  |  |  |
+| `feedback.request` | Create a customer feedback link / إنشاء رابط تقييم للعميل | 8 | ★ | ✅ | ✅ |  |  |  |  |  |  |  |
 | `feedback.publish` | Publish feedback (with consent) / نشر التقييمات (بموافقة العميل) | 8 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `complaints.view` | View complaints / عرض الشكاوى | 8 | ★ | ✅ | ✅ | ✅ |  |  |  | ✅ |  |  |
 | `complaints.manage` | Manage and resolve complaints / إدارة ومعالجة الشكاوى | 8 | ★ | ✅ | ✅ | ✅ |  |  |  |  |  |  |
@@ -368,6 +369,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | `notifications.whatsapp.configure` 🔒 | Configure WhatsApp integration / إعداد تكامل واتساب | 8 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `notifications.whatsapp.send` | Send WhatsApp messages / إرسال رسائل واتساب | 8 | ★ | ✅ | ✅ |  |  |  |  |  |  |  |
+| `system.jobs.run` 🔒 | Run scheduled jobs manually / تشغيل المهام المجدولة يدوياً | 8 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `notifications.delivery_logs.view` | View notification delivery logs / عرض سجل إرسال الإشعارات | 8 | ★ | ✅ |  |  |  |  |  |  |  |  |
 
 ## Reports — التقارير

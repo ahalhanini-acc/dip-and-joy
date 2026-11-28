@@ -23,6 +23,7 @@ import { OrderPricing } from './OrderPricing';
 import { OrderStock } from '../inventory/InventoryPage';
 import { OrderFinance } from '../finance/InvoicesPage';
 import { OrderCrew } from '../ops/OpsPages';
+import { FeedbackLinkButton } from '../engagement/EngagementPages';
 
 export interface OrderDetail {
   id: string; reference: string; operationalStatus: string; financialStatus: string; rowVersion: number; inquiryId: string | null; customerId: string;
@@ -83,6 +84,7 @@ export function OrderDetailPage() {
           <>
             <StatusBadge kind="order" status={o.operationalStatus} />
             <StatusBadge kind="financial" status={o.financialStatus} />
+            <FeedbackLinkButton orderId={o.id} status={o.operationalStatus} />
             {can('orders.reschedule') && !terminal && <Button variant="outline" onClick={() => setDialog('reschedule')}><CalendarClock /> {t('orders.reschedule')}</Button>}
             {cancel?.allowed && <Button variant="outline" className="text-danger" onClick={() => setDialog('cancel')} data-testid="cancel-order"><XCircle /> {t('orders.cancel')}</Button>}
           </>

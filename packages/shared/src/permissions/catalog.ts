@@ -10,10 +10,10 @@
  * - Bump PERMISSION_CATALOG_VERSION whenever keys are added or changed.
  */
 
-export const PERMISSION_CATALOG_VERSION = 5;
+export const PERMISSION_CATALOG_VERSION = 6;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
-export const CURRENT_PHASE = 7;
+export const CURRENT_PHASE = 8;
 
 export const PERMISSION_MODULES = {
   dashboard: { ar: 'لوحة التحكم', en: 'Dashboard' },
@@ -251,11 +251,13 @@ export const PERMISSIONS = [
   p('website.content.manage', 'website', 8, 'إدارة محتوى الموقع', 'Manage website content'),
   p('website.submissions.view', 'website', 8, 'عرض طلبات الموقع', 'View website submissions'),
   p('feedback.view', 'feedback', 8, 'عرض تقييمات العملاء', 'View customer feedback'),
+  p('feedback.request', 'feedback', 8, 'إنشاء رابط تقييم للعميل', 'Create a customer feedback link'),
   p('feedback.publish', 'feedback', 8, 'نشر التقييمات (بموافقة العميل)', 'Publish feedback (with consent)'),
   p('complaints.view', 'feedback', 8, 'عرض الشكاوى', 'View complaints'),
   p('complaints.manage', 'feedback', 8, 'إدارة ومعالجة الشكاوى', 'Manage and resolve complaints'),
   p('notifications.whatsapp.configure', 'notifications', 8, 'إعداد تكامل واتساب', 'Configure WhatsApp integration', { sensitive: true }),
   p('notifications.whatsapp.send', 'notifications', 8, 'إرسال رسائل واتساب', 'Send WhatsApp messages'),
+  p('system.jobs.run', 'notifications', 8, 'تشغيل المهام المجدولة يدوياً', 'Run scheduled jobs manually', { sensitive: true }),
   p('notifications.delivery_logs.view', 'notifications', 8, 'عرض سجل إرسال الإشعارات', 'View notification delivery logs'),
 
   // ───────────── Phase 9 — reporting ─────────────

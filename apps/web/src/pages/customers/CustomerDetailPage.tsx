@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog';
 import { Alert, EmptyState, ErrorAlert, Skeleton } from '@/components/ui/feedback';
 import { Field, Input } from '@/components/ui/input';
 import { PageHeader } from '@/components/ui/page-header';
+import { WhatsAppButton } from '@/pages/engagement/EngagementPages';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/format';
@@ -67,6 +68,7 @@ export function CustomerDetailPage() {
         actions={
           <>
             {c.archived && <Badge tone="danger">{t('customers.archived')}</Badge>}
+            {!c.archived && <WhatsAppButton customerId={c.id} />}
             {canEdit && !editing && (
               <Button variant="outline" onClick={() => setEditing({ customerType: c.customerType as 'individual', fullName: c.fullName, companyName: c.companyName ?? '', phonePrimary: c.phonePrimary ?? '', phoneSecondary: c.phoneSecondary ?? '', whatsapp: c.whatsapp ?? '', whatsappConsent: c.whatsappConsent, email: c.email ?? '', city: c.city ?? '', area: c.area ?? '', address: c.address ?? '', contactSource: c.contactSource, notes: c.notes ?? '' })}>
                 {t('common.edit')}

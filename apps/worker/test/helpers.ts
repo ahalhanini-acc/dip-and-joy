@@ -5,14 +5,15 @@ import { hashPassword } from '@dj/shared';
 import { eq } from 'drizzle-orm';
 import { createApp } from '../src/app';
 import { memoryStore } from '../src/lib/files';
+import type { WhatsAppProvider } from '../src/lib/whatsapp';
 
 export const PASSWORD = 'Test-password-123';
 const BASE = 'http://localhost';
 
-export async function setup() {
+export async function setup(opts: { whatsapp?: WhatsAppProvider | null } = {}) {
   const t = await createTestDatabase();
   const files = { store: memoryStore(), signingKey: 'test-only-signing-key' };
-  const app = createApp({ getDb: () => ({ db: t.db, close: async () => {} }), getFiles: () => files });
+  const app = createApp({ getDb: () => ({ db: t.db, close: async () => {} }), getFiles: () => files, getWhatsApp: () => opts.whatsapp ?? null });
   // One hash reused for every test user (PBKDF2 is intentionally slow).
   const passwordHash = await hashPassword(PASSWORD);
   const roleIds = await roleIdsByKey(t.db, [

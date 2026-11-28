@@ -123,3 +123,19 @@ _Appended per phase below._
 | P7-12 | Task permissions | — | Assignees may move their own task's status; reassigning, mandatory tasks and cancelling mandatory tasks need `tasks.manage`; `tasks.view_all` for the team board | least privilege | Easy |
 | P7-13 | Workflow-generated tasks | — | Templates per order status (optional assignee role → first active user in that role), **deduplicated per template × order**; mandatory ones block event closure (existing prerequisite) | spec §27 | Easy |
 | P7-14 | Recurring tasks | now · with the scheduler | **Phase 8** (scheduled Worker / cron) | needs the scheduler | — |
+
+### Phase 8
+
+| # | Question | Options | Choice | Why | How hard to change |
+|---|---|---|---|---|---|
+| P8-1 | Where the public site lives | `/` with the app at `/app` · `/site` | **`/site/*` (and `/f/<token>` for feedback, `/q/<token>` for quotations)**; the staff app keeps `/`. A custom domain can later point its root to `/site` | no disruption to existing links | Medium |
+| P8-2 | Prices on the public site | show · hide | **Hidden** — carts and packages show names, descriptions, guest range, duration and staff only; visitors request a quote | prices depend on guests/distance; avoids stale prices | Easy |
+| P8-3 | Spam protection | CAPTCHA (third party) · honeypot + timing + rate limit | **Honeypot field + minimum 3 s fill time + per-IP limit (5/hour, setting)**; no third-party script | privacy, no external dependency | Easy (add Turnstile later) |
+| P8-4 | What a website request creates | customer + order · CRM inquiry | **A CRM booking request (inquiry, source = website)**, never a customer or confirmed booking; holders of `website.submissions.view` are notified | spec §28 | Easy |
+| P8-5 | Feedback link | permanent · expiring | **Expiring token link (14 days, setting), one submission, only for orders whose service is completed**; new key `feedback.request` (catalog v6) | spec §29 | Easy |
+| P8-6 | Publishing reviews | any · consent only | **Only with the customer's explicit consent**, first name only, published by `feedback.publish` (DB check enforces consent) | privacy | Hard |
+| P8-7 | Low ratings | — | **Overall ≤ 2 notifies complaint handlers** (`complaints.manage`) | quick recovery | Easy |
+| P8-8 | WhatsApp without credentials | pretend / queue · honest "not sent" | **Recorded as not sent + manual wa.me link**; a delivery can only be "submitted" with a provider message id (DB check). Cloud API provider activates when `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` secrets exist | spec §30 | Easy |
+| P8-9 | Scheduler | external · Workers Cron | **Workers Cron every 15 min** (+ `system.jobs.run`, new key, for a manual run): hold expiry, recurring tasks, due/overdue task reminders, upcoming-event reminders, overdue invoices, low stock — all deduplicated | spec §27/§30 | Easy |
+| P8-10 | Recurring rules | full RRULE · small subset | **DAILY / WEEKLY;BYDAY / MONTHLY;BYMONTHDAY** at 08:00 Amman | covers real needs, testable | Easy |
+| P8-11 | Email channel | now · later | **Later** (no provider chosen); the delivery log supports it | needs owner's provider choice | Easy |

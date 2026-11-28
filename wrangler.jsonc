@@ -15,6 +15,8 @@
   // Section 0.10: sensitive documents live in a separate PRIVATE bucket (local simulation under wrangler dev).
   "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-dev" }],
   "observability": { "enabled": true },
+  // Scheduled jobs: hold expiry, recurring tasks, reminders (idempotent; see apps/worker/src/lib/jobs.ts).
+  "triggers": { "crons": ["*/15 * * * *"] },
   "env": {
     "staging": {
       "name": "dip-and-joy-staging",

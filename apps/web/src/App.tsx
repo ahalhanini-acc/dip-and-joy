@@ -32,6 +32,9 @@ import { LookupsPage } from '@/pages/settings/LookupsPage';
 import { ApprovalsPage } from '@/pages/approvals/ApprovalsPage';
 import { InventoryPage } from '@/pages/inventory/InventoryPage';
 import { AccountingPage } from '@/pages/finance/AccountingPage';
+import { FeedbackAdminPage, MessagingPage, WebsiteAdminPage } from '@/pages/engagement/EngagementPages';
+import { FeedbackPage } from '@/pages/site/FeedbackPage';
+import { PublicLayout, SiteCarts, SiteFaq, SiteHome, SitePackages, SitePage, SiteRequest } from '@/pages/site/PublicSite';
 import { AttendancePage } from '@/pages/hr/AttendancePage';
 import { EmployeeDetailPage, EmployeesPage } from '@/pages/hr/EmployeesPage';
 import { PayrollPage } from '@/pages/hr/PayrollPage';
@@ -90,6 +93,20 @@ function Guard({ permission, children }: { permission: string; children: ReactNo
 const router = createBrowserRouter([
   // Public, no account: the customer quotation link (token = capability).
   { path: '/q/:token', element: <PublicQuotationPage /> },
+  // Public website (no account) and customer feedback link.
+  {
+    path: '/site',
+    element: <PublicLayout />,
+    children: [
+      { index: true, element: <SiteHome /> },
+      { path: 'carts', element: <SiteCarts /> },
+      { path: 'packages', element: <SitePackages /> },
+      { path: 'faq', element: <SiteFaq /> },
+      { path: 'request', element: <SiteRequest /> },
+      { path: 'p/:slug', element: <SitePage /> },
+    ],
+  },
+  { path: '/f/:token', element: <FeedbackPage /> },
   { path: '/quotations/:id/print', element: <RequireAuth><Guard permission="quotations.view"><QuotationPrintPage /></Guard></RequireAuth> },
   {
     path: '/login',
@@ -153,6 +170,9 @@ const router = createBrowserRouter([
       { path: 'events', handle: { crumb: 'nav.events' }, element: <Guard permission="events.view"><EventsPage /></Guard> },
       { path: 'events/:id', handle: { crumb: 'nav.events' }, element: <Guard permission="events.view"><EventDetailPage /></Guard> },
       { path: 'checklist-templates', handle: { crumb: 'nav.checklists' }, element: <Guard permission="checklists.templates.manage"><ChecklistTemplatesPage /></Guard> },
+      { path: 'website', handle: { crumb: 'nav.website' }, element: <Guard permission="website.content.manage|website.submissions.view"><WebsiteAdminPage /></Guard> },
+      { path: 'feedback', handle: { crumb: 'nav.feedback' }, element: <Guard permission="feedback.view|complaints.view"><FeedbackAdminPage /></Guard> },
+      { path: 'messaging', handle: { crumb: 'nav.messaging' }, element: <Guard permission="notifications.whatsapp.send|notifications.delivery_logs.view|system.jobs.run"><MessagingPage /></Guard> },
       { path: 'my-work', handle: { crumb: 'nav.myWork' }, element: <Guard permission="tasks.view_own|attendance.record_own|leave.request"><MyWorkPage /></Guard> },
       { path: 'tasks', handle: { crumb: 'nav.tasks' }, element: <Guard permission="tasks.view_own"><TasksPage /></Guard> },
       { path: 'employees', handle: { crumb: 'nav.employees' }, element: <Guard permission="employees.view"><EmployeesPage /></Guard> },

@@ -673,6 +673,7 @@
     "ALREADY_REVERSED": "This entry or payment is already reversed.",
     "OVERPAYMENT": "The amount is more than what is outstanding.",
     "IDEMPOTENCY_KEY_REUSED": "This request was already submitted with different details. Refresh the page and try again.",
+    "RECORD_LOCKED": "This record is final and cannot be changed. Use a credit note or a reversing entry instead.",
     "DATABASE_TARGET_REFUSED": "The server is not connected to an approved database. Contact the administrator.",
     "OVER_ALLOCATION": "Allocated amounts don't match the amount or exceed the outstanding balance.",
     "SERVICE_NOT_COMPLETED": "The order invoice can only be issued once the service is completed.",

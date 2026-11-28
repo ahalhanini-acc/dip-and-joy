@@ -44,6 +44,7 @@ function mapDatabaseError(err: unknown): ApiError | null {
   const msg = `${e?.message ?? ''} ${e?.cause?.message ?? ''}`;
   if (msg.includes('DJ_PERIOD_CLOSED') || msg.includes('DJ_DATE_OUTSIDE_PERIOD')) return new ApiError(409, 'PERIOD_CLOSED');
   if (msg.includes('DJ_UNBALANCED')) return new ApiError(409, 'ENTRY_UNBALANCED');
+  if (msg.includes('DJ_IMMUTABLE')) return new ApiError(409, 'RECORD_LOCKED');
   if (code === '23505') return new ApiError(409, 'CONFLICT');
   if (code === '23P01') return new ApiError(409, 'RESOURCE_CONFLICT');
   if (code === '23503' || code === '23514' || code === '23001') return new ApiError(409, 'CONFLICT');

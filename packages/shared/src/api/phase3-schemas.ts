@@ -94,5 +94,8 @@ export const quotationBuildSchema = z.object({
   termsEn: optText(4000),
   notes: optText(2000),
 });
-export const decisionSchema = z.object({ decision: z.enum(['approve', 'reject']), notes: z.string().trim().max(1000).optional() });
+/** A rejection must say why (Section 0.4 audit trail; DJ-AUDIT-0021 FE-20); an approval may add notes. */
+export const decisionSchema = z
+  .object({ decision: z.enum(['approve', 'reject']), notes: z.string().trim().max(1000).optional() })
+  .refine((v) => v.decision !== 'reject' || (v.notes ?? '').length >= 3, { path: ['notes'], message: 'REASON_REQUIRED' });
 export const publicDecisionSchema = z.object({ name: z.string().trim().min(2).max(160), reason: z.string().trim().max(1000).optional() });

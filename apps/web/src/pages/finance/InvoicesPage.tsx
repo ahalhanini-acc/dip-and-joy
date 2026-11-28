@@ -19,6 +19,7 @@ import { api, qs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import type { Paged } from '@/lib/types';
+import { AsyncButton } from '@/components/ui/async-button';
 
 export const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 export interface Invoice { id: string; number: string; kind: string; status: string; customerId: string; customerName: string; orderId: string | null; orderReference: string | null; issueDate: string | null; dueDate: string | null; subtotal: string; discountAmount: string; taxAmount: string; total: string; amountPaid: string; amountCredited: string; amountWrittenOff: string; outstanding: string; notes: string | null }
@@ -129,7 +130,7 @@ export function InvoiceDetailPage() {
       <PageHeader title={`${t(`finance.kinds.${inv.kind}`)} ${inv.number}`} subtitle={`${inv.customerName}${inv.orderReference ? ` · ${inv.orderReference}` : ''}`} actions={<InvoiceStatus status={inv.status} />} />
       {error !== null && <ErrorAlert error={error} />}
       <div className="flex flex-wrap gap-2" data-testid="invoice-actions">
-        {inv.status === 'draft' && can('invoices.issue') && <Button loading={busy} onClick={async () => { setBusy(true); setError(null); try { await api(`/api/invoices/${id}/issue`, { method: 'POST', body: {} }); await refresh(); } catch (e) { setError(e); } finally { setBusy(false); } }}><FileText /> {t('finance.issue')}</Button>}
+        {inv.status === 'draft' && can('invoices.issue') && <AsyncButton loading={busy} action={async () => { setBusy(true); setError(null); try { await api(`/api/invoices/${id}/issue`, { method: 'POST', body: {} }); await refresh(); } catch (e) { setError(e); } finally { setBusy(false); } }}><FileText /> {t('finance.issue')}</AsyncButton>}
         {open && can('payments.record') && <Button onClick={() => setDialog('pay')} data-testid="record-payment">{t('finance.recordPayment')}</Button>}
         {open && can('payments.record') && <Button variant="secondary" onClick={() => setDialog('deposit')}>{t('finance.applyDeposit')}</Button>}
         {open && can('invoices.credit_note') && <Button variant="outline" onClick={() => setDialog('credit')}>{t('finance.creditNote')}</Button>}
@@ -255,7 +256,9 @@ export function OrderFinance({ orderId, customerId }: { orderId: string; custome
   const q = useQuery({ queryKey: ['order-finance', orderId], queryFn: () => api<{ financialStatus: string; invoices: Invoice[]; payments: { id: string; number: string; kind: string; status: string; amount: string }[]; depositBalance: string }>(`/api/orders/${orderId}/finance`), enabled: can('invoices.view') });
   const [deposit, setDeposit] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  if (!can('invoices.view') || !q.data) return null;
+  if (!can('invoices.view')) return null;
+  if (q.isError) return <Card><CardContent className="pt-6"><ErrorAlert error={q.error} onRetry={() => void q.refetch()} /></CardContent></Card>;
+  if (!q.data) return null; // still loading
   const refresh = () => qc.invalidateQueries({ queryKey: ['order-finance', orderId] });
   const hasInvoice = q.data.invoices.some((i) => i.kind === 'invoice' && i.status !== 'cancelled');
   return (
@@ -263,7 +266,7 @@ export function OrderFinance({ orderId, customerId }: { orderId: string; custome
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle>{t('finance.orderFinance')} <StatusBadge kind="financial" status={q.data.financialStatus} /></CardTitle>
         <div className="flex gap-2">
-          {!hasInvoice && can('invoices.create') && <Button size="sm" data-testid="create-invoice" onClick={async () => { setError(null); try { await api(`/api/orders/${orderId}/invoice`, { method: 'POST' }); await refresh(); } catch (e) { setError(e); } }}>{t('finance.createInvoice')}</Button>}
+          {!hasInvoice && can('invoices.create') && <AsyncButton size="sm" data-testid="create-invoice" action={async () => { setError(null); try { await api(`/api/orders/${orderId}/invoice`, { method: 'POST' }); await refresh(); } catch (e) { setError(e); } }}>{t('finance.createInvoice')}</AsyncButton>}
           {can('payments.record') && <Button size="sm" variant="secondary" onClick={() => setDeposit(true)}>{t('finance.recordDeposit')}</Button>}
         </div>
       </CardHeader>

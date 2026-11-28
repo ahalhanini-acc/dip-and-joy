@@ -41,6 +41,7 @@ export function CustomerDetailPage() {
   const [contactOpen, setContactOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [removingContact, setRemovingContact] = useState<{ id: string; name: string } | null>(null);
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ['customer', id] }), qc.invalidateQueries({ queryKey: ['customers'] })]);
 
   if (q.isPending) return <Skeleton className="h-64" />;
@@ -150,7 +151,7 @@ export function CustomerDetailPage() {
                       {k.phone && <p className="ltr-data text-xs">{k.phone}</p>}
                     </div>
                     {canEdit && (
-                      <Button size="icon-sm" variant="ghost" aria-label={t('common.remove')} onClick={async () => { await api(`/api/customer-contacts/${k.id}`, { method: 'DELETE' }); await refresh(); }}>
+                      <Button size="icon-sm" variant="ghost" aria-label={t('common.remove')} onClick={() => setRemovingContact({ id: k.id, name: k.name })}>
                         <Trash2 />
                       </Button>
                     )}
@@ -213,6 +214,15 @@ export function CustomerDetailPage() {
         onConfirm={async (reason) => { await api(`/api/customers/${c.id}/restore`, { method: 'POST', body: { reason } }); await refresh(); }}
       />
       <AddContactDialog open={contactOpen} onOpenChange={setContactOpen} customerId={c.id} onDone={refresh} />
+      <ConfirmDialog
+        open={removingContact !== null}
+        onOpenChange={(o) => !o && setRemovingContact(null)}
+        title={t('customers.removeContact')}
+        body={removingContact?.name}
+        tone="danger"
+        confirmLabel={t('common.remove')}
+        onConfirm={async () => { await api(`/api/customer-contacts/${removingContact!.id}`, { method: 'DELETE' }); await refresh(); }}
+      />
     </div>
   );
 }

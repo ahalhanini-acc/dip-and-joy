@@ -10,6 +10,7 @@ import { Alert, ErrorAlert } from '@/components/ui/feedback';
 import { Field, Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { AsyncButton } from '@/components/ui/async-button';
 
 /** Two-step verification enrolment (required for Owner/Manager accounts — decision D1). */
 export function MfaSetupPage() {
@@ -35,7 +36,7 @@ export function MfaSetupPage() {
             {me?.mfa?.enabled ? (
               <Alert tone="info">{t('mfa.alreadyEnabled')}</Alert>
             ) : !setup ? (
-              <Button loading={busy} onClick={async () => { setBusy(true); setError(null); try { setSetup(await api('/api/auth/mfa/setup', { method: 'POST' })); } catch (e) { setError(e); } finally { setBusy(false); } }} data-testid="mfa-start">{t('mfa.start')}</Button>
+              <AsyncButton loading={busy} action={async () => { setBusy(true); setError(null); try { setSetup(await api('/api/auth/mfa/setup', { method: 'POST' })); } catch (e) { setError(e); } finally { setBusy(false); } }} data-testid="mfa-start">{t('mfa.start')}</AsyncButton>
             ) : (
               <form className="flex flex-col gap-4" onSubmit={async (e) => {
                 e.preventDefault(); setBusy(true); setError(null);

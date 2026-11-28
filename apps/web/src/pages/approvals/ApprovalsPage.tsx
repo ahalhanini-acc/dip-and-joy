@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table';
 import { api, qs } from '@/lib/api';
 import { useFormat } from '@/lib/format';
+import { AsyncButton } from '@/components/ui/async-button';
 
 interface Approval { id: string; requestType: string; status: string; reason: string; requesterName: string; requestedAt: string; canDecide: boolean; decisionNotes: string | null; payload: { orderId?: string; quotationNumber?: string; version?: number } | null }
 
@@ -55,15 +56,15 @@ export function ApprovalsPage() {
       </Card>
       <Dialog open={deciding !== null} onOpenChange={(o) => { if (!o) { setDeciding(null); setNotes(''); setError(null); } }}>
         <DialogContent title={deciding ? t(deciding.decision === 'approve' ? 'approvals.approve' : 'approvals.reject') : ''}>
-          <Field id="ap-notes" label={t('common.notes')}><Textarea id="ap-notes" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+          <Field id="ap-notes" label={deciding?.decision === 'reject' ? t('common.reason') : t('common.notes')} hint={deciding?.decision === 'reject' ? t('common.reasonHint') : undefined}><Textarea id="ap-notes" value={notes} onChange={(e) => setNotes(e.target.value)} required={deciding?.decision === 'reject'} minLength={deciding?.decision === 'reject' ? 3 : undefined} /></Field>
           {error !== null && <ErrorAlert error={error} />}
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeciding(null)}>{t('common.cancel')}</Button>
-            <Button loading={busy} variant={deciding?.decision === 'reject' ? 'danger' : 'primary'} onClick={async () => {
+            <AsyncButton loading={busy} disabled={deciding?.decision === 'reject' && notes.trim().length < 3} variant={deciding?.decision === 'reject' ? 'danger' : 'primary'} action={async () => {
               setBusy(true); setError(null);
               try { await api(`/api/approvals/${deciding!.a.id}/decide`, { method: 'POST', body: { decision: deciding!.decision, notes: notes || undefined } }); setDeciding(null); setNotes(''); await qc.invalidateQueries({ queryKey: ['approvals'] }); }
               catch (err) { setError(err); } finally { setBusy(false); }
-            }}>{t('common.confirm')}</Button>
+            }}>{t('common.confirm')}</AsyncButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

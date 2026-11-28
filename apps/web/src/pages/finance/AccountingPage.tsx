@@ -20,6 +20,7 @@ import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import type { Paged } from '@/lib/types';
 import { todayInBusinessTz } from '@/lib/dates';
+import { AsyncButton } from '@/components/ui/async-button';
 
 export interface Account { id: string; code: string; nameAr: string; nameEn: string; accountType: string; parentId: string | null; isPostable: boolean; systemKey: string | null; isActive: boolean; balance: string }
 export const useAccounts = () => useQuery({ queryKey: ['accounts'], queryFn: () => api<{ items: Account[] }>('/api/accounts') });
@@ -116,10 +117,10 @@ function JournalTab() {
   return (
     <div>
       <div className="flex flex-wrap justify-end gap-2 p-4">
-        {can('accounting.journal.post') && <Button variant="outline" onClick={async () => { const r = await api<{ movements: number; supplierInvoices: number }>('/api/accounting/backfill', { method: 'POST' }); toast.success(t('finance.backfillDone', r)); await qc.invalidateQueries({ queryKey: ['journal'] }); }}>{t('finance.backfill')}</Button>}
+        {can('accounting.journal.post') && <AsyncButton variant="outline" action={async () => { const r = await api<{ movements: number; supplierInvoices: number }>('/api/accounting/backfill', { method: 'POST' }); toast.success(t('finance.backfillDone', r)); await qc.invalidateQueries({ queryKey: ['journal'] }); }}>{t('finance.backfill')}</AsyncButton>}
         {can('accounting.journal.create') && <Button onClick={() => setCreating(true)}><Plus /> {t('finance.newEntry')}</Button>}
       </div>
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('common.noResults')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('common.noResults')} /> : (
         <>
           <Table data-testid="journal-table">
             <THead><TR><TH>{t('finance.number')}</TH><TH>{t('finance.entryDate')}</TH><TH>{t('finance.description')}</TH><TH>{t('finance.source')}</TH><TH>{t('finance.amount')}</TH><TH>{t('common.status')}</TH></TR></THead>
@@ -163,7 +164,7 @@ function EntryDialog({ id, onClose }: { id: string; onClose: () => void }) {
             {q.data.reversedBy && <p className="text-sm text-muted-foreground">{t('finance.reversedBy')}: <span className="ltr-data">{q.data.reversedBy.entryNumber}</span></p>}
             {error !== null && <ErrorAlert error={error} />}
             <DialogFooter>
-              {q.data.entry.status === 'draft' && can('accounting.journal.post') && q.data.entry.createdBy !== me?.user.id && <Button onClick={async () => { setError(null); try { await api(`/api/journal-entries/${id}/post`, { method: 'POST' }); await refresh(); } catch (e) { setError(e); } }}>{t('finance.post')}</Button>}
+              {q.data.entry.status === 'draft' && can('accounting.journal.post') && q.data.entry.createdBy !== me?.user.id && <AsyncButton action={async () => { setError(null); try { await api(`/api/journal-entries/${id}/post`, { method: 'POST' }); await refresh(); } catch (e) { setError(e); } }}>{t('finance.post')}</AsyncButton>}
               {q.data.entry.status === 'posted' && !q.data.entry.reversalOfId && !q.data.reversedBy && can('accounting.journal.reverse') && <Button variant="outline" onClick={() => setReversing(true)}>{t('finance.reverse')}</Button>}
             </DialogFooter>
           </>
@@ -231,11 +232,11 @@ function PeriodsTab() {
       {can('accounting.periods.manage') && (
         <div className="flex flex-wrap items-end justify-end gap-2 p-4">
           <Field id="fy" label={t('finance.fiscalYear')}><Input id="fy" className="w-28" dir="ltr" inputMode="numeric" value={year} onChange={(e) => setYear(e.target.value)} /></Field>
-          <Button onClick={async () => { setError(null); try { await api('/api/accounting-periods/year', { method: 'POST', body: { fiscalYear: Number(year) } }); await qc.invalidateQueries({ queryKey: ['periods'] }); } catch (e) { setError(e); } }}>{t('finance.createYear')}</Button>
+          <AsyncButton action={async () => { setError(null); try { await api('/api/accounting-periods/year', { method: 'POST', body: { fiscalYear: Number(year) } }); await qc.invalidateQueries({ queryKey: ['periods'] }); } catch (e) { setError(e); } }}>{t('finance.createYear')}</AsyncButton>
         </div>
       )}
       {error !== null && <div className="px-4"><ErrorAlert error={error} /></div>}
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
         <Table data-testid="periods-table">
           <THead><TR><TH>{t('finance.period')}</TH><TH>{t('finance.from')}</TH><TH>{t('finance.to')}</TH><TH>{t('common.status')}</TH><TH /></TR></THead>
           <TBody>

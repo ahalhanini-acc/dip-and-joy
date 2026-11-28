@@ -18,6 +18,7 @@ import { api, qs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import type { Paged } from '@/lib/types';
+import { AsyncButton } from '@/components/ui/async-button';
 
 interface Balance { productId: string; sku: string; nameAr: string; nameEn: string; unitCode: string; warehouse: string; quarantine: string; eventCustody: string; reserved: string; available: string; minStock: string; lowStock: boolean; averageUnitCost: string | null; totalValue: string | null }
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
@@ -91,13 +92,14 @@ function ProductStockDialog({ balance, onClose, canAdjust, canQuarantine, canOpe
   const [f, setF] = useState({ batchId: '', direction: 'decrease', action: 'quarantine', quantity: '', reason: '', unitCost: '', batchNumber: '', expiryDate: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const done = async () => { await qc.invalidateQueries({ queryKey: ['inventory'] }); setMode(null); };
+  const [openingKey, setOpeningKey] = useState(newKey); // FE-02: one key per opening-balance attempt (retries replay)
+  const done = async () => { await qc.invalidateQueries({ queryKey: ['inventory'] }); setMode(null); setOpeningKey(newKey()); };
   const submit = async () => {
     setBusy(true); setError(null);
     try {
       if (mode === 'adjust') { await api('/api/inventory/adjustments', { method: 'POST', body: { productId: balance.productId, batchId: f.batchId || null, direction: f.direction, quantity: f.quantity, unitCost: f.unitCost || null, reason: f.reason } }); toast.success(t('inventory.adjustSent')); }
       if (mode === 'quarantine') await api('/api/inventory/quarantine', { method: 'POST', body: { productId: balance.productId, batchId: f.batchId, quantity: f.quantity, action: f.action, reason: f.reason } });
-      if (mode === 'opening') await api('/api/inventory/opening-balance', { method: 'POST', body: { productId: balance.productId, batchNumber: f.batchNumber, expiryDate: f.expiryDate || null, quantity: f.quantity, unitCost: f.unitCost, idempotencyKey: newKey() } });
+      if (mode === 'opening') await api('/api/inventory/opening-balance', { method: 'POST', body: { productId: balance.productId, batchNumber: f.batchNumber, expiryDate: f.expiryDate || null, quantity: f.quantity, unitCost: f.unitCost, idempotencyKey: openingKey } });
       await done();
     } catch (err) { setError(err); } finally { setBusy(false); }
   };
@@ -155,7 +157,7 @@ function MovementsTab() {
           {['purchase_receipt', 'opening_balance', 'event_issuance', 'event_return', 'consumption', 'waste', 'damage', 'supplier_return', 'stock_adjustment', 'stock_count_correction', 'quarantine_transfer'].map((m) => <option key={m} value={m}>{t(`movement.${m}`)}</option>)}
         </NativeSelect>
       </div>
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('common.noResults')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('common.noResults')} /> : (
         <>
           <Table data-testid="movements-table">
             <THead><TR><TH>{t('purchasing.number')}</TH><TH>{t('audit.time')}</TH><TH>{t('common.status')}</TH><TH>{t('recipes.product')}</TH><TH>{t('purchasing.batch')}</TH><TH>{t('catalog.from')} → {t('catalog.to')}</TH><TH>{t('recipes.quantity')}</TH><TH>{t('inventory.by')}</TH></TR></THead>
@@ -207,9 +209,9 @@ function CountsTab() {
   const [error, setError] = useState<unknown>(null);
   return (
     <div>
-      <div className="flex justify-end p-4"><Button onClick={async () => { setError(null); try { await api('/api/stock-counts', { method: 'POST' }); await qc.invalidateQueries({ queryKey: ['inventory', 'counts'] }); } catch (e) { setError(e); } }}><Plus /> {t('inventory.newCount')}</Button></div>
+      <div className="flex justify-end p-4"><AsyncButton action={async () => { setError(null); try { await api('/api/stock-counts', { method: 'POST' }); await qc.invalidateQueries({ queryKey: ['inventory', 'counts'] }); } catch (e) { setError(e); } }}><Plus /> {t('inventory.newCount')}</AsyncButton></div>
       {error !== null && <div className="px-4"><ErrorAlert error={error} /></div>}
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
         <Table>
           <THead><TR><TH>{t('purchasing.number')}</TH><TH>{t('audit.time')}</TH><TH>{t('common.status')}</TH><TH /></TR></THead>
           <TBody>{q.data.items.map((c) => <TR key={c.id}><TD className="ltr-data">{c.number}</TD><TD>{dateTime(c.startedAt)}</TD><TD><Badge tone={c.status === 'posted' ? 'success' : c.status === 'submitted' ? 'warning' : 'outline'}>{t(`status.doc.${c.status}`)}</Badge></TD><TD><Button size="sm" variant="ghost" onClick={() => setOpen(c.id)}><ClipboardCheck /> {t('common.open')}</Button></TD></TR>)}</TBody>
@@ -229,6 +231,12 @@ function CountDialog({ id, canApprove, meId, onClose }: { id: string; canApprove
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const act = async (fn: () => Promise<unknown>) => { setBusy(true); setError(null); try { await fn(); await qc.invalidateQueries({ queryKey: ['inventory'] }); } catch (e) { setError(e); } finally { setBusy(false); } };
+  /** Typed but unsaved quantities are part of the count (FE-09): they are saved first, then the count is submitted. */
+  const saveLines = () => api(`/api/stock-counts/${id}/lines`, { method: 'PUT', body: { lines: Object.entries(edits).filter(([, v]) => v.countedQuantity !== '').map(([lid, v]) => ({ id: lid, countedQuantity: v.countedQuantity, reason: v.reason || undefined })) } });
+  const saveThenSubmit = async () => {
+    if (Object.values(edits).some((v) => v.countedQuantity !== '' || v.reason !== '')) await saveLines();
+    await api(`/api/stock-counts/${id}/submit`, { method: 'POST' });
+  };
   if (q.isPending) return null;
   const counting = q.data?.count.status === 'counting';
   return (
@@ -254,8 +262,8 @@ function CountDialog({ id, canApprove, meId, onClose }: { id: string; canApprove
             {error !== null && <ErrorAlert error={error} />}
             {q.data!.count.status === 'submitted' && q.data!.count.submittedBy === meId && <Alert tone="info">{t('errors.SELF_APPROVAL_FORBIDDEN')}</Alert>}
             <DialogFooter>
-              {counting && <Button variant="outline" loading={busy} onClick={() => act(() => api(`/api/stock-counts/${id}/lines`, { method: 'PUT', body: { lines: Object.entries(edits).filter(([, v]) => v.countedQuantity !== '').map(([lid, v]) => ({ id: lid, countedQuantity: v.countedQuantity, reason: v.reason || undefined })) } }))}>{t('common.save')}</Button>}
-              {counting && <Button loading={busy} onClick={() => act(() => api(`/api/stock-counts/${id}/submit`, { method: 'POST' }))}>{t('inventory.submit')}</Button>}
+              {counting && <Button variant="outline" loading={busy} onClick={() => act(saveLines)}>{t('common.save')}</Button>}
+              {counting && <Button loading={busy} onClick={() => act(saveThenSubmit)} data-testid="count-submit">{t('inventory.submit')}</Button>}
               {q.data!.count.status === 'submitted' && canApprove && q.data!.count.submittedBy !== meId && <Button loading={busy} onClick={() => act(() => api(`/api/stock-counts/${id}/approve`, { method: 'POST' }))}>{t('inventory.approveCount')}</Button>}
             </DialogFooter>
           </>
@@ -273,13 +281,15 @@ export function OrderStock({ orderId, terminal }: { orderId: string; terminal: b
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['order-stock', orderId], queryFn: () => api<{ lines: { productId: string; sku: string; nameAr: string; nameEn: string; required: string; reserved: string; available: string; shortage: string }[] }>(`/api/orders/${orderId}/stock`), enabled: can('inventory.view') });
   const [error, setError] = useState<unknown>(null);
-  if (!can('inventory.view') || !q.data?.lines.length) return null;
+  if (!can('inventory.view')) return null;
+  if (q.isError) return <Card><CardContent className="pt-6"><ErrorAlert error={q.error} onRetry={() => void q.refetch()} /></CardContent></Card>;
+  if (!q.data?.lines.length) return null; // loaded, and this order needs no stock
   const act = async (path: string) => { setError(null); try { await api(path, { method: 'POST' }); await Promise.all([qc.invalidateQueries({ queryKey: ['order-stock', orderId] }), qc.invalidateQueries({ queryKey: ['inventory'] })]); } catch (e) { setError(e); } };
   return (
     <Card>
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-2">
         <CardTitle>{t('inventory.orderStock')}</CardTitle>
-        {can('inventory.reservations.manage') && !terminal && <div className="flex gap-2"><Button size="sm" onClick={() => act(`/api/orders/${orderId}/stock-reservations`)} data-testid="reserve-stock">{t('inventory.reserve')}</Button><Button size="sm" variant="outline" onClick={() => act(`/api/orders/${orderId}/stock-reservations/release`)}>{t('inventory.releaseAll')}</Button></div>}
+        {can('inventory.reservations.manage') && !terminal && <div className="flex gap-2"><AsyncButton size="sm" action={() => act(`/api/orders/${orderId}/stock-reservations`)} data-testid="reserve-stock">{t('inventory.reserve')}</AsyncButton><AsyncButton size="sm" variant="outline" action={() => act(`/api/orders/${orderId}/stock-reservations/release`)}>{t('inventory.releaseAll')}</AsyncButton></div>}
       </CardHeader>
       <CardContent>
         {error !== null && <ErrorAlert error={error} />}

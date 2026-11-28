@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState, ErrorAlert, TableSkeleton } from '@/components/ui/feedback';
 import { Field, Input } from '@/components/ui/input';
@@ -14,6 +13,7 @@ import { api, qs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import { todayInBusinessTz } from '@/lib/dates';
+import { DownloadLink } from '@/components/ui/download-link';
 
 const TABS = [
   { key: 'sales', perm: 'reports.sales.view' },
@@ -27,12 +27,12 @@ type Range = { from: string; to: string };
 
 export const REPORT_PERMISSIONS = TABS.map((x) => x.perm).join('|');
 
-/** Downloads use a plain GET link with the session cookie; the server checks the report key AND reports.export. */
+/** Downloads use the session cookie; the server checks the report key AND reports.export. Errors are shown, never saved as a file. */
 export function CsvButton({ path, range }: { path: string; range: Range }) {
   const { t } = useTranslation();
   const { can } = useAuth();
   if (!can('reports.export')) return null;
-  return <Button asChild size="sm" variant="outline"><a href={`${path}${qs({ ...range, format: 'csv' })}`} download data-testid="csv-export"><Download /> {t('reports.exportCsv')}</a></Button>;
+  return <DownloadLink size="sm" variant="outline" href={`${path}${qs({ ...range, format: 'csv' })}`} filename="report.csv" data-testid="csv-export"><Download /> {t('reports.exportCsv')}</DownloadLink>;
 }
 
 export function ReportsPage() {

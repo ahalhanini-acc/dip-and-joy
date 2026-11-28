@@ -16,6 +16,8 @@ import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/format';
 import { useEmployees } from './EmployeesPage';
 import { todayInBusinessTz } from '@/lib/dates';
+import { AsyncButton } from '@/components/ui/async-button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 export interface Leave { id: string; employeeId: string; employeeName: string; leaveType: string; startDate: string; endDate: string; status: string; reason: string | null }
 export const useLeave = () => useQuery({ queryKey: ['leave'], queryFn: () => api<{ items: Leave[] }>('/api/leave-requests') });
@@ -49,7 +51,7 @@ function AttendanceTab() {
   return (
     <div>
       {can('attendance.manage') && <div className="flex justify-end p-4"><Button onClick={() => setRecording(true)}><Plus /> {t('hr.recordAttendance')}</Button></div>}
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
         <Table>
           <THead><TR><TH>{t('hr.workDate')}</TH><TH>{t('hr.name')}</TH><TH>{t('hr.checkIn')}</TH><TH>{t('hr.checkOut')}</TH><TH>{t('hr.hours')}</TH></TR></THead>
           <TBody>{q.data.items.map((a) => <TR key={a.id}><TD>{date(a.workDate)}</TD><TD>{a.employeeName} <span className="ltr-data text-xs text-muted-foreground">{a.employeeCode}</span></TD><TD>{time(a.checkInAt)}</TD><TD>{time(a.checkOutAt)}</TD><TD className="ltr-data">{a.hours ?? '—'}</TD></TR>)}</TBody>
@@ -93,25 +95,27 @@ export function LeaveTab() {
   const qc = useQueryClient();
   const q = useLeave();
   const [requesting, setRequesting] = useState(false);
+  const [rejecting, setRejecting] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const decide = async (id: string, decision: 'approve' | 'reject') => { setError(null); try { await api(`/api/leave-requests/${id}/decide`, { method: 'POST', body: { decision } }); await qc.invalidateQueries({ queryKey: ['leave'] }); } catch (e) { setError(e); } };
   return (
     <div>
       {can('leave.request') && <div className="flex justify-end p-4"><Button onClick={() => setRequesting(true)}><Plus /> {t('hr.requestLeave')}</Button></div>}
       {error !== null && <div className="px-4"><ErrorAlert error={error} /></div>}
-      {q.isPending ? <TableSkeleton /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
+      {q.isPending ? <TableSkeleton /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.items.length ? <EmptyState title={t('common.none')} /> : (
         <Table>
           <THead><TR><TH>{t('hr.name')}</TH><TH>{t('hr.leaveType')}</TH><TH>{t('hr.from')}</TH><TH>{t('hr.to')}</TH><TH>{t('hr.status')}</TH><TH /></TR></THead>
           <TBody>{q.data.items.map((l) => (
             <TR key={l.id}>
               <TD>{l.employeeName}</TD><TD>{t(`hr.leaveTypes.${l.leaveType}`)}</TD><TD>{date(l.startDate)}</TD><TD>{date(l.endDate)}</TD>
               <TD><Badge tone={l.status === 'approved' ? 'success' : l.status === 'pending' ? 'warning' : 'outline'}>{t(`hr.requestStatus.${l.status}`)}</Badge></TD>
-              <TD className="flex gap-1">{l.status === 'pending' && can('leave.approve') && <><Button size="sm" onClick={() => decide(l.id, 'approve')}>{t('hr.approve')}</Button><Button size="sm" variant="outline" onClick={() => decide(l.id, 'reject')}>{t('hr.reject')}</Button></>}</TD>
+              <TD className="flex gap-1">{l.status === 'pending' && can('leave.approve') && <><AsyncButton size="sm" action={() => decide(l.id, 'approve')}>{t('hr.approve')}</AsyncButton><Button size="sm" variant="outline" onClick={() => setRejecting(l.id)}>{t('hr.reject')}</Button></>}</TD>
             </TR>
           ))}</TBody>
         </Table>
       )}
       {requesting && <LeaveDialog onClose={() => setRequesting(false)} />}
+      <ConfirmDialog open={rejecting !== null} onOpenChange={(o) => !o && setRejecting(null)} title={t('hr.reject')} tone="danger" requireReason confirmLabel={t('hr.reject')} onConfirm={async (reason) => { await api(`/api/leave-requests/${rejecting}/decide`, { method: 'POST', body: { decision: 'reject', notes: reason } }); await qc.invalidateQueries({ queryKey: ['leave'] }); }} />
     </div>
   );
 }

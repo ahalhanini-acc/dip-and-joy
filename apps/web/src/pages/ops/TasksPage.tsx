@@ -16,6 +16,7 @@ import { api, qs } from '@/lib/api';
 import { useDraft } from '@/lib/drafts';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
+import { AsyncButton } from '@/components/ui/async-button';
 
 export interface Task { id: string; title: string; description: string | null; kind: string; status: string; priority: string; assignedUserId: string | null; assigneeName: string | null; orderId: string | null; orderReference: string | null; isMandatory: boolean; dueAt: string | null }
 const PRIORITY_TONE: Record<string, 'outline' | 'neutral' | 'warning' | 'danger'> = { low: 'outline', normal: 'neutral', high: 'warning', urgent: 'danger' };
@@ -100,7 +101,7 @@ function TaskDetail({ id, onClose }: { id: string; onClose: () => void }) {
   const [comment, setComment] = useState('');
   const [error, setError] = useState<unknown>(null);
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ['task', id] }), qc.invalidateQueries({ queryKey: ['tasks'] })]);
-  const act = async (fn: () => Promise<unknown>) => { setError(null); try { await fn(); await refresh(); } catch (e) { setError(e); } };
+  const act = async (fn: () => Promise<unknown>): Promise<boolean> => { setError(null); try { await fn(); await refresh(); return true; } catch (e) { setError(e); return false; } };
   const mine = q.data?.task.assignedUserId === me?.user.id;
   const canMove = can('tasks.manage') || mine;
   return (
@@ -117,7 +118,7 @@ function TaskDetail({ id, onClose }: { id: string; onClose: () => void }) {
             </div>
             {q.data.checklist.length > 0 && <ul className="flex flex-col gap-1">{q.data.checklist.map((c) => <li key={c.id}><button type="button" className="flex items-center gap-2" disabled={!canMove} onClick={() => act(() => api(`/api/task-checklist-items/${c.id}/toggle`, { method: 'POST' }))}>{c.isDone ? <CheckSquare className="size-4 text-success" /> : <Square className="size-4" />}{c.label}</button></li>)}</ul>}
             <div className="flex flex-col gap-1"><span className="font-semibold">{t('tasks.comments')}</span>{q.data.comments.map((c) => <div key={c.cm.id} className="rounded bg-muted/40 p-2"><span className="text-xs text-muted-foreground">{c.name} · {dateTime(c.cm.createdAt)}</span><p>{c.cm.body}</p></div>)}</div>
-            <form className="flex gap-2" onSubmit={async (e) => { e.preventDefault(); await act(() => api(`/api/tasks/${id}/comments`, { method: 'POST', body: { body: comment } })); setComment(''); }}>
+            <form className="flex gap-2" onSubmit={async (e) => { e.preventDefault(); if (await act(() => api(`/api/tasks/${id}/comments`, { method: 'POST', body: { body: comment } }))) setComment(''); }}>
               <Input aria-label={t('tasks.addComment')} placeholder={t('tasks.addComment')} value={comment} onChange={(e) => setComment(e.target.value)} required />
               <Button type="submit" size="sm">{t('common.add')}</Button>
             </form>
@@ -185,7 +186,7 @@ function TemplatesTab() {
       {q.data && (q.data.items.length === 0 ? <EmptyState title={t('common.none')} /> : (
         <Table>
           <THead><TR><TH>{t('tasks.trigger')}</TH><TH>{t('tasks.taskTitle')}</TH><TH>{t('tasks.assigneeRole')}</TH><TH /></TR></THead>
-          <TBody>{q.data.items.map((x) => <TR key={x.id}><TD>{t(`status.order.${x.triggerStatus}`)}</TD><TD>{localized({ nameAr: x.titleAr, nameEn: x.titleEn })} {x.isMandatory && <Badge tone="berry">{t('events.mandatory')}</Badge>}</TD><TD>{(() => { const r = people.data?.roles.find((r) => r.id === x.assigneeRoleId); return r ? localized(r) : '—'; })()}</TD><TD><Button size="sm" variant="ghost" onClick={async () => { await api(`/api/workflow-task-templates/${x.id}`, { method: 'PATCH', body: { isActive: !x.isActive } }); await qc.invalidateQueries({ queryKey: ['wf-templates'] }); }}>{x.isActive ? t('carts.active') : t('users.status.inactive')}</Button></TD></TR>)}</TBody>
+          <TBody>{q.data.items.map((x) => <TR key={x.id}><TD>{t(`status.order.${x.triggerStatus}`)}</TD><TD>{localized({ nameAr: x.titleAr, nameEn: x.titleEn })} {x.isMandatory && <Badge tone="berry">{t('events.mandatory')}</Badge>}</TD><TD>{(() => { const r = people.data?.roles.find((r) => r.id === x.assigneeRoleId); return r ? localized(r) : '—'; })()}</TD><TD><AsyncButton size="sm" variant="ghost" action={async () => { await api(`/api/workflow-task-templates/${x.id}`, { method: 'PATCH', body: { isActive: !x.isActive } }); await qc.invalidateQueries({ queryKey: ['wf-templates'] }); }}>{x.isActive ? t('carts.active') : t('users.status.inactive')}</AsyncButton></TD></TR>)}</TBody>
         </Table>
       ))}
     </div>

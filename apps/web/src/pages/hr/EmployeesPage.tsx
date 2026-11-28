@@ -17,6 +17,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/format';
 import { newKey, usePaymentMethods } from '../finance/InvoicesPage';
+import { AsyncButton } from '@/components/ui/async-button';
 
 export interface Employee { id: string; code: string; fullName: string; phone: string | null; email: string | null; position: string | null; employmentStatus: string; employmentDate: string | null; compensationType: string; baseSalary: string | null; hourlyRate: string | null; perEventRate: string | null; compensationHidden: boolean; userId: string | null; userEmail?: string | null; emergencyContactName: string | null; emergencyContactPhone: string | null }
 export const useEmployees = (enabled = true) => useQuery({ queryKey: ['employees'], queryFn: () => api<{ items: Employee[] }>('/api/employees'), enabled });
@@ -112,6 +113,7 @@ export function EmployeeDetailPage() {
   const [error, setError] = useState<unknown>(null);
   const [item, setItem] = useState({ kind: 'allowance', name: '', amount: '' });
   const refresh = () => qc.invalidateQueries({ queryKey: ['employee', id] });
+  const [removingItem, setRemovingItem] = useState<{ id: string; name: string } | null>(null);
   if (q.isPending) return <TableSkeleton />;
   if (q.isError) return <ErrorAlert error={q.error} />;
   const e = q.data.employee;
@@ -132,7 +134,7 @@ export function EmployeeDetailPage() {
         <Card>
           <CardHeader><CardTitle>{t('hr.compItems')}</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-3">
-            <ul className="text-sm">{q.data.compensationItems.filter((i) => i.isActive).map((i) => <li key={i.id} className="flex items-center gap-2">{t(`hr.${i.kind}`)} · {i.name} · <span className="tabular-nums">{money(parseMoney(i.amount))}</span>{can('employees.compensation.manage') && <Button size="sm" variant="ghost" onClick={async () => { await api(`/api/compensation-items/${i.id}/deactivate`, { method: 'POST' }); await refresh(); }}>{t('common.remove')}</Button>}</li>)}</ul>
+            <ul className="text-sm">{q.data.compensationItems.filter((i) => i.isActive).map((i) => <li key={i.id} className="flex items-center gap-2">{t(`hr.${i.kind}`)} · {i.name} · <span className="tabular-nums">{money(parseMoney(i.amount))}</span>{can('employees.compensation.manage') && <Button size="sm" variant="ghost" onClick={() => setRemovingItem({ id: i.id, name: i.name })}>{t('common.remove')}</Button>}</li>)}</ul>
             {can('employees.compensation.manage') && (
               <form className="flex flex-wrap items-end gap-2" onSubmit={async (ev) => { ev.preventDefault(); setError(null); try { await api(`/api/employees/${id}/compensation-items`, { method: 'POST', body: item }); setItem({ kind: 'allowance', name: '', amount: '' }); await refresh(); } catch (err) { setError(err); } }}>
                 <NativeSelect className="w-auto" aria-label={t('hr.compItems')} value={item.kind} onChange={(ev) => setItem({ ...item, kind: ev.target.value })}><option value="allowance">{t('hr.allowance')}</option><option value="deduction">{t('hr.deduction')}</option></NativeSelect>
@@ -156,7 +158,7 @@ export function EmployeeDetailPage() {
                   <TR key={d.id}>
                     <TD>{d.documentType}</TD><TD className="ltr-data text-xs">{d.filename}</TD><TD>{date(d.expiresOn)}</TD>
                     <TD className="flex gap-1">
-                      <Button size="sm" variant="ghost" onClick={async () => { setError(null); try { const r = await api<{ url: string }>(`/api/employee-documents/${d.id}/link`, { method: 'POST' }); window.open(r.url, '_blank', 'noopener'); } catch (err) { setError(err); } }}><Download /> {t('hr.download')}</Button>
+                      <AsyncButton size="sm" variant="ghost" action={async () => { setError(null); try { const r = await api<{ url: string }>(`/api/employee-documents/${d.id}/link`, { method: 'POST' }); window.open(r.url, '_blank', 'noopener'); } catch (err) { setError(err); } }}><Download /> {t('hr.download')}</AsyncButton>
                       {can('employees.documents.manage') && <Button size="sm" variant="ghost" onClick={() => setDeleting(d.id)}>{t('common.remove')}</Button>}
                     </TD>
                   </TR>
@@ -175,6 +177,7 @@ export function EmployeeDetailPage() {
       {editing && <EmployeeDialog employee={e} onClose={() => setEditing(false)} />}
       {uploading && <UploadDialog employeeId={id} onClose={() => setUploading(false)} onDone={refresh} />}
       {advance && <AdvanceDialog employeeId={id} onClose={() => setAdvance(false)} onDone={refresh} />}
+      <ConfirmDialog open={removingItem !== null} onOpenChange={(o) => !o && setRemovingItem(null)} title={t('hr.removeCompItem')} body={removingItem?.name} tone="danger" confirmLabel={t('common.remove')} onConfirm={async () => { await api(`/api/compensation-items/${removingItem!.id}/deactivate`, { method: 'POST' }); await refresh(); }} />
       <ConfirmDialog open={deleting !== null} onOpenChange={(o) => !o && setDeleting(null)} title={t('common.remove')} tone="danger" requireReason onConfirm={async (reason) => { await api(`/api/employee-documents/${deleting}/delete`, { method: 'POST', body: { reason } }); await refresh(); }} />
     </div>
   );

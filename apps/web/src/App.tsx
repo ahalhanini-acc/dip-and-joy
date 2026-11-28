@@ -12,6 +12,7 @@ import { MfaSetupPage } from '@/pages/MfaSetupPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { ForbiddenPage, NotFoundPage } from '@/pages/StatusPages';
+import { ErrorAlert } from '@/components/ui/feedback';
 
 // Route pages are code-split: each screen downloads on first use (initial bundle stays small).
 const AccountPage = lazy(() => import('@/pages/account/AccountPage').then((m) => ({ default: m.AccountPage })));
@@ -80,15 +81,24 @@ function FullScreenLoader() {
   );
 }
 
+function FullScreenError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+  return (
+    <div className="flex min-h-dvh items-center justify-center p-4" data-testid="session-check-failed">
+      <div className="w-full max-w-md"><ErrorAlert error={error} onRetry={onRetry} /></div>
+    </div>
+  );
+}
+
 /** Requires a session. Forces the password change flow when the server says so. */
 function RequireAuth({ children, passwordChangeRoute = false, mfaSetupRoute = false }: { children: ReactNode; passwordChangeRoute?: boolean; mfaSetupRoute?: boolean }) {
-  const { me, loading } = useAuth();
+  const { me, loading, error, retry } = useAuth();
   const location = useLocation();
   useEffect(() => {
     // First visit on this device: adopt the user's profile language.
     if (me && !storedLocale()) void setLocale(me.user.locale);
   }, [me]);
   if (loading) return <FullScreenLoader />;
+  if (!me && error) return <FullScreenError error={error} onRetry={retry} />;
   if (!me) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   if (me.user.mustChangePassword && !passwordChangeRoute) return <Navigate to="/change-password" replace />;
   if (!me.user.mustChangePassword && passwordChangeRoute) return <Navigate to="/" replace />;

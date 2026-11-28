@@ -21,6 +21,7 @@ import { useEmployees } from '../hr/EmployeesPage';
 import { LeaveDialog, useLeave } from '../hr/AttendancePage';
 import { TaskDialog, TaskList } from './TasksPage';
 import { todayInBusinessTz } from '@/lib/dates';
+import { AsyncButton } from '@/components/ui/async-button';
 
 interface Vehicle { id: string; code: string; plateNumber: string | null; makeModel: string | null; ownership: string; status: string }
 interface Provider { id: string; name: string; phone: string | null; isActive: boolean }
@@ -35,7 +36,7 @@ export function TransportPage() {
   const [v, setV] = useState({ code: '', plateNumber: '', makeModel: '', ownership: 'company' });
   const [p, setP] = useState({ name: '', phone: '' });
   const [error, setError] = useState<unknown>(null);
-  const save = async (path: string, body: unknown) => { setError(null); try { await api(path, { method: 'POST', body }); await qc.invalidateQueries({ queryKey: ['transport'] }); } catch (e) { setError(e); } };
+  const save = async (path: string, body: unknown): Promise<boolean> => { setError(null); try { await api(path, { method: 'POST', body }); await qc.invalidateQueries({ queryKey: ['transport'] }); return true; } catch (e) { setError(e); return false; } };
   return (
     <div>
       <PageHeader title={t('ops.transport')} subtitle={t('ops.transportSubtitle')} />
@@ -44,14 +45,14 @@ export function TransportPage() {
         <Card>
           <CardHeader><CardTitle>{t('ops.vehicles')}</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-3">
-            {q.isPending ? <TableSkeleton rows={2} /> : !q.data?.vehicles.length ? <EmptyState title={t('common.none')} /> : (
+            {q.isPending ? <TableSkeleton rows={2} /> : q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.vehicles.length ? <EmptyState title={t('common.none')} /> : (
               <Table data-testid="vehicles-table">
                 <THead><TR><TH>{t('carts.code')}</TH><TH>{t('ops.plate')}</TH><TH>{t('ops.ownership')}</TH><TH>{t('common.status')}</TH></TR></THead>
                 <TBody>{q.data.vehicles.map((x) => <TR key={x.id}><TD className="ltr-data">{x.code}</TD><TD className="ltr-data">{x.plateNumber ?? '—'}<span className="block text-xs text-muted-foreground">{x.makeModel}</span></TD><TD>{t(`ops.owned.${x.ownership}`)}</TD><TD>{can('transportation.vehicles.manage') ? <NativeSelect className="h-8 w-auto" aria-label={t('common.status')} value={x.status} onChange={(e) => save(`/api/vehicles/${x.id}/status`, { status: e.target.value, reason: 'status update' })}>{['available', 'in_use', 'under_maintenance', 'retired'].map((s) => <option key={s} value={s}>{t(`ops.vehicleStatus.${s}`)}</option>)}</NativeSelect> : t(`ops.vehicleStatus.${x.status}`)}</TD></TR>)}</TBody>
               </Table>
             )}
             {can('transportation.vehicles.manage') && (
-              <form className="grid gap-2 sm:grid-cols-5 sm:items-end" onSubmit={(e) => { e.preventDefault(); void save('/api/vehicles', v).then(() => setV({ code: '', plateNumber: '', makeModel: '', ownership: 'company' })); }}>
+              <form className="grid gap-2 sm:grid-cols-5 sm:items-end" onSubmit={(e) => { e.preventDefault(); void save('/api/vehicles', v).then((ok) => ok && setV({ code: '', plateNumber: '', makeModel: '', ownership: 'company' })); }}>
                 <Input aria-label={t('carts.code')} placeholder={t('carts.code')} dir="ltr" value={v.code} onChange={(e) => setV({ ...v, code: e.target.value })} required />
                 <Input aria-label={t('ops.plate')} placeholder={t('ops.plate')} dir="ltr" value={v.plateNumber} onChange={(e) => setV({ ...v, plateNumber: e.target.value })} />
                 <Input aria-label={t('ops.makeModel')} placeholder={t('ops.makeModel')} value={v.makeModel} onChange={(e) => setV({ ...v, makeModel: e.target.value })} />
@@ -64,9 +65,9 @@ export function TransportPage() {
         <Card>
           <CardHeader><CardTitle>{t('ops.providers')}</CardTitle></CardHeader>
           <CardContent className="flex flex-col gap-3">
-            {!q.data?.providers.length ? <EmptyState title={t('common.none')} /> : <ul className="text-sm">{q.data.providers.map((x) => <li key={x.id}>{x.name} <span className="ltr-data text-muted-foreground">{x.phone}</span></li>)}</ul>}
+            {q.isError ? <ErrorAlert error={q.error} onRetry={() => void q.refetch()} /> : !q.data?.providers.length ? <EmptyState title={t('common.none')} /> : <ul className="text-sm">{q.data.providers.map((x) => <li key={x.id}>{x.name} <span className="ltr-data text-muted-foreground">{x.phone}</span></li>)}</ul>}
             {can('transportation.vehicles.manage') && (
-              <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void save('/api/transport-providers', p).then(() => setP({ name: '', phone: '' })); }}>
+              <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void save('/api/transport-providers', p).then((ok) => ok && setP({ name: '', phone: '' })); }}>
                 <Input className="w-48" aria-label={t('hr.name')} placeholder={t('hr.name')} value={p.name} onChange={(e) => setP({ ...p, name: e.target.value })} required minLength={2} />
                 <Input className="w-40" aria-label={t('customers.phone')} placeholder={t('customers.phone')} dir="ltr" value={p.phone} onChange={(e) => setP({ ...p, phone: e.target.value })} />
                 <Button type="submit" size="sm"><Plus /> {t('ops.newProvider')}</Button>
@@ -98,7 +99,7 @@ export function AssetsPage() {
   return (
     <div>
       <PageHeader title={t('ops.assets')} subtitle={t('ops.assetsSubtitle')} actions={<div className="flex flex-wrap items-end gap-2">
-        {can('assets.depreciation.run') && <><Input className="w-36" type="month" dir="ltr" aria-label={t('ops.month')} value={month} onChange={(e) => setMonth(e.target.value)} /><Button variant="outline" onClick={async () => { setError(null); try { const r = await api<{ total: string }>('/api/depreciation-runs', { method: 'POST', body: { periodMonth: month } }); toast.success(t('ops.depreciationDone', { total: money(parseMoney(r.total)) })); await qc.invalidateQueries({ queryKey: ['assets'] }); } catch (e) { setError(e); } }}>{t('ops.runDepreciation')}</Button></>}
+        {can('assets.depreciation.run') && <><Input className="w-36" type="month" dir="ltr" aria-label={t('ops.month')} value={month} onChange={(e) => setMonth(e.target.value)} /><AsyncButton variant="outline" action={async () => { setError(null); try { const r = await api<{ total: string }>('/api/depreciation-runs', { method: 'POST', body: { periodMonth: month } }); toast.success(t('ops.depreciationDone', { total: money(parseMoney(r.total)) })); await qc.invalidateQueries({ queryKey: ['assets'] }); } catch (e) { setError(e); } }}>{t('ops.runDepreciation')}</AsyncButton></>}
         {can('assets.manage') && <Button onClick={() => setCreating(true)}><Plus /> {t('ops.newAsset')}</Button>}
       </div>} />
       {error !== null && <ErrorAlert error={error} />}
@@ -190,7 +191,7 @@ function AssetDetail({ asset, onClose }: { asset: Asset; onClose: () => void }) 
         {error !== null && <ErrorAlert error={error} />}
         <div className="flex flex-col gap-2">
           <span className="font-semibold">{t('ops.maintenance')}</span>
-          {q.data?.maintenance.map((r) => <div key={r.id} className="flex flex-wrap items-center gap-2 text-sm">{t(`ops.kinds.${r.kind}`)} · {r.description} · {money(parseMoney(r.cost))} · {dateTime(r.reportedAt)} {r.completedAt ? <Badge tone="success">{t('ops.completed')}</Badge> : can('assets.maintenance.manage') && <Button size="sm" variant="ghost" onClick={async () => { await api(`/api/maintenance-records/${r.id}/complete`, { method: 'POST' }); await refresh(); }}>{t('ops.complete')}</Button>}</div>)}
+          {q.data?.maintenance.map((r) => <div key={r.id} className="flex flex-wrap items-center gap-2 text-sm">{t(`ops.kinds.${r.kind}`)} · {r.description} · {money(parseMoney(r.cost))} · {dateTime(r.reportedAt)} {r.completedAt ? <Badge tone="success">{t('ops.completed')}</Badge> : can('assets.maintenance.manage') && <AsyncButton size="sm" variant="ghost" action={async () => { await api(`/api/maintenance-records/${r.id}/complete`, { method: 'POST' }); await refresh(); }}>{t('ops.complete')}</AsyncButton>}</div>)}
           {can('assets.maintenance.manage') && asset.status !== 'disposed' && (
             <form className="grid gap-2 sm:grid-cols-[8rem_1fr_8rem_6rem_auto] sm:items-center" onSubmit={async (e) => { e.preventDefault(); setError(null); try { await api(`/api/assets/${asset.id}/maintenance`, { method: 'POST', body: m }); setM({ ...m, description: '' }); await refresh(); } catch (err) { setError(err); } }}>
               <NativeSelect aria-label={t('ops.kind')} value={m.kind} onChange={(e) => setM({ ...m, kind: e.target.value })}>{['preventive', 'corrective', 'damage_repair'].map((k) => <option key={k} value={k}>{t(`ops.kinds.${k}`)}</option>)}</NativeSelect>
@@ -271,7 +272,7 @@ export function MyWorkPage() {
       {can('attendance.record_own') && <div className="flex gap-2"><Button onClick={() => attend('check-in')}>{t('hr.checkIn')}</Button><Button variant="outline" onClick={() => attend('check-out')}>{t('hr.checkOut')}</Button>{msg && <Badge tone="success">{msg} ✓</Badge>}</div>}
       <Card>
         <CardHeader><CardTitle>{t('hr.myAssignments')}</CardTitle></CardHeader>
-        <CardContent>{!mine.data?.items.length ? <EmptyState title={t('common.none')} /> : <ul className="flex flex-col gap-1 text-sm">{mine.data.items.map((x) => <li key={x.id}><span className="ltr-data font-medium">{x.reference}</span> · {dateTime(x.start)} · {[x.venue, x.city].filter(Boolean).join(' · ')} · {x.role}</li>)}</ul>}</CardContent>
+        <CardContent>{mine.isError ? <ErrorAlert error={mine.error} onRetry={() => void mine.refetch()} /> : !mine.data?.items.length ? <EmptyState title={t('common.none')} /> : <ul className="flex flex-col gap-1 text-sm">{mine.data.items.map((x) => <li key={x.id}><span className="ltr-data font-medium">{x.reference}</span> · {dateTime(x.start)} · {[x.venue, x.city].filter(Boolean).join(' · ')} · {x.role}</li>)}</ul>}</CardContent>
       </Card>
       <Card>
         <CardHeader className="flex-row flex-wrap items-center justify-between gap-2"><CardTitle>{t('tasks.mine')}</CardTitle>{can('tasks.create') && <Button size="sm" onClick={() => setCreatingTask(true)}><Plus /> {t('tasks.new')}</Button>}</CardHeader>
@@ -280,7 +281,7 @@ export function MyWorkPage() {
       {can('leave.request') && (
         <Card>
           <CardHeader className="flex-row flex-wrap items-center justify-between gap-2"><CardTitle>{t('hr.leave')}</CardTitle><Button size="sm" variant="secondary" onClick={() => setRequesting(true)}>{t('hr.requestLeave')}</Button></CardHeader>
-          <CardContent>{!leave.data?.items.length ? <EmptyState title={t('common.none')} /> : <ul className="text-sm">{leave.data.items.map((l) => <li key={l.id}>{t(`hr.leaveTypes.${l.leaveType}`)} · {date(l.startDate)} – {date(l.endDate)} · {t(`hr.requestStatus.${l.status}`)}</li>)}</ul>}</CardContent>
+          <CardContent>{leave.isError ? <ErrorAlert error={leave.error} onRetry={() => void leave.refetch()} /> : !leave.data?.items.length ? <EmptyState title={t('common.none')} /> : <ul className="text-sm">{leave.data.items.map((l) => <li key={l.id}>{t(`hr.leaveTypes.${l.leaveType}`)} · {date(l.startDate)} – {date(l.endDate)} · {t(`hr.requestStatus.${l.status}`)}</li>)}</ul>}</CardContent>
         </Card>
       )}
       {requesting && <LeaveDialog onClose={() => setRequesting(false)} />}

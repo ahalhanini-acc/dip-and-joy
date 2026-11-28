@@ -3,10 +3,10 @@ import { Bell } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
 import { useFormat, useLocalized } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { AsyncButton } from '@/components/ui/async-button';
 
 interface Notification { id: string; type: string; titleAr: string; titleEn: string; entityType: string | null; entityId: string | null; readAt: string | null; createdAt: string }
 
@@ -38,7 +38,7 @@ export function NotificationBell() {
         <div className="absolute end-0 top-11 z-40 w-80 max-w-[90vw] rounded-lg border border-border bg-card shadow-lg" role="dialog" aria-label={t('notif.title')}>
           <div className="flex items-center justify-between border-b border-border p-3">
             <span className="font-semibold">{t('notif.title')}</span>
-            {unread > 0 && <Button size="sm" variant="ghost" onClick={async () => { await api('/api/notifications/read-all', { method: 'POST' }); await qc.invalidateQueries({ queryKey: ['notifications'] }); }}>{t('notif.markAll')}</Button>}
+            {unread > 0 && <AsyncButton size="sm" variant="ghost" action={async () => { await api('/api/notifications/read-all', { method: 'POST' }); await qc.invalidateQueries({ queryKey: ['notifications'] }); }}>{t('notif.markAll')}</AsyncButton>}
           </div>
           <ul className="max-h-96 overflow-auto">
             {!q.data?.items.length && <li className="p-4 text-sm text-muted-foreground">{t('notif.empty')}</li>}

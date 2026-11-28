@@ -9,13 +9,15 @@ import { Logo } from '@/components/brand/Logo';
 import { NotificationBell } from './NotificationBell';
 import { Alert } from '@/components/ui/feedback';
 import { setLocale, type Locale } from '@/i18n';
-import { api } from '@/lib/api';
+import { api, ApiClientError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useLocalized } from '@/lib/format';
 import { useOnline } from '@/lib/useOnline';
 import { cn } from '@/lib/utils';
 import { NAV_SECTIONS } from './nav';
 import { clearAllDrafts } from '@/lib/drafts';
+import { errorMessage } from '@/lib/notify';
+import { toast } from 'sonner';
 
 const COLLAPSE_KEY = 'dj.sidebar.collapsed';
 
@@ -98,10 +100,10 @@ export function LanguageSwitch({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={async () => {
-        await setLocale(next);
-        // Remember the preference on the profile (best effort; UI already switched).
-        if (me && !me.user.mustChangePassword) api('/api/auth/me', { method: 'PATCH', body: { locale: next } }).catch(() => undefined);
+      onClick={() => {
+        void setLocale(next);
+        // Remember the preference on the profile. The screen has already switched; a failed save is reported (FE-22).
+        if (me && !me.user.mustChangePassword) api('/api/auth/me', { method: 'PATCH', body: { locale: next } }).catch((e: unknown) => toast.error(t('nav.languageNotSaved'), { description: errorMessage(e) }));
       }}
       className={cn('inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-foreground hover:bg-muted', className)}
       aria-label={`${t('nav.language')}: ${t(`locales.${next}`)}`}
@@ -137,14 +139,20 @@ function UserMenu() {
   const localized = useLocalized();
   if (!me) return null;
   const logout = async () => {
+    // DJ-AUDIT-0021 (FE-07): only leave when the server ended the session (401 = it was already ended).
+    // Otherwise the session is still alive: say so and stay, so the user can retry.
     try {
       await api('/api/auth/logout', { method: 'POST' });
-    } finally {
-      clear();
-      qc.clear();
-      clearAllDrafts(); // FE-23: drafts (incl. a visitor's quote request) never outlive the session on this device
-      navigate('/login', { replace: true });
+    } catch (e) {
+      if (!(e instanceof ApiClientError && e.status === 401)) {
+        toast.error(t('nav.logoutFailed'), { description: errorMessage(e), duration: Infinity });
+        return;
+      }
     }
+    clear();
+    qc.clear();
+    clearAllDrafts(); // FE-23: drafts (incl. a visitor's quote request) never outlive the session on this device
+    navigate('/login', { replace: true });
   };
   return (
     <DropdownMenu.Root dir={document.documentElement.dir as 'rtl' | 'ltr'}>

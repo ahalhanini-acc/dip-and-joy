@@ -107,7 +107,9 @@
     "feedback": "Feedback & complaints",
     "messaging": "WhatsApp & notifications",
     "publicSite": "Public website",
-    "reports": "Management reports"
+    "reports": "Management reports",
+    "logoutFailed": "Could not log out — your session is still open. Try again.",
+    "languageNotSaved": "Language changed on this device only; it could not be saved to your profile."
   },
   "connection": {
     "online": "Online",
@@ -885,7 +887,8 @@
     "maskedNotice": "Contact details are hidden: you don't have permission to view them.",
     "export": "Export CSV",
     "empty": "No customers yet.",
-    "added": "Added"
+    "added": "Added",
+    "removeContact": "Remove this contact?"
   },
   "comms": {
     "title": "Communication history",
@@ -1647,7 +1650,11 @@
     "laborCost": "Labour cost",
     "myWork": "My work",
     "myWorkSubtitle": "My assignments, attendance, leave and tasks",
-    "myAssignments": "My assignments"
+    "myAssignments": "My assignments",
+    "cancelRun": "Cancel payroll run",
+    "cancelRunBody": "This run will be cancelled and not posted. Enter the reason; it is kept in the audit log.",
+    "postRunBody": "The payroll run will be posted to the books and can no longer be changed. Continue?",
+    "removeCompItem": "Stop this pay item?"
   },
   "ops": {
     "transport": "Transport & vehicles",
@@ -1876,7 +1883,8 @@
     "daily": "Daily",
     "weekly": "Weekly",
     "monthly": "Monthly",
-    "nextRun": "Next run"
+    "nextRun": "Next run",
+    "linkCreatedCopyManually": "Link created. Copy it from the field below."
   },
   "notif": {
     "title": "Notifications",

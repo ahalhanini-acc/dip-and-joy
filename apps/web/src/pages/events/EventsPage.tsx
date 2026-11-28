@@ -17,6 +17,7 @@ import { api } from '@/lib/api';
 import { useDraft } from '@/lib/drafts';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
+import { AsyncButton } from '@/components/ui/async-button';
 
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 
@@ -70,10 +71,11 @@ export function EventDetailPage() {
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [sendBack, setSendBack] = useState(false);
-  const act = async (path: string, body?: unknown) => {
+  const [issueKey, setIssueKey] = useState(newKey); // one key per issue attempt: a retry after a lost response is replayed, not re-issued (FE-03)
+  const act = async (path: string, body?: unknown, opts: { rethrow?: boolean } = {}): Promise<boolean> => {
     setBusy(true); setError(null);
-    try { const r = await api<{ event: EventDetail }>(path, { method: 'POST', body }); qc.setQueryData(['event', id], { event: r.event }); await Promise.all([qc.invalidateQueries({ queryKey: ['events'] }), qc.invalidateQueries({ queryKey: ['event-cost', id] })]); }
-    catch (e) { setError(e); } finally { setBusy(false); }
+    try { const r = await api<{ event: EventDetail }>(path, { method: 'POST', body }); qc.setQueryData(['event', id], { event: r.event }); await Promise.all([qc.invalidateQueries({ queryKey: ['events'] }), qc.invalidateQueries({ queryKey: ['event-cost', id] })]); return true; }
+    catch (e) { setError(e); if (opts.rethrow) throw e; return false; } finally { setBusy(false); }
   };
   if (q.isPending) return <TableSkeleton />;
   if (q.isError) return <ErrorAlert error={q.error} />;
@@ -101,7 +103,7 @@ export function EventDetailPage() {
         {s === 'scheduled' && can('events.prepare') && <Button loading={busy} onClick={() => act(`/api/events/${id}/start-preparation`)}>{t('events.startPreparation')}</Button>}
         {['confirmed', 'scheduled', 'preparing', 'ready_for_departure'].includes(s) && can('events.prepare') && <Button variant="secondary" loading={busy} onClick={() => act(`/api/events/${id}/checklists/generate`)}><ClipboardList /> {t('events.generateChecklists')}</Button>}
         {['confirmed', 'scheduled', 'preparing'].includes(s) && can('events.prepare') && <Button variant="secondary" loading={busy} onClick={() => act(`/api/events/${id}/materials/plan`)}>{t('events.planMaterials')}</Button>}
-        {s === 'preparing' && can('events.materials.issue') && <Button loading={busy} onClick={() => act(`/api/events/${id}/materials/issue`, { idempotencyKey: newKey(), kind: 'planned' })} data-testid="issue-materials"><PackageOpen /> {t('events.issueMaterials')}</Button>}
+        {s === 'preparing' && can('events.materials.issue') && <Button loading={busy} onClick={() => act(`/api/events/${id}/materials/issue`, { idempotencyKey: issueKey, kind: 'planned' }).then((ok) => ok && setIssueKey(newKey()))} data-testid="issue-materials"><PackageOpen /> {t('events.issueMaterials')}</Button>}
         {s === 'preparing' && can('events.materials.issue') && <Button variant="outline" loading={busy} onClick={() => act(`/api/events/${id}/ready`)}>{t('events.ready')}</Button>}
         {can('events.execution.record') && execButtons.filter((b) => b.when.includes(s)).map((b) => <Button key={b.event} loading={busy} variant={b.event === 'setup_completed' ? 'outline' : 'primary'} onClick={() => act(`/api/events/${id}/execution`, { event: b.event })} data-testid={`exec-${b.event}`}><Truck /> {t(`events.exec.${b.event}`)}</Button>)}
         {s === 'under_reconciliation' && can('events.reconcile') && <Button loading={busy} onClick={() => act(`/api/events/${id}/reconcile`)}>{t('events.submitReconciliation')}</Button>}
@@ -142,7 +144,7 @@ export function EventDetailPage() {
           {can('events.execution.record') && <NotesForm orderId={id} initial={ev.event.incidentNotes ?? ''} hours={ev.event.additionalHours ?? ''} />}
         </CardContent>
       </Card>
-      <ConfirmDialog open={sendBack} onOpenChange={setSendBack} title={t('events.sendBack')} requireReason onConfirm={async (reason) => act(`/api/events/${id}/send-back`, { reason })} />
+      <ConfirmDialog open={sendBack} onOpenChange={setSendBack} title={t('events.sendBack')} requireReason onConfirm={async (reason) => { await act(`/api/events/${id}/send-back`, { reason }, { rethrow: true }); }} />
     </div>
   );
 }
@@ -165,8 +167,8 @@ function ChecklistRow({ item, canComplete, canApprove, onDone }: { item: Checkli
         {item.completedAt && <span className="text-xs text-muted-foreground">{item.completedByName}{item.value && 'quantity' in item.value ? ` · ${String(item.value.quantity)}` : ''}</span>}
         <span className="ms-auto flex gap-2">
           {!item.completedAt && canComplete && item.itemType !== 'checkbox' && <Input className="h-8 w-32" aria-label={label} dir={item.itemType === 'quantity' ? 'ltr' : undefined} value={val} onChange={(e) => setVal(e.target.value)} />}
-          {!item.completedAt && canComplete && <Button size="sm" onClick={() => call(`/api/checklist-items/${item.id}/complete`, body)}>{t('events.done')}</Button>}
-          {item.completedAt && item.requiresManagerApproval && !item.approvedAt && canApprove && <Button size="sm" variant="secondary" onClick={() => call(`/api/checklist-items/${item.id}/approve`)}>{t('events.approveItem')}</Button>}
+          {!item.completedAt && canComplete && <AsyncButton size="sm" action={() => call(`/api/checklist-items/${item.id}/complete`, body)}>{t('events.done')}</AsyncButton>}
+          {item.completedAt && item.requiresManagerApproval && !item.approvedAt && canApprove && <AsyncButton size="sm" variant="secondary" action={() => call(`/api/checklist-items/${item.id}/approve`)}>{t('events.approveItem')}</AsyncButton>}
         </span>
       </div>
       {error !== null && <div className="mt-2"><ErrorAlert error={error} /></div>}
@@ -182,13 +184,16 @@ function ReturnsForm({ orderId, materials, onDone }: { orderId: string; material
   const localized = useLocalized();
   type Row = Record<(typeof FIELDS)[number], string> & { foodSafetyStatus: string; nothingRemainingConfirmed: boolean };
   const [rows, setRows, clearDraft, restored] = useDraft<Record<string, Row>>(`event-returns-${orderId}`, Object.fromEntries(materials.map((m) => [m.id, { returnedUsable: '0', quarantined: '0', consumed: '0', wasted: '0', damaged: '0', missing: '0', foodSafetyStatus: 'safe_reusable', nothingRemainingConfirmed: false }])));
-  const [key] = useState(newKey);
+  // FE-24: the key is kept on the device with the draft, so re-sending after a lost response is replayed, not doubled.
+  const [keyDraft, setKeyDraft, clearKeyDraft] = useDraft<{ key: string }>(`event-returns-key-${orderId}`, { key: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   return (
     <form className="mt-4 flex flex-col gap-3 rounded-md border border-border p-3" data-testid="returns-form" onSubmit={async (e) => {
       e.preventDefault(); setBusy(true); setError(null);
-      try { onDone(await api<{ event: EventDetail }>(`/api/events/${orderId}/materials/return`, { method: 'POST', body: { idempotencyKey: key, lines: Object.entries(rows).filter(([id]) => materials.some((m) => m.id === id)).map(([materialLineId, r]) => ({ materialLineId, ...r, foodSafetyStatus: r.foodSafetyStatus || null })) } })); clearDraft(); }
+      const key = keyDraft.key || newKey();
+      if (!keyDraft.key) setKeyDraft({ key });
+      try { onDone(await api<{ event: EventDetail }>(`/api/events/${orderId}/materials/return`, { method: 'POST', body: { idempotencyKey: key, lines: Object.entries(rows).filter(([id]) => materials.some((m) => m.id === id)).map(([materialLineId, r]) => ({ materialLineId, ...r, foodSafetyStatus: r.foodSafetyStatus || null })) } })); clearDraft(); clearKeyDraft(); }
       catch (err) { setError(err); } finally { setBusy(false); }
     }}>
       {restored && <p className="text-xs text-muted-foreground" data-testid="draft-restored">{t('drafts.restored')}</p>}
@@ -229,7 +234,7 @@ function NotesForm({ orderId, initial, hours }: { orderId: string; initial: stri
       <Textarea id="ev-notes" value={notes} onChange={(e) => setNotes(e.target.value)} />
       <div className="flex items-end gap-2">
         <label className="flex flex-col gap-1 text-xs">{t('events.additionalHours')}<Input className="w-28" dir="ltr" inputMode="decimal" value={h} onChange={(e) => setH(e.target.value)} /></label>
-        <Button size="sm" variant="outline" loading={busy} onClick={async () => { setBusy(true); setError(null); try { await api(`/api/events/${orderId}/execution-notes`, { method: 'PATCH', body: { incidentNotes: notes, ...(h ? { additionalHours: h } : {}) } }); } catch (e) { setError(e); } finally { setBusy(false); } }}>{t('common.save')}</Button>
+        <AsyncButton size="sm" variant="outline" loading={busy} action={async () => { setBusy(true); setError(null); try { await api(`/api/events/${orderId}/execution-notes`, { method: 'PATCH', body: { incidentNotes: notes, ...(h ? { additionalHours: h } : {}) } }); } catch (e) { setError(e); } finally { setBusy(false); } }}>{t('common.save')}</AsyncButton>
       </div>
       {error !== null && <ErrorAlert error={error} />}
     </div>

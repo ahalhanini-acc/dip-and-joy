@@ -15,6 +15,7 @@ import { describeDevice, useFormat } from '@/lib/format';
 import type { LoginEventRow, SessionRow } from '@/lib/types';
 import { ChangePasswordForm } from '../ChangePasswordForm';
 import { LoginTable } from '../users/UserDetailPage';
+import { AsyncButton } from '@/components/ui/async-button';
 
 export function AccountPage() {
   const { t } = useTranslation();
@@ -103,16 +104,16 @@ export function AccountPage() {
                   </p>
                 </div>
                 {!s.current && (
-                  <Button
+                  <AsyncButton
                     size="sm"
                     variant="outline"
-                    onClick={async () => {
+                    action={async () => {
                       await api(`/api/auth/sessions/${s.id}/revoke`, { method: 'POST' });
                       await qc.invalidateQueries({ queryKey: ['my-sessions'] });
                     }}
                   >
                     {t('users.revoke')}
-                  </Button>
+                  </AsyncButton>
                 )}
               </li>
             ))}

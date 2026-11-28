@@ -12,6 +12,9 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": { "APP_ENV": "development" },
+  // Compile-time build environment (DJ-AUDIT-0002): cannot be overridden by .dev.vars. `define` is NOT inherited, so
+  // every environment sets its own. Non-production builds also require DEV_DB_FINGERPRINT (see packages/db/src/guards.ts).
+  "define": { "__DJ_DEPLOY_ENV__": "\"development\"" },
   // Section 0.10: sensitive documents live in a separate PRIVATE bucket (local simulation under wrangler dev).
   "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-dev" }],
   "observability": { "enabled": true },
@@ -21,11 +24,13 @@
     "staging": {
       "name": "dip-and-joy-staging",
       "vars": { "APP_ENV": "staging" },
+      "define": { "__DJ_DEPLOY_ENV__": "\"staging\"" },
       "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-staging" }]
     },
     "production": {
       "name": "dip-and-joy-production",
       "vars": { "APP_ENV": "production" },
+      "define": { "__DJ_DEPLOY_ENV__": "\"production\"" },
       "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-production" }]
     }
   }

@@ -17,8 +17,8 @@
 | 3 | Accounting | DONE (101 checks, 95 pass / 6 real defects) | audit/tests/C-accounting-inventory.test.ts, evidence/C-accounting-inventory.results.json |
 | 4 | Inventory | DONE (in C suite) — custody drift confirmed | same |
 | 5 | Scenario A / B | DONE on PGlite via real API — A passes except GL contribution 145 vs 130 (transport not in GL) | same |
-| 6 | Silent failures | PENDING | |
-| 7/C | Mutation tests (≥10) | PENDING | |
+| 6 | Silent failures | DONE (report written; browser part pending) | SILENT_FAILURES_REPORT.md |
+| 7/C | Mutation tests (≥10) | RUNNING (18 defined; M01–M11 done: 10 killed, M07 survived) | evidence/mutation-run.log |
 | 8/D | 98 decisions | DONE by subagent (105 found) — row F corrected by me | OWNER_DECISIONS_REVIEW.csv |
 
 ## Confirmed defects so far
@@ -35,10 +35,12 @@
 - Baseline: 255/256 product tests pass; the 1 failure (DOWN-migration reversibility) is a 30 s timeout under load — passes in isolation (flaky).
 
 ## Mutation restoration status
-- No mutations applied yet.
+- Mutations run ONLY in an APFS clone in the session scratchpad (`mut-clone`, .dev.vars deleted). Audited tree never mutated; runner verifies sha256 restore + `git diff --quiet` per mutation.
 
-## DEV database writes
-- None yet.
+## DEV database access
+- 09:4x local: `npm run db:status`, `npm run db:drift` (SELECT-only) → evidence/dev-db-status-drift.log.
+- `audit/tools/dev-data-quality.mts` inside `BEGIN TRANSACTION READ ONLY` (write probe rejected) → evidence/dev-data-quality.json.
+- **Writes to DEV: none so far.** Planned: browser walk (seed:e2e resets DEV-only e2e accounts; sessions/login events).
 
 ## Exact next action
-- Mutation testing (≥10 rules) in a disposable git worktree, then report writing.
+- Wait for mutations (M12–M18) → MUTATION_TEST_REPORT.md; run S-security suite; browser walk (audit/playwright.audit.config.ts); then FULL_SYSTEM_AUDIT, TEST_EXECUTION_REPORT, UI/responsive reports, PRODUCTION_READINESS_REPORT, EXECUTIVE_SUMMARY_AR, EVIDENCE_INDEX; final integrity check; push audit/v1.

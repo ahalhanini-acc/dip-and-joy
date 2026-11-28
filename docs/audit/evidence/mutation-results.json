@@ -1,0 +1,416 @@
+[
+ {
+  "id": "M01",
+  "rule": "Manager cannot act on peer Manager/Owner accounts (policy)",
+  "files": [
+   "packages/shared/src/permissions/policy.ts"
+  ],
+  "tests": [
+   "packages/shared/test/policy.test.ts",
+   "apps/worker/test/hierarchy.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 19828,
+   "summary": "Tests  6 failed | 17 passed (23)",
+   "failed": [
+    "apps/worker/test/hierarchy.test.ts > Section 0.3 — owner-only control of privileged accounts > a Manager cannot edit, deactivate, reset, re-permission or revoke sessions of another Manager",
+    "apps/worker/test/hierarchy.test.ts > Section 0.3 — owner-only control of privileged accounts > a Manager cannot act on the Owner account",
+    "apps/worker/test/hierarchy.test.ts > Section 0.3 — owner-only control of privileged accounts > a Manager cannot revoke a peer Manager's individual session",
+    "packages/shared/test/policy.test.ts > policy: Section 0.3 privileged-account control > a Manager cannot act on another Manager (peer control forbidden)",
+    "packages/shared/test/policy.test.ts > policy: Section 0.3 privileged-account control > a Manager cannot act on an Owner",
+    "packages/shared/test/policy.test.ts > policy: Section 0.3 privileged-account control > staff with user keys still cannot touch privileged accounts"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 14839,
+   "summary": "Tests  23 passed (23)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M02",
+  "rule": "No privilege escalation: non-owners only change keys they hold",
+  "files": [
+   "packages/shared/src/permissions/policy.ts"
+  ],
+  "tests": [
+   "packages/shared/test/policy.test.ts",
+   "apps/worker/test/hierarchy.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 15929,
+   "summary": "Tests  3 failed | 20 passed (23)",
+   "failed": [
+    "apps/worker/test/hierarchy.test.ts > no privilege escalation > a Manager cannot grant a staff user a key the Manager does not hold",
+    "apps/worker/test/hierarchy.test.ts > no privilege escalation > a Manager cannot add keys it lacks to a staff role template",
+    "packages/shared/test/policy.test.ts > policy: Section 0.3 privileged-account control > no privilege escalation: non-owners can only change keys they hold"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 16151,
+   "summary": "Tests  23 passed (23)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M03",
+  "rule": "Backend permission enforcement (requirePermission)",
+  "files": [
+   "apps/worker/src/middleware/auth.ts"
+  ],
+  "tests": [
+   "apps/worker/test/rbac.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 10648,
+   "summary": "Tests  5 failed | 3 passed (8)",
+   "failed": [
+    "apps/worker/test/rbac.test.ts > backend permission enforcement (acceptance test 27) > a user whose role holds no keys gets 403 on EVERY permission-gated route",
+    "apps/worker/test/rbac.test.ts > backend permission enforcement (acceptance test 27) > granting exactly one key opens exactly the routes guarded by that key",
+    "apps/worker/test/rbac.test.ts > backend permission enforcement (acceptance test 27) > a per-user DENY override removes a role key immediately",
+    "apps/worker/test/rbac.test.ts > backend permission enforcement (acceptance test 27) > a per-user GRANT override adds a key to a staff user",
+    "apps/worker/test/rbac.test.ts > backend permission enforcement (acceptance test 27) > removing a key from a role takes effect on the next request (no stale permissions)"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 226940,
+   "summary": "Tests  8 passed (8)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M04",
+  "rule": "No double booking of a cart (app check AND DB exclusion constraint removed)",
+  "files": [
+   "apps/worker/src/routes/orders.ts",
+   "packages/db/migrations/0008_integrity_guards.sql"
+  ],
+  "tests": [
+   "apps/worker/test/booking.test.ts",
+   "packages/db/test/integrity.test.ts"
+  ],
+  "filter": "conflict|simultaneous|overlapping",
+  "mutated": {
+   "exit": 1,
+   "ms": 14854,
+   "summary": "Tests  5 failed | 4 passed | 23 skipped (32)",
+   "failed": [
+    "apps/worker/test/booking.test.ts > reservations & conflicts > rejects a conflicting booking of the same cart (buffers included), allows another unit",
+    "apps/worker/test/booking.test.ts > reservations & conflicts > simultaneous attempts on the same cart: exactly one wins (database exclusion constraint)",
+    "apps/worker/test/booking.test.ts > reservations & conflicts > maintenance blocks make a unit unavailable; availability reflects it",
+    "apps/worker/test/booking.test.ts > reservations & conflicts > rescheduling moves reservations; a clash rolls everything back",
+    "packages/db/test/integrity.test.ts > resource reservations: DB-level overlap prevention > rejects overlapping active reservations of the same cart, allows adjacent/released ones"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 12321,
+   "summary": "Tests  9 passed | 23 skipped (32)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M05",
+  "rule": "Duplicate payment/receipt protection (idempotency once())",
+  "files": [
+   "apps/worker/src/lib/idempotency.ts"
+  ],
+  "tests": [
+   "apps/worker/test/accounting.test.ts",
+   "apps/worker/test/inventory.test.ts",
+   "apps/worker/test/hr-ops.test.ts",
+   "apps/worker/test/scenarios.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 33380,
+   "summary": "Tests  3 failed | 30 passed (33)",
+   "failed": [
+    "apps/worker/test/accounting.test.ts > invoices & payments > invoice → deposit applied → partial payment → final payment → paid; every posting balanced",
+    "apps/worker/test/hr-ops.test.ts > payroll > monthly + per-event payroll: advances recovered, event labour on the order, balanced posting by a second person, paid once",
+    "apps/worker/test/inventory.test.ts > purchasing workflow > a retried receipt with the same idempotency key is replayed, not posted twice"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 30749,
+   "summary": "Tests  33 passed (33)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M06",
+  "rule": "Unbalanced journal rejected by the DB trigger",
+  "files": [
+   "packages/db/migrations/0008_integrity_guards.sql"
+  ],
+  "tests": [
+   "packages/db/test/integrity.test.ts"
+  ],
+  "filter": "unbalanced|balanced",
+  "mutated": {
+   "exit": 1,
+   "ms": 6425,
+   "summary": "Tests  1 failed | 1 passed | 15 skipped (17)",
+   "failed": [
+    "packages/db/test/integrity.test.ts > double-entry accounting guards > rejects posting an unbalanced entry"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 6145,
+   "summary": "Tests  2 passed | 15 skipped (17)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M07",
+  "rule": "Unbalanced journal rejected by the posting service (app layer only)",
+  "files": [
+   "apps/worker/src/lib/posting.ts"
+  ],
+  "tests": [
+   "apps/worker/test/accounting.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 0,
+   "ms": 14488,
+   "summary": "Tests  10 passed (10)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 14870,
+   "summary": "Tests  10 passed (10)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "SURVIVED"
+ },
+ {
+  "id": "M08",
+  "rule": "Negative stock: cannot move more than on hand",
+  "files": [
+   "apps/worker/src/lib/stock.ts"
+  ],
+  "tests": [
+   "apps/worker/test/inventory.test.ts",
+   "apps/worker/test/events.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 17663,
+   "summary": "Tests  1 failed | 15 passed (16)",
+   "failed": [
+    "apps/worker/test/inventory.test.ts > purchasing workflow > purchase returns reduce stock at average cost; cannot return more than on hand"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 16873,
+   "summary": "Tests  16 passed (16)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M09",
+  "rule": "Reconciliation invariant issued = usable+consumed+waste+damaged+missing",
+  "files": [
+   "apps/worker/src/routes/events.ts"
+  ],
+  "tests": [
+   "apps/worker/test/events.test.ts",
+   "apps/worker/test/scenarios.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 15191,
+   "summary": "Tests  1 failed | 8 passed (9)",
+   "failed": [
+    "apps/worker/test/events.test.ts > full event lifecycle > prepare → issue → checklist → depart → serve → return → reconcile → four-eyes close"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 17028,
+   "summary": "Tests  9 passed (9)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M10",
+  "rule": "Inventory cannot be returned twice",
+  "files": [
+   "apps/worker/src/routes/events.ts"
+  ],
+  "tests": [
+   "apps/worker/test/events.test.ts",
+   "apps/worker/test/scenarios.test.ts",
+   "apps/worker/test/lifecycle.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 21585,
+   "summary": "Tests  1 failed | 9 passed (10)",
+   "failed": [
+    "apps/worker/test/events.test.ts > full event lifecycle > nothing-remaining confirmation is required when no usable stock comes back"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 19937,
+   "summary": "Tests  10 passed (10)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M11",
+  "rule": "Four-eyes: closure approver must differ from reconciler",
+  "files": [
+   "apps/worker/src/routes/events.ts"
+  ],
+  "tests": [
+   "apps/worker/test/events.test.ts",
+   "apps/worker/test/lifecycle.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 13930,
+   "summary": "Tests  2 failed | 4 passed (6)",
+   "failed": [
+    "apps/worker/test/events.test.ts > full event lifecycle > prepare → issue → checklist → depart → serve → return → reconcile → four-eyes close",
+    "apps/worker/test/lifecycle.test.ts > §38 complete business lifecycle > runs steps 1–27 end to end"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 16316,
+   "summary": "Tests  6 passed (6)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ },
+ {
+  "id": "M12",
+  "rule": "Mandatory departure checklist blocks departure",
+  "files": [
+   "apps/worker/src/routes/events.ts"
+  ],
+  "tests": [
+   "apps/worker/test/events.test.ts",
+   "apps/worker/test/lifecycle.test.ts"
+  ],
+  "filter": null,
+  "mutated": {
+   "exit": 1,
+   "ms": 14926,
+   "summary": "Tests  2 failed | 4 passed (6)",
+   "failed": [
+    "apps/worker/test/events.test.ts > full event lifecycle > prepare → issue → checklist → depart → serve → return → reconcile → four-eyes close",
+    "apps/worker/test/lifecycle.test.ts > §38 complete business lifecycle > runs steps 1–27 end to end"
+   ],
+   "compileError": false,
+   "timedOut": false
+  },
+  "restoredHashOk": true,
+  "gitCleanAfterRestore": true,
+  "restored": {
+   "exit": 0,
+   "ms": 13609,
+   "summary": "Tests  6 passed (6)",
+   "failed": [],
+   "compileError": false,
+   "timedOut": false
+  },
+  "verdict": "KILLED"
+ }
+]

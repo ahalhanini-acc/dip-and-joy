@@ -1,0 +1,22 @@
+Target: Neon DEV branch ep-wild-shadow-bhvi3vox (fingerprint be3cc9903355, pinned ✓)
+{
+ "posted journal entries": "130",
+ "UNBALANCED posted entries": "0",
+ "posted entries without lines": "0",
+ "trial balance difference (debits-credits)": "0.000",
+ "negative stock balances": "0",
+ "negative product valuations": "0",
+ "orders whose custody qty is 0 (fully returned)": "16",
+ "…of which event_custody GL balance ≠ 0 (valuation drift, DJ-AUDIT-0006)": "0",
+ "total event_custody GL balance on orders with 0 custody qty": "0.000",
+ "invoices with outstanding < 0": "0",
+ "invoices whose line totals ≠ subtotal": "0",
+ "duplicate issued invoice numbers": "0",
+ "payments allocated beyond their amount": "0",
+ "duplicate customers by normalized phone (active)": "0",
+ "overlapping active cart reservations": "0",
+ "orders closed without manager approval history": "0",
+ "AR control vs open invoices difference": "0.000",
+ "table row counts: customers / orders / invoices / payments / stock_movements": "57 / 62 / 13 / 31 / 95",
+ "READ-ONLY proof": "write rejected: cannot execute CREATE TABLE in a read-only transaction"
+}

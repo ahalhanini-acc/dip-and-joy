@@ -49,5 +49,22 @@ export default defineConfig({
     strictPort: true,
     proxy: { '/api': { target: 'http://localhost:8787', changeOrigin: false } },
   },
-  build: { sourcemap: false, target: 'es2022' },
+  build: {
+    sourcemap: false,
+    target: 'es2022',
+    // Performance audit: the app used to ship one ~900 kB entry chunk. Libraries now live in separate long-cached
+    // chunks (they change far less often than app code), and pages stay lazy-loaded per route.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/, priority: 30 },
+            { name: 'vendor-data', test: /node_modules[\\/](@tanstack|zod)[\\/]/, priority: 20 },
+            { name: 'vendor-i18n', test: /node_modules[\\/](i18next|react-i18next|html-parse-stringify|void-elements)[\\/]/, priority: 20 },
+            { name: 'vendor-ui', test: /node_modules[\\/](@radix-ui|radix-ui|@floating-ui|sonner|lucide-react|tailwind-merge|clsx|class-variance-authority|react-remove-scroll|react-remove-scroll-bar|react-style-singleton|use-callback-ref|use-sidecar|aria-hidden|get-nonce|tslib|detect-node-es)[\\/]/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
 });

@@ -172,7 +172,7 @@ export function registerInventoryRoutes(app: Hono<AppEnv>) {
     const input = await parseJson(c, openingBalanceSchema);
     const actorId = c.get('auth').user.id;
     const out = await c.get('db').transaction((tx) =>
-      once(tx, 'opening', input.idempotencyKey, actorId, async () => {
+      once(tx, 'opening', input.idempotencyKey, actorId, { path: c.req.path, body: input }, async () => {
         const [{ n }] = (await tx.select({ n: count() }).from(stockMovements).where(eq(stockMovements.productId, input.productId))) as [{ n: number }];
         if (n > 0) throw new ApiError(409, 'OPENING_BALANCE_NOT_ALLOWED');
         const main = await locationByCode(tx, 'MAIN');

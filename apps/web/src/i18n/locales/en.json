@@ -672,6 +672,8 @@
     "ACCOUNT_IN_USE": "This account is used by posting rules and can't be deactivated.",
     "ALREADY_REVERSED": "This entry or payment is already reversed.",
     "OVERPAYMENT": "The amount is more than what is outstanding.",
+    "IDEMPOTENCY_KEY_REUSED": "This request was already submitted with different details. Refresh the page and try again.",
+    "DATABASE_TARGET_REFUSED": "The server is not connected to an approved database. Contact the administrator.",
     "OVER_ALLOCATION": "Allocated amounts don't match the amount or exceed the outstanding balance.",
     "SERVICE_NOT_COMPLETED": "The order invoice can only be issued once the service is completed.",
     "INVOICE_EXISTS": "An invoice already exists for this order.",

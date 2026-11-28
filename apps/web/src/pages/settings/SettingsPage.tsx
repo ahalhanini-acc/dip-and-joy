@@ -14,12 +14,12 @@ import { useAuth } from '@/lib/auth';
 
 interface SettingItem {
   key: string;
-  group: 'company' | 'localization' | 'security' | 'booking' | 'pricing' | 'inventory';
+  group: 'company' | 'localization' | 'security' | 'booking' | 'pricing' | 'inventory' | 'finance';
   readOnly: boolean;
   value: string | number | boolean;
 }
 
-const GROUPS = ['company', 'localization', 'booking', 'pricing', 'inventory', 'security'] as const;
+const GROUPS = ['company', 'localization', 'booking', 'pricing', 'inventory', 'finance', 'security'] as const;
 
 export function SettingsPage() {
   const { t, i18n } = useTranslation();

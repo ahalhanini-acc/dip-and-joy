@@ -3,6 +3,7 @@ import { inventoryBatches, inventoryLocations, productValuations, products, stoc
 import { addQty, businessDate, compareQty, formatQty, parseQty, stockValue, subQty, toDecimalString, weightedAverage } from '@dj/shared';
 import { and, asc, eq, gt, isNull, ne, sql } from 'drizzle-orm';
 import { ApiError } from './errors';
+import { postStockMovementJournal } from './posting';
 import { nextNumber } from './sequences';
 
 export type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
@@ -87,6 +88,8 @@ export async function postMovement(tx: Tx, m: MovementInput): Promise<{ id: stri
     .insert(stockMovements)
     .values({ movementNumber: number, movementType: m.type, productId: m.productId, batchId: m.batchId, fromLocationId: m.fromLocationId, toLocationId: m.toLocationId, quantity: qty, unitCost, totalCost, sourceType: m.sourceType, sourceId: m.sourceId ?? null, sourceLineId: m.sourceLineId ?? null, idempotencyKey: m.idempotencyKey, reason: m.reason ?? null, reversalOfId: m.reversalOfId ?? null, postedBy: m.postedBy })
     .returning({ id: stockMovements.id });
+  // Same transaction: the stock ledger and the general ledger can never disagree.
+  await postStockMovementJournal(tx, row!.id, m.postedBy);
   return { id: row!.id, duplicate: false, unitCost, totalCost };
 }
 

@@ -84,3 +84,23 @@ _Appended per phase below._
 | P5-10 | Template edits after copying | live link · copy | **Copied once per order** (new template versions never change existing order checklists) | spec §19 | Hard |
 | P5-11 | Actual event material cost | WAC at issue · current WAC | **Cost captured on the ledger at issue time** (consumption + waste + damage out of custody) | immutable ledger | Medium |
 | P5-12 | Photo / signature checklist items | upload now · note for now | **Accept a note or an attachment id**; private-storage uploads land with documents in Phase 7 (§0.10) | storage not built yet | Easy |
+
+### Phase 6
+
+| # | Question | Options | Choice | Why | How hard to change |
+|---|---|---|---|---|---|
+| P6-1 | Chart of accounts | ask the accountant first · editable default | **Editable default chart (33 accounts) with stable `system_key`s**; banner in the UI: must be reviewed by a qualified Jordanian accountant before go-live | spec §24; unblocks work | Easy (edit accounts / mappings) |
+| P6-2 | Inventory vs. supplier invoice timing | post inventory at invoice · post at receipt with GRNI clearing | **Receipt: Dr Inventory / Cr GRNI; invoice: Dr GRNI (+tax, landed, expenses) / Cr AP** | stock ledger and GL always agree; invoices may arrive later | Medium |
+| P6-3 | When stock movements post | nightly batch · same transaction | **Same transaction, one entry per movement** (`stock_movement:<id>`) | nothing can drift; idempotent | Medium |
+| P6-4 | Revenue recognition | at invoice · at service completion | **Order invoices can only be ISSUED once the service is completed** (`SERVICE_NOT_COMPLETED`); earlier money = deposits (customer advances), applied later | spec §24 | Easy |
+| P6-5 | Invoice numbering | number drafts · number on issue | **Drafts get `DRF-…`; the legal number (`INV-YYYY-…`, prefix configurable) is assigned when issued** — no gaps from abandoned drafts | Jordan invoicing practice | Easy |
+| P6-6 | Correcting an issued invoice | edit/cancel · credit note | **Credit note only** (pro-rata tax); issued invoices are never cancelled | §0.4 | Hard |
+| P6-7 | Duplicate payments | idempotency only · also reference check | **Both**: idempotency key replays retries; same method + reference on a posted payment → `DUPLICATE_PAYMENT_REFERENCE` | spec §38 | Easy |
+| P6-8 | Overpayment | allow as advance · reject | **Reject** on a specific invoice (`OVERPAYMENT`); money without an invoice is recorded as a deposit | clear AR | Easy |
+| P6-9 | Wrong payment | delete · reverse | **Reversal** (key `accounting.journal.reverse`, reason): reverses the payment's journal and its allocations; refuses if deposits were already refunded | §0.4 | Easy |
+| P6-10 | Manual journal entries | post immediately · draft + second person | **Draft by `accounting.journal.create`, posted by a different person with `accounting.journal.post`** | four-eyes | Easy |
+| P6-11 | Accounting periods | manual creation · auto-create | **Monthly periods auto-created (open) on first posting**; close / reopen (reason) / lock (permanent) by `accounting.periods.manage` (Owner only by default, decision B2) | fewer blockers, still controlled | Easy |
+| P6-12 | Write-offs | direct · approval | **Request (`receivables.write_off.request`) → approval by a different person with `receivables.write_off.approve`** (Owner by default, B2) → Dr bad debt / Cr AR | spec §24 + B2 | Easy |
+| P6-13 | Refunds | from anywhere · only from unapplied deposits | **Only up to the customer's unapplied deposits** (`INSUFFICIENT_DEPOSIT`); refunding a paid invoice = credit note first | controls | Medium |
+| P6-14 | Year-end closing entries | automatic · later | **Not yet**: balance sheet shows "current earnings" (all revenue − expenses to date). Year-end close to retained earnings can be added with the accountant | accountant input needed | Medium |
+| P6-15 | Back-fill of Phase 4/5 documents on DEV | run automatically · button | **Idempotent button/endpoint** (Accounting → Journal → Back-fill); not run automatically on the dev branch | owner controls data writes | Easy |

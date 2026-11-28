@@ -55,7 +55,8 @@ test.describe('Phase 5 — event execution', () => {
     await form.getByLabel(`Consumed E2E-P5-${run}`).fill('0.6');
     await form.getByLabel(`Wasted E2E-P5-${run}`).fill('0.1');
     await form.getByRole('button', { name: 'Record returns' }).click();
-    await expect(page.getByTestId('event-materials')).toContainText('Reconciled');
+    // Posting returns writes stock movements + their journal entries in one transaction (several Neon round trips).
+    await expect(page.getByTestId('event-materials')).toContainText('Reconciled', { timeout: 30_000 });
     await actions.getByRole('button', { name: 'Submit reconciliation' }).click();
     await expect(actions.getByRole('button', { name: 'Approve & close' })).toBeVisible();
     // the submitter cannot close it

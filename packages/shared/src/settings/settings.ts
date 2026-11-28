@@ -10,7 +10,7 @@ interface SettingDef<T extends z.ZodType> {
   readonly schema: T;
   readonly default: z.infer<T>;
   readonly readOnly?: boolean;
-  readonly group: 'company' | 'localization' | 'security' | 'booking' | 'pricing' | 'inventory';
+  readonly group: 'company' | 'localization' | 'security' | 'booking' | 'pricing' | 'inventory' | 'finance';
 }
 
 const def = <T extends z.ZodType>(d: SettingDef<T>) => d;
@@ -44,6 +44,8 @@ export const SETTINGS = {
   'quotation.terms_ar': def({ group: 'pricing', schema: z.string().max(4000), default: '' }),
   'quotation.terms_en': def({ group: 'pricing', schema: z.string().max(4000), default: '' }),
   'inventory.expiry_alert_days': def({ group: 'inventory', schema: z.number().int().min(0).max(365), default: 7 }),
+  'finance.invoice_due_days': def({ group: 'finance', schema: z.number().int().min(0).max(365), default: 14 }),
+  'finance.invoice_prefix': def({ group: 'finance', schema: z.string().trim().regex(/^[A-Z]{2,6}$/), default: 'INV' }),
   'security.session_idle_minutes': def({ group: 'security', schema: z.number().int().min(15).max(60 * 24 * 7), default: 720 }),
   'security.session_absolute_hours': def({ group: 'security', schema: z.number().int().min(1).max(24 * 30), default: 168 }),
   'security.login_max_failures': def({ group: 'security', schema: z.number().int().min(3).max(20), default: 5 }),

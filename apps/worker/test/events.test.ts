@@ -144,6 +144,17 @@ describe('full event lifecycle', () => {
     expect((await gm.call('POST', `/api/events/${o.id}/send-back`, { reason: 'recount please' })).json.event.status).toBe('under_reconciliation');
     await ops.call('POST', `/api/events/${o.id}/reconcile`);
     expect((await gm.call('POST', `/api/events/${o.id}/approve`)).json.event.status).toBe('operationally_closed');
+    // accounting: consumption 1.2 kg × 4 = 4.800 to cost of materials, waste+missing 0.3 kg = 1.200; custody back to zero
+    const accs = (await gm.call('GET', '/api/accounts')).json.items;
+    const accBal = (k: string) => accs.find((a: { systemKey: string }) => a.systemKey === k).balance;
+    expect([accBal('cogs'), accBal('waste_expense'), accBal('event_custody')]).toEqual(['4.800', '1.200', '0.000']);
+    // invoice from the accepted quotation; revenue recognised now that the service is done
+    const inv = await gm.call('POST', `/api/orders/${o.id}/invoice`);
+    expect(inv.status, JSON.stringify(inv.json)).toBe(201);
+    expect(inv.json.invoice.total).toBe('300.000');
+    expect((await gm.call('POST', `/api/orders/${o.id}/invoice`)).json.error.code).toBe('INVOICE_EXISTS');
+    expect((await gm.call('POST', `/api/invoices/${inv.json.invoice.id}/issue`, {})).json.invoice.status).toBe('issued');
+    expect((await gm.call('GET', `/api/orders/${o.id}/finance`)).json.financialStatus).toBe('unpaid');
     expect((await sup.call('POST', `/api/checklist-items/${loaded}/complete`, { checked: true })).json.error.code).toBe('STAGE_NOT_ALLOWED');
   });
 
@@ -160,6 +171,8 @@ describe('full event lifecycle', () => {
     // not yet returned → cannot record returns
     expect((await sup.call('POST', `/api/events/${o.id}/materials/return`, { idempotencyKey: key(), lines: [{ materialLineId: line, consumed: '2.5' }] })).json.error.code).toBe('STAGE_NOT_ALLOWED');
     expect(await status(o.id)).toBe('preparing');
+    const inv = await gm.call('POST', `/api/orders/${o.id}/invoice`);
+    expect((await gm.call('POST', `/api/invoices/${inv.json.invoice.id}/issue`, {})).json.error.code).toBe('SERVICE_NOT_COMPLETED');
   });
 
   it('nothing-remaining confirmation is required when no usable stock comes back', async () => {

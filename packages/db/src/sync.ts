@@ -11,6 +11,7 @@ import {
   expandTemplate,
 } from '@dj/shared';
 import { eq, inArray, sql } from 'drizzle-orm';
+import { seedAccountingDefaults } from './accounting-defaults';
 import type { Database } from './client';
 import { businessSettings, inventoryLocations, permissionCatalogVersions, permissions, productCategories, rolePermissions, roles, unitConversions, units } from './schema';
 
@@ -178,6 +179,7 @@ export async function syncReferenceData(db: Database) {
   const rolesResult = await syncSystemRoles(db, catalog.added);
   const settingsInserted = await seedDefaultSettings(db);
   await seedCatalogDefaults(db);
+  await seedAccountingDefaults(db);
   return { ...catalog, rolesCreated: rolesResult.created, settingsInserted };
 }
 

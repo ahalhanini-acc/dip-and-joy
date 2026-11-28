@@ -31,6 +31,11 @@ import { OrdersListPage } from '@/pages/orders/OrdersListPage';
 import { LookupsPage } from '@/pages/settings/LookupsPage';
 import { ApprovalsPage } from '@/pages/approvals/ApprovalsPage';
 import { InventoryPage } from '@/pages/inventory/InventoryPage';
+import { AccountingPage } from '@/pages/finance/AccountingPage';
+import { FinancialReportsPage } from '@/pages/finance/FinancialReportsPage';
+import { InvoiceDetailPage, InvoicesPage } from '@/pages/finance/InvoicesPage';
+import { PaymentsPage } from '@/pages/finance/PaymentsPage';
+import { ReceivablesPage } from '@/pages/finance/ReceivablesPage';
 import { ChecklistTemplatesPage } from '@/pages/events/ChecklistTemplatesPage';
 import { EventDetailPage, EventsPage } from '@/pages/events/EventsPage';
 import { PurchasingPage } from '@/pages/purchasing/PurchasingPage';
@@ -143,6 +148,12 @@ const router = createBrowserRouter([
       { path: 'events', handle: { crumb: 'nav.events' }, element: <Guard permission="events.view"><EventsPage /></Guard> },
       { path: 'events/:id', handle: { crumb: 'nav.events' }, element: <Guard permission="events.view"><EventDetailPage /></Guard> },
       { path: 'checklist-templates', handle: { crumb: 'nav.checklists' }, element: <Guard permission="checklists.templates.manage"><ChecklistTemplatesPage /></Guard> },
+      { path: 'invoices', handle: { crumb: 'nav.invoices' }, element: <Guard permission="invoices.view"><InvoicesPage /></Guard> },
+      { path: 'invoices/:id', handle: { crumb: 'nav.invoices' }, element: <Guard permission="invoices.view"><InvoiceDetailPage /></Guard> },
+      { path: 'payments', handle: { crumb: 'nav.payments' }, element: <Guard permission="payments.view"><PaymentsPage /></Guard> },
+      { path: 'receivables', handle: { crumb: 'nav.receivables' }, element: <Guard permission="receivables.view|payables.view"><ReceivablesPage /></Guard> },
+      { path: 'accounting', handle: { crumb: 'nav.accounting' }, element: <Guard permission="accounting.accounts.view|accounting.journal.view"><AccountingPage /></Guard> },
+      { path: 'financial-reports', handle: { crumb: 'nav.financialReports' }, element: <Guard permission="reports.financial.trial_balance|reports.financial.pnl|reports.financial.balance_sheet|reports.financial.general_ledger|reports.financial.tax|reports.financial.cash_flow"><FinancialReportsPage /></Guard> },
       { path: 'inventory', handle: { crumb: 'nav.inventory' }, element: <Guard permission="inventory.view"><InventoryPage /></Guard> },
       { path: 'purchasing', handle: { crumb: 'nav.purchasing' }, element: <Guard permission="purchasing.view"><PurchasingPage /></Guard> },
       { path: 'suppliers', handle: { crumb: 'nav.suppliers' }, element: <Guard permission="suppliers.view"><SuppliersPage /></Guard> },

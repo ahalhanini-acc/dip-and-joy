@@ -31,7 +31,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
   const me = q.data ?? null;
   const set = useMemo(() => new Set(me?.permissions ?? []), [me]);
-  const can = useCallback((p: string) => !!me && (me.user.wildcard || set.has(p)), [me, set]);
+  /** `a|b` = any of the keys (UI convenience only; the backend enforces each route's own key). */
+  const can = useCallback((p: string) => !!me && (me.user.wildcard || p.split('|').some((k) => set.has(k))), [me, set]);
   const refresh = useCallback(async () => {
     await qc.invalidateQueries({ queryKey: ['me'] });
   }, [qc]);

@@ -12,6 +12,8 @@ import { registerQuotationRoutes } from './routes/quotations';
 import { registerPurchasingRoutes } from './routes/purchasing';
 import { registerInventoryRoutes } from './routes/inventory';
 import { registerEventRoutes } from './routes/events';
+import { registerAccountingRoutes } from './routes/accounting';
+import { registerBillingRoutes } from './routes/billing';
 import { registerRoleRoutes } from './routes/roles';
 import { registerSettingsRoutes } from './routes/settings';
 import { registerSystemRoutes } from './routes/system';
@@ -24,8 +26,11 @@ export interface AppDeps {
 
 /** Postgres errors raised by our integrity triggers/constraints → stable API codes. */
 function mapDatabaseError(err: unknown): ApiError | null {
-  const e = err as { code?: string; cause?: { code?: string } };
+  const e = err as { code?: string; message?: string; cause?: { code?: string; message?: string } };
   const code = e?.code ?? e?.cause?.code;
+  const msg = `${e?.message ?? ''} ${e?.cause?.message ?? ''}`;
+  if (msg.includes('DJ_PERIOD_CLOSED') || msg.includes('DJ_DATE_OUTSIDE_PERIOD')) return new ApiError(409, 'PERIOD_CLOSED');
+  if (msg.includes('DJ_UNBALANCED')) return new ApiError(409, 'ENTRY_UNBALANCED');
   if (code === '23505') return new ApiError(409, 'CONFLICT');
   if (code === '23P01') return new ApiError(409, 'RESOURCE_CONFLICT');
   if (code === '23503' || code === '23514' || code === '23001') return new ApiError(409, 'CONFLICT');
@@ -66,6 +71,8 @@ export function createApp(deps: AppDeps) {
   registerPurchasingRoutes(app);
   registerInventoryRoutes(app);
   registerEventRoutes(app);
+  registerBillingRoutes(app);
+  registerAccountingRoutes(app);
 
   app.notFound((c) => c.json({ error: { code: 'NOT_FOUND' } }, 404));
 

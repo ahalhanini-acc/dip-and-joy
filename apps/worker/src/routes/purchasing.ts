@@ -43,6 +43,7 @@ import { audit } from '../lib/audit';
 import { convertQuantity } from '../lib/costing';
 import { ApiError, forbidden, notFound, parseJson, parseValue, uuidParam } from '../lib/errors';
 import { once } from '../lib/idempotency';
+import { postSupplierInvoiceJournal } from '../lib/posting';
 import { perm, route } from '../lib/registry';
 import { nextNumber } from '../lib/sequences';
 import { locationByCode, postMovement, type Tx } from '../lib/stock';
@@ -312,6 +313,7 @@ export function registerPurchasingRoutes(app: Hono<AppEnv>) {
       if (!si) throw notFound();
       if (si.status !== 'draft') throw new ApiError(409, 'DOCUMENT_NOT_EDITABLE', { status: si.status });
       await tx.update(supplierInvoices).set({ status: 'posted', postedAt: new Date(), postedBy: c.get('auth').user.id }).where(eq(supplierInvoices.id, id));
+      await postSupplierInvoiceJournal(tx, id, c.get('auth').user.id);
       await audit(c, { action: 'supplier_invoice.posted', entityType: 'supplier_invoice', entityId: id, metadata: { number: si.number, total: si.total } }, tx);
     });
     return c.json({ ok: true });

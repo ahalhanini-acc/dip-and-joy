@@ -113,9 +113,9 @@ describe('double-entry accounting guards', () => {
     userId = await seedUser();
     periodOpen = (await one<{ id: string }>(`INSERT INTO accounting_periods (fiscal_year, period_number, start_date, end_date) VALUES (2026, 12, '2026-12-01', '2026-12-31') RETURNING id`)).id;
     periodClosed = (await one<{ id: string }>(`INSERT INTO accounting_periods (fiscal_year, period_number, start_date, end_date, status) VALUES (2026, 11, '2026-11-01', '2026-11-30', 'closed') RETURNING id`)).id;
-    header = (await one<{ id: string }>(`INSERT INTO accounts (code, name_ar, name_en, account_type, is_postable) VALUES ('1000','أصول','Assets','asset',false) RETURNING id`)).id;
-    cash = (await one<{ id: string }>(`INSERT INTO accounts (code, name_ar, name_en, account_type) VALUES ('1100','نقد','Cash','asset') RETURNING id`)).id;
-    revenue = (await one<{ id: string }>(`INSERT INTO accounts (code, name_ar, name_en, account_type) VALUES ('4100','إيراد','Revenue','revenue') RETURNING id`)).id;
+    header = (await one<{ id: string }>(`INSERT INTO accounts (code, name_ar, name_en, account_type, is_postable) VALUES ('91000','أصول','Assets','asset',false) RETURNING id`)).id;
+    cash = (await one<{ id: string }>(`INSERT INTO accounts (code, name_ar, name_en, account_type) VALUES ('91100','نقد','Cash','asset') RETURNING id`)).id;
+    revenue = (await one<{ id: string }>(`INSERT INTO accounts (code, name_ar, name_en, account_type) VALUES ('94100','إيراد','Revenue','revenue') RETURNING id`)).id;
   });
 
   async function draftEntry(no: string, period = periodOpen, date = '2026-12-05') {

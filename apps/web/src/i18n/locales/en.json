@@ -106,7 +106,8 @@
     "website": "Website content",
     "feedback": "Feedback & complaints",
     "messaging": "WhatsApp & notifications",
-    "publicSite": "Public website"
+    "publicSite": "Public website",
+    "reports": "Management reports"
   },
   "connection": {
     "online": "Online",
@@ -301,7 +302,8 @@
       "complaint": "Complaint",
       "whatsapp_template": "WhatsApp template",
       "recurring_task": "Recurring task",
-      "system": "System"
+      "system": "System",
+      "report": "Report"
     },
     "actions": {
       "user.created": "User created",
@@ -486,7 +488,11 @@
       "whatsapp.sent": "WhatsApp sent",
       "task.recurring_created": "Recurring task created",
       "task.recurring_deactivated": "Recurring task stopped",
-      "system.jobs_run": "Scheduled jobs run"
+      "system.jobs_run": "Scheduled jobs run",
+      "user.mfa_enabled": "Two-step verification enabled",
+      "user.mfa_disabled": "Two-step verification disabled",
+      "user.mfa_reset": "Two-step verification reset",
+      "report.exported": "Report exported"
     }
   },
   "loginHistory": {
@@ -556,7 +562,8 @@
       "finance.invoice_prefix": "Invoice number prefix",
       "engagement.feedback_link_days": "Feedback link valid for (days)",
       "engagement.public_quote_requests_per_hour": "Website requests per IP per hour",
-      "engagement.reminder_hours_before_event": "Event reminder (hours before)"
+      "engagement.reminder_hours_before_event": "Event reminder (hours before)",
+      "security.mfa_required_for_managers": "Require two-step verification for Owner and Managers"
     },
     "readOnly": "Fixed by the system",
     "saveTitle": "Save settings",
@@ -688,7 +695,12 @@
     "FEEDBACK_ALREADY_SUBMITTED": "This feedback was already submitted. Thank you!",
     "CONSENT_REQUIRED": "Can't publish without the customer's consent.",
     "PROVIDER_NOT_CONFIGURED": "WhatsApp integration isn't configured.",
-    "NO_PHONE": "The customer has no valid phone number."
+    "NO_PHONE": "The customer has no valid phone number.",
+    "MFA_ENROLLMENT_REQUIRED": "Set up two-step verification for your account first.",
+    "MFA_CODE_INVALID": "The verification code is wrong or expired.",
+    "MFA_NOT_CONFIGURED": "Two-step verification isn't configured on the server.",
+    "MFA_ALREADY_ENABLED": "Two-step verification is already enabled.",
+    "MFA_REQUIRED_FOR_ROLE": "Two-step verification is required for this role."
   },
   "status": {
     "order": {
@@ -1868,5 +1880,62 @@
     "empty": "No notifications.",
     "markAll": "Mark all as read",
     "open": "Notifications ({{n}} unread)"
+  },
+  "mfa": {
+    "setupTitle": "Two-step verification",
+    "requiredBody": "Your account has administrative rights, so link it to an authenticator app (e.g. Google Authenticator) before continuing.",
+    "optionalBody": "Add an extra layer of protection with an authenticator app.",
+    "alreadyEnabled": "Two-step verification is enabled for your account.",
+    "start": "Start setup",
+    "step1": "Open the authenticator app on your phone.",
+    "step2": "Add an account and enter the key below (or open the link on your phone).",
+    "step3": "Enter the 6-digit code shown in the app.",
+    "openApp": "Open in authenticator app",
+    "code": "Verification code",
+    "enable": "Turn on",
+    "verify": "Verify",
+    "loginPrompt": "Enter the code from your authenticator app to finish signing in.",
+    "reset": "Reset two-step verification",
+    "resetBody": "The user will be signed out and must set up two-step verification again."
+  },
+  "drafts": {
+    "restored": "A draft saved on this device was restored."
+  },
+  "reports": {
+    "title": "Management reports",
+    "subtitle": "Sales, operations, inventory, profitability, satisfaction and assets",
+    "exportCsv": "Export CSV",
+    "tabs": {
+      "sales": "Sales",
+      "operations": "Operations",
+      "inventory": "Inventory",
+      "event-profitability": "Event profitability",
+      "satisfaction": "Satisfaction",
+      "assets": "Assets"
+    },
+    "inquiries": "Inquiries",
+    "conversion": "Conversion",
+    "acceptance": "Quote acceptance",
+    "netRevenue": "Net revenue",
+    "events": "Events",
+    "onTime": "On time",
+    "avgDelay": "Avg. delay (min)",
+    "checklists": "Checklist items",
+    "bookedHours": "Booked hours",
+    "utilization": "Utilization",
+    "stockValue": "Stock value",
+    "consumption": "Consumption cost",
+    "waste": "Waste cost",
+    "date": "Date",
+    "revenue": "Revenue",
+    "materials": "Materials & waste",
+    "labour": "Labour",
+    "transport": "Transport",
+    "profit": "Profit",
+    "margin": "Margin",
+    "responses": "Responses",
+    "satisfied": "Satisfied (4–5)",
+    "maintenanceRecords": "Maintenance records",
+    "cartUnit": "Cart unit"
   }
 }

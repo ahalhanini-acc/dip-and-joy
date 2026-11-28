@@ -1,3 +1,4 @@
+import type { Database } from '@dj/db';
 import { roles, sessions, users } from '@dj/db';
 import { hasPermission, sha256Hex, type PermissionKey } from '@dj/shared';
 import { and, eq, gt, isNull } from 'drizzle-orm';
@@ -7,6 +8,7 @@ import type { AppEnv, AuthContext } from '../env';
 import { ApiError, forbidden, unauthenticated } from '../lib/errors';
 import { loadEffectivePermissions } from '../lib/permissions';
 import { getSettings } from '../lib/settings';
+import { isPrivilegedTier } from '../lib/mfa';
 
 export const SESSION_COOKIE_SECURE = '__Host-dj_sid';
 export const SESSION_COOKIE_DEV = 'dj_sid';
@@ -67,6 +69,7 @@ export async function resolveSession(c: Context<AppEnv>): Promise<AuthContext | 
       roleNameEn: row.role.nameEn,
       tier: row.role.tier,
       wildcard: row.role.isWildcard,
+      mfaEnabled: row.user.mfaEnabled,
     },
     actor: {
       userId: row.user.id,
@@ -84,6 +87,8 @@ export function requireAuth(opts: { allowWhilePasswordChangeRequired?: boolean }
     if (auth.user.mustChangePassword && !opts.allowWhilePasswordChangeRequired) {
       throw new ApiError(403, 'PASSWORD_CHANGE_REQUIRED');
     }
+    // Decision D1: Owner and Manager accounts must enrol in two-step verification before doing anything else.
+    if (!opts.allowWhilePasswordChangeRequired && c.get('mfaKey') && (await mfaEnrollmentRequired(c.get('db'), auth.user))) throw new ApiError(403, 'MFA_ENROLLMENT_REQUIRED');
     c.set('auth', auth);
     await next();
   };
@@ -96,4 +101,9 @@ export function requirePermission(key: PermissionKey): MiddlewareHandler<AppEnv>
     if (!hasPermission(auth.actor, key)) throw forbidden('FORBIDDEN', { permission: key });
     await next();
   };
+}
+
+export async function mfaEnrollmentRequired(db: Database, user: { tier: string; mfaEnabled: boolean }) {
+  if (user.mfaEnabled || !isPrivilegedTier(user.tier)) return false;
+  return (await getSettings(db))['security.mfa_required_for_managers'];
 }

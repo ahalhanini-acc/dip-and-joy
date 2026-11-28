@@ -23,3 +23,7 @@ DEV_DB_FINGERPRINT=""
 
 # Random 32+ byte secret used to sign short-lived document download links.
 FILE_SIGNING_KEY="<random-secret>"
+# Random 32+ byte secret that encrypts two-step verification secrets.
+MFA_ENCRYPTION_KEY="<random-secret>"
+# DEV only: base32 TOTP secret used by the E2E Owner/Manager accounts.
+E2E_TOTP_SECRET="<base32-secret>"

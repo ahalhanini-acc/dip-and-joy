@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { api, qs } from '@/lib/api';
+import { useDraft } from '@/lib/drafts';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 
@@ -133,7 +134,7 @@ export function TaskDialog({ orderId, onClose }: { orderId?: string; onClose: ()
   const { can } = useAuth();
   const qc = useQueryClient();
   const people = useAssignees(can('tasks.manage'));
-  const [f, setF] = useState({ title: '', description: '', priority: 'normal', assignedUserId: '', dueAt: '', isMandatory: false, checklist: '' });
+  const [f, setF, clearDraft, restored] = useDraft(`task-new-${orderId ?? 'general'}`, { title: '', description: '', priority: 'normal', assignedUserId: '', dueAt: '', isMandatory: false, checklist: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   return (
@@ -141,9 +142,10 @@ export function TaskDialog({ orderId, onClose }: { orderId?: string; onClose: ()
       <DialogContent title={t('tasks.new')}>
         <form className="flex flex-col gap-3" onSubmit={async (e) => {
           e.preventDefault(); setBusy(true); setError(null);
-          try { await api('/api/tasks', { method: 'POST', body: { title: f.title, description: f.description || undefined, priority: f.priority, assignedUserId: f.assignedUserId || null, orderId: orderId ?? null, isMandatory: f.isMandatory, dueAt: f.dueAt ? new Date(f.dueAt).toISOString() : null, kind: orderId ? 'event' : 'general', checklist: f.checklist.split('\n').map((x) => x.trim()).filter(Boolean) } }); await qc.invalidateQueries({ queryKey: ['tasks'] }); onClose(); }
+          try { await api('/api/tasks', { method: 'POST', body: { title: f.title, description: f.description || undefined, priority: f.priority, assignedUserId: f.assignedUserId || null, orderId: orderId ?? null, isMandatory: f.isMandatory, dueAt: f.dueAt ? new Date(f.dueAt).toISOString() : null, kind: orderId ? 'event' : 'general', checklist: f.checklist.split('\n').map((x) => x.trim()).filter(Boolean) } }); await qc.invalidateQueries({ queryKey: ['tasks'] }); clearDraft(); onClose(); }
           catch (err) { setError(err); } finally { setBusy(false); }
         }}>
+          {restored && <p className="text-xs text-muted-foreground" data-testid="draft-restored">{t('drafts.restored')}</p>}
           <Field id="tk-t" label={t('tasks.taskTitle')}><Input id="tk-t" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} required minLength={2} /></Field>
           <Field id="tk-d" label={t('tasks.description')}><Textarea id="tk-d" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
           <div className="grid gap-3 sm:grid-cols-2">

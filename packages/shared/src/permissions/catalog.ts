@@ -10,10 +10,10 @@
  * - Bump PERMISSION_CATALOG_VERSION whenever keys are added or changed.
  */
 
-export const PERMISSION_CATALOG_VERSION = 6;
+export const PERMISSION_CATALOG_VERSION = 7;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
-export const CURRENT_PHASE = 8;
+export const CURRENT_PHASE = 9;
 
 export const PERMISSION_MODULES = {
   dashboard: { ar: 'لوحة التحكم', en: 'Dashboard' },
@@ -87,6 +87,7 @@ export const PERMISSIONS = [
   p('users.create', 'users', 1, 'إنشاء مستخدمين', 'Create users'),
   p('users.edit', 'users', 1, 'تعديل بيانات المستخدمين وأدوارهم', 'Edit users and their roles'),
   p('users.deactivate', 'users', 1, 'تعطيل وتفعيل المستخدمين', 'Deactivate / reactivate users'),
+  p('users.mfa.reset', 'users', 9, 'إعادة تعيين التحقق بخطوتين لمستخدم', 'Reset a user\'s two-step verification', { sensitive: true }),
   p('users.reset_password', 'users', 1, 'إعادة تعيين كلمات المرور', 'Reset user passwords', { sensitive: true }),
   p('users.permissions.manage', 'users', 1, 'إدارة الصلاحيات الفردية للمستخدمين', 'Manage per-user permission overrides', { sensitive: true }),
   p('roles.view', 'roles', 1, 'عرض الأدوار وكتالوج الصلاحيات', 'View roles and the permission catalog'),

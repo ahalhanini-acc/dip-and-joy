@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, type ReactNode, lazy } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -7,51 +7,69 @@ import { AppShell } from '@/components/layout/AppShell';
 import { Spinner } from '@/components/ui/spinner';
 import { setLocale, storedLocale } from '@/i18n';
 import { useAuth } from '@/lib/auth';
-import { AccountPage } from '@/pages/account/AccountPage';
-import { AuditLogPage } from '@/pages/audit/AuditLogPage';
-import { LoginHistoryPage } from '@/pages/audit/LoginHistoryPage';
 import { ChangePasswordPage } from '@/pages/ChangePasswordPage';
+import { MfaSetupPage } from '@/pages/MfaSetupPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { LoginPage } from '@/pages/LoginPage';
-import { RoleDetailPage } from '@/pages/roles/RoleDetailPage';
-import { RolesListPage } from '@/pages/roles/RolesListPage';
-import { SettingsPage } from '@/pages/settings/SettingsPage';
 import { ForbiddenPage, NotFoundPage } from '@/pages/StatusPages';
-import { UserDetailPage } from '@/pages/users/UserDetailPage';
-import { UsersListPage } from '@/pages/users/UsersListPage';
-import { CalendarPage } from '@/pages/calendar/CalendarPage';
-import { CartsPage } from '@/pages/carts/CartsPage';
-import { CustomerDetailPage } from '@/pages/customers/CustomerDetailPage';
-import { CustomersListPage } from '@/pages/customers/CustomersListPage';
-import { InquiriesListPage } from '@/pages/inquiries/InquiriesListPage';
-import { InquiryDetailPage } from '@/pages/inquiries/InquiryDetailPage';
-import { OrderCreatePage } from '@/pages/orders/OrderCreatePage';
-import { OrderDetailPage } from '@/pages/orders/OrderDetailPage';
-import { OrdersListPage } from '@/pages/orders/OrdersListPage';
-import { LookupsPage } from '@/pages/settings/LookupsPage';
-import { ApprovalsPage } from '@/pages/approvals/ApprovalsPage';
-import { InventoryPage } from '@/pages/inventory/InventoryPage';
-import { AccountingPage } from '@/pages/finance/AccountingPage';
-import { FeedbackAdminPage, MessagingPage, WebsiteAdminPage } from '@/pages/engagement/EngagementPages';
-import { FeedbackPage } from '@/pages/site/FeedbackPage';
-import { PublicLayout, SiteCarts, SiteFaq, SiteHome, SitePackages, SitePage, SiteRequest } from '@/pages/site/PublicSite';
-import { AttendancePage } from '@/pages/hr/AttendancePage';
-import { EmployeeDetailPage, EmployeesPage } from '@/pages/hr/EmployeesPage';
-import { PayrollPage } from '@/pages/hr/PayrollPage';
-import { AssetsPage, MyWorkPage, TransportPage } from '@/pages/ops/OpsPages';
-import { TasksPage } from '@/pages/ops/TasksPage';
-import { FinancialReportsPage } from '@/pages/finance/FinancialReportsPage';
-import { InvoiceDetailPage, InvoicesPage } from '@/pages/finance/InvoicesPage';
-import { PaymentsPage } from '@/pages/finance/PaymentsPage';
-import { ReceivablesPage } from '@/pages/finance/ReceivablesPage';
-import { ChecklistTemplatesPage } from '@/pages/events/ChecklistTemplatesPage';
-import { EventDetailPage, EventsPage } from '@/pages/events/EventsPage';
-import { PurchasingPage } from '@/pages/purchasing/PurchasingPage';
-import { SuppliersPage } from '@/pages/purchasing/SuppliersPage';
-import { ProductsPage } from '@/pages/catalog/ProductsPage';
-import { PackagesPage, RecipesPage } from '@/pages/catalog/VersionedCatalog';
-import { PublicQuotationPage } from '@/pages/quotes/PublicQuotationPage';
-import { QuotationPrintPage } from '@/pages/quotes/QuotationPrintPage';
+
+// Route pages are code-split: each screen downloads on first use (initial bundle stays small).
+const AccountPage = lazy(() => import('@/pages/account/AccountPage').then((m) => ({ default: m.AccountPage })));
+const AuditLogPage = lazy(() => import('@/pages/audit/AuditLogPage').then((m) => ({ default: m.AuditLogPage })));
+const LoginHistoryPage = lazy(() => import('@/pages/audit/LoginHistoryPage').then((m) => ({ default: m.LoginHistoryPage })));
+const RoleDetailPage = lazy(() => import('@/pages/roles/RoleDetailPage').then((m) => ({ default: m.RoleDetailPage })));
+const RolesListPage = lazy(() => import('@/pages/roles/RolesListPage').then((m) => ({ default: m.RolesListPage })));
+const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const UserDetailPage = lazy(() => import('@/pages/users/UserDetailPage').then((m) => ({ default: m.UserDetailPage })));
+const UsersListPage = lazy(() => import('@/pages/users/UsersListPage').then((m) => ({ default: m.UsersListPage })));
+const CalendarPage = lazy(() => import('@/pages/calendar/CalendarPage').then((m) => ({ default: m.CalendarPage })));
+const CartsPage = lazy(() => import('@/pages/carts/CartsPage').then((m) => ({ default: m.CartsPage })));
+const CustomerDetailPage = lazy(() => import('@/pages/customers/CustomerDetailPage').then((m) => ({ default: m.CustomerDetailPage })));
+const CustomersListPage = lazy(() => import('@/pages/customers/CustomersListPage').then((m) => ({ default: m.CustomersListPage })));
+const InquiriesListPage = lazy(() => import('@/pages/inquiries/InquiriesListPage').then((m) => ({ default: m.InquiriesListPage })));
+const InquiryDetailPage = lazy(() => import('@/pages/inquiries/InquiryDetailPage').then((m) => ({ default: m.InquiryDetailPage })));
+const OrderCreatePage = lazy(() => import('@/pages/orders/OrderCreatePage').then((m) => ({ default: m.OrderCreatePage })));
+const OrderDetailPage = lazy(() => import('@/pages/orders/OrderDetailPage').then((m) => ({ default: m.OrderDetailPage })));
+const OrdersListPage = lazy(() => import('@/pages/orders/OrdersListPage').then((m) => ({ default: m.OrdersListPage })));
+const LookupsPage = lazy(() => import('@/pages/settings/LookupsPage').then((m) => ({ default: m.LookupsPage })));
+const ApprovalsPage = lazy(() => import('@/pages/approvals/ApprovalsPage').then((m) => ({ default: m.ApprovalsPage })));
+const InventoryPage = lazy(() => import('@/pages/inventory/InventoryPage').then((m) => ({ default: m.InventoryPage })));
+const ReportsPage = lazy(() => import('@/pages/reports/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const AccountingPage = lazy(() => import('@/pages/finance/AccountingPage').then((m) => ({ default: m.AccountingPage })));
+const FeedbackAdminPage = lazy(() => import('@/pages/engagement/EngagementPages').then((m) => ({ default: m.FeedbackAdminPage })));
+const MessagingPage = lazy(() => import('@/pages/engagement/EngagementPages').then((m) => ({ default: m.MessagingPage })));
+const WebsiteAdminPage = lazy(() => import('@/pages/engagement/EngagementPages').then((m) => ({ default: m.WebsiteAdminPage })));
+const FeedbackPage = lazy(() => import('@/pages/site/FeedbackPage').then((m) => ({ default: m.FeedbackPage })));
+const PublicLayout = lazy(() => import('@/pages/site/PublicSite').then((m) => ({ default: m.PublicLayout })));
+const SiteCarts = lazy(() => import('@/pages/site/PublicSite').then((m) => ({ default: m.SiteCarts })));
+const SiteFaq = lazy(() => import('@/pages/site/PublicSite').then((m) => ({ default: m.SiteFaq })));
+const SiteHome = lazy(() => import('@/pages/site/PublicSite').then((m) => ({ default: m.SiteHome })));
+const SitePackages = lazy(() => import('@/pages/site/PublicSite').then((m) => ({ default: m.SitePackages })));
+const SitePage = lazy(() => import('@/pages/site/PublicSite').then((m) => ({ default: m.SitePage })));
+const SiteRequest = lazy(() => import('@/pages/site/PublicSite').then((m) => ({ default: m.SiteRequest })));
+const AttendancePage = lazy(() => import('@/pages/hr/AttendancePage').then((m) => ({ default: m.AttendancePage })));
+const EmployeeDetailPage = lazy(() => import('@/pages/hr/EmployeesPage').then((m) => ({ default: m.EmployeeDetailPage })));
+const EmployeesPage = lazy(() => import('@/pages/hr/EmployeesPage').then((m) => ({ default: m.EmployeesPage })));
+const PayrollPage = lazy(() => import('@/pages/hr/PayrollPage').then((m) => ({ default: m.PayrollPage })));
+const AssetsPage = lazy(() => import('@/pages/ops/OpsPages').then((m) => ({ default: m.AssetsPage })));
+const MyWorkPage = lazy(() => import('@/pages/ops/OpsPages').then((m) => ({ default: m.MyWorkPage })));
+const TransportPage = lazy(() => import('@/pages/ops/OpsPages').then((m) => ({ default: m.TransportPage })));
+const TasksPage = lazy(() => import('@/pages/ops/TasksPage').then((m) => ({ default: m.TasksPage })));
+const FinancialReportsPage = lazy(() => import('@/pages/finance/FinancialReportsPage').then((m) => ({ default: m.FinancialReportsPage })));
+const InvoiceDetailPage = lazy(() => import('@/pages/finance/InvoicesPage').then((m) => ({ default: m.InvoiceDetailPage })));
+const InvoicesPage = lazy(() => import('@/pages/finance/InvoicesPage').then((m) => ({ default: m.InvoicesPage })));
+const PaymentsPage = lazy(() => import('@/pages/finance/PaymentsPage').then((m) => ({ default: m.PaymentsPage })));
+const ReceivablesPage = lazy(() => import('@/pages/finance/ReceivablesPage').then((m) => ({ default: m.ReceivablesPage })));
+const ChecklistTemplatesPage = lazy(() => import('@/pages/events/ChecklistTemplatesPage').then((m) => ({ default: m.ChecklistTemplatesPage })));
+const EventDetailPage = lazy(() => import('@/pages/events/EventsPage').then((m) => ({ default: m.EventDetailPage })));
+const EventsPage = lazy(() => import('@/pages/events/EventsPage').then((m) => ({ default: m.EventsPage })));
+const PurchasingPage = lazy(() => import('@/pages/purchasing/PurchasingPage').then((m) => ({ default: m.PurchasingPage })));
+const SuppliersPage = lazy(() => import('@/pages/purchasing/SuppliersPage').then((m) => ({ default: m.SuppliersPage })));
+const ProductsPage = lazy(() => import('@/pages/catalog/ProductsPage').then((m) => ({ default: m.ProductsPage })));
+const PackagesPage = lazy(() => import('@/pages/catalog/VersionedCatalog').then((m) => ({ default: m.PackagesPage })));
+const RecipesPage = lazy(() => import('@/pages/catalog/VersionedCatalog').then((m) => ({ default: m.RecipesPage })));
+const PublicQuotationPage = lazy(() => import('@/pages/quotes/PublicQuotationPage').then((m) => ({ default: m.PublicQuotationPage })));
+const QuotationPrintPage = lazy(() => import('@/pages/quotes/QuotationPrintPage').then((m) => ({ default: m.QuotationPrintPage })));
 
 function FullScreenLoader() {
   const { t } = useTranslation();
@@ -63,7 +81,7 @@ function FullScreenLoader() {
 }
 
 /** Requires a session. Forces the password change flow when the server says so. */
-function RequireAuth({ children, passwordChangeRoute = false }: { children: ReactNode; passwordChangeRoute?: boolean }) {
+function RequireAuth({ children, passwordChangeRoute = false, mfaSetupRoute = false }: { children: ReactNode; passwordChangeRoute?: boolean; mfaSetupRoute?: boolean }) {
   const { me, loading } = useAuth();
   const location = useLocation();
   useEffect(() => {
@@ -74,13 +92,14 @@ function RequireAuth({ children, passwordChangeRoute = false }: { children: Reac
   if (!me) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   if (me.user.mustChangePassword && !passwordChangeRoute) return <Navigate to="/change-password" replace />;
   if (!me.user.mustChangePassword && passwordChangeRoute) return <Navigate to="/" replace />;
+  if (!me.user.mustChangePassword && me.mfa?.enrollmentRequired && !mfaSetupRoute) return <Navigate to="/mfa-setup" replace />;
   return <>{children}</>;
 }
 
 function PublicOnly({ children }: { children: ReactNode }) {
   const { me, loading } = useAuth();
   if (loading) return <FullScreenLoader />;
-  if (me) return <Navigate to={me.user.mustChangePassword ? '/change-password' : '/'} replace />;
+  if (me) return <Navigate to={me.user.mustChangePassword ? '/change-password' : me.mfa?.enrollmentRequired ? '/mfa-setup' : '/'} replace />;
   return <>{children}</>;
 }
 
@@ -114,6 +133,14 @@ const router = createBrowserRouter([
       <PublicOnly>
         <LoginPage />
       </PublicOnly>
+    ),
+  },
+  {
+    path: '/mfa-setup',
+    element: (
+      <RequireAuth mfaSetupRoute>
+        <MfaSetupPage />
+      </RequireAuth>
     ),
   },
   {
@@ -181,6 +208,7 @@ const router = createBrowserRouter([
       { path: 'payroll', handle: { crumb: 'nav.payroll' }, element: <Guard permission="payroll.view"><PayrollPage /></Guard> },
       { path: 'transport', handle: { crumb: 'nav.transport' }, element: <Guard permission="transportation.view"><TransportPage /></Guard> },
       { path: 'assets', handle: { crumb: 'nav.assets' }, element: <Guard permission="assets.view"><AssetsPage /></Guard> },
+      { path: 'reports', handle: { crumb: 'nav.reports' }, element: <Guard permission="reports.sales.view|reports.operations.view|reports.inventory.view|reports.event_profitability.view|reports.customer_satisfaction.view|reports.assets.view"><ReportsPage /></Guard> },
       { path: 'invoices', handle: { crumb: 'nav.invoices' }, element: <Guard permission="invoices.view"><InvoicesPage /></Guard> },
       { path: 'invoices/:id', handle: { crumb: 'nav.invoices' }, element: <Guard permission="invoices.view"><InvoiceDetailPage /></Guard> },
       { path: 'payments', handle: { crumb: 'nav.payments' }, element: <Guard permission="payments.view"><PaymentsPage /></Guard> },

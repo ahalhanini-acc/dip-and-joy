@@ -238,6 +238,21 @@ export function registerUserRoutes(app: Hono<AppEnv>) {
     return c.json({ temporaryPassword });
   });
 
+  /** Lost authenticator: Owner (or an allowed admin, per Section 0.3 policy) clears MFA; the user must enrol again. */
+  route(app, 'POST', '/api/users/:id/mfa/reset', perm('users.mfa.reset'), async (c) => {
+    const db = c.get('db');
+    const actor = c.get('auth').actor;
+    const target = await targetForAction(c);
+    const { reason } = await parseJson(c, reasonSchema);
+    await db.transaction(async (tx) => {
+      const now = new Date();
+      await tx.update(users).set({ mfaEnabled: false, mfaSecretEncrypted: null }).where(eq(users.id, target.user.id));
+      await tx.update(sessions).set({ revokedAt: now, revokedBy: actor.userId, revokeReason: 'mfa_reset_by_admin' }).where(and(eq(sessions.userId, target.user.id), isNull(sessions.revokedAt)));
+      await audit(c, { action: 'user.mfa_reset', entityType: 'user', entityId: target.user.id, summary: reason }, tx);
+    });
+    return c.json({ ok: true });
+  });
+
   route(app, 'GET', '/api/users/:id/permissions', perm('users.view'), async (c) => {
     const db = c.get('db');
     const target = await loadTarget(db, uuidParam(c, 'id'));

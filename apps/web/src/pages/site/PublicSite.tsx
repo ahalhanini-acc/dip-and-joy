@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { Clock, Mail, MapPin, Phone, Star, Users } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useParams } from 'react-router';
+import { RouteLoading } from '@/components/ui/route-loading';
 import { Logo } from '@/components/brand/Logo';
 import { LanguageSwitch } from '@/components/layout/AppShell';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState, ErrorAlert, Skeleton } from '@/components/ui/feedback';
 import { Field, Input, NativeSelect, Textarea } from '@/components/ui/input';
 import { api } from '@/lib/api';
+import { useDraft } from '@/lib/drafts';
 import { useLocalized } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
@@ -31,6 +33,10 @@ export function useSeo(title: string, description?: string | null) {
     let m = document.querySelector('meta[name="description"]');
     if (!m) { m = document.createElement('meta'); m.setAttribute('name', 'description'); document.head.appendChild(m); }
     if (description) m.setAttribute('content', description);
+    // The staff app is noindex (index.html); public pages opt in to indexing.
+    const robots = document.querySelector('meta[name="robots"]');
+    robots?.setAttribute('content', 'index, follow');
+    return () => robots?.setAttribute('content', 'noindex, nofollow');
   }, [title, description]);
 }
 
@@ -55,7 +61,7 @@ export function PublicLayout() {
           <Button asChild size="sm"><Link to="/site/request">{t('site.requestQuote')}</Link></Button>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8"><Outlet /></main>
+      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8"><Suspense fallback={<RouteLoading />}><Outlet /></Suspense></main>
       <footer className="border-t border-border bg-rose/40">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm">
           <div className="flex flex-col gap-1">
@@ -184,7 +190,7 @@ export function SiteRequest() {
   const q = useSite();
   const startedAt = useRef(0);
   useEffect(() => { startedAt.current = Date.now(); }, []);
-  const [f, setF] = useState({ name: '', phone: '', eventDate: '', preferredTime: '', guestCount: '', city: '', eventType: '', details: '', website: '' });
+  const [f, setF, clearDraft, restored] = useDraft('site-quote', { name: '', phone: '', eventDate: '', preferredTime: '', guestCount: '', city: '', eventType: '', details: '', website: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -195,10 +201,12 @@ export function SiteRequest() {
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-2 text-3xl font-bold text-heading">{t('site.formTitle')}</h1>
       <p className="mb-6 text-muted-foreground">{t('site.formIntro')}</p>
+      {restored && <p className="text-xs text-muted-foreground" data-testid="draft-restored">{t('drafts.restored')}</p>}
       <form className="grid gap-4 sm:grid-cols-2" onSubmit={async (e) => {
         e.preventDefault(); setBusy(true); setError(null);
         try {
           const r = await api<{ reference: string }>('/api/public/quote-requests', { method: 'POST', body: { name: f.name, phone: f.phone, eventDate: f.eventDate || undefined, preferredTime: f.preferredTime || undefined, guestCount: f.guestCount ? Number(f.guestCount) : undefined, city: f.city || undefined, eventType: f.eventType || undefined, details: f.details || undefined, website: f.website, startedAt: startedAt.current, locale: i18n.language === 'en' ? 'en' : 'ar' } });
+          clearDraft();
           setDone(r.reference);
         } catch (err) { setError(err); } finally { setBusy(false); }
       }}>

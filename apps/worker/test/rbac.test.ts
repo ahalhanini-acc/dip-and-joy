@@ -23,7 +23,7 @@ describe('route registry', () => {
     }
     const publicRoutes = ROUTE_REGISTRY.filter((r) => r.access.kind === 'public').map((r) => `${r.method} ${r.path}`);
     // Explicit allowlist: any new public route must be added here deliberately.
-    expect(publicRoutes.sort()).toEqual(['GET /api/health', 'GET /api/public/feedback/:token', 'GET /api/public/pages/:slug', 'GET /api/public/quotations/:token', 'GET /api/public/site', 'POST /api/auth/login', 'POST /api/public/feedback/:token', 'POST /api/public/quotations/:token/accept', 'POST /api/public/quotations/:token/reject', 'POST /api/public/quote-requests']);
+    expect(publicRoutes.sort()).toEqual(['GET /api/health', 'GET /api/public/feedback/:token', 'GET /api/public/pages/:slug', 'GET /api/public/quotations/:token', 'GET /api/public/site', 'POST /api/auth/login', 'POST /api/auth/mfa/verify', 'POST /api/public/feedback/:token', 'POST /api/public/quotations/:token/accept', 'POST /api/public/quotations/:token/reject', 'POST /api/public/quote-requests']);
   });
 });
 
@@ -68,7 +68,7 @@ describe('backend permission enforcement (acceptance test 27)', () => {
         expect(denied, `${key}: ${r.method} ${r.path} → ${res.status}`).toBe(!guardedByKey);
       }
     }
-  }, 300_000); // ~keys × routes requests; grows every phase
+  }, 900_000); // ~keys × routes requests (172 keys × ~330 routes); grows every phase — budget, not an assertion
 
   it('a per-user DENY override removes a role key immediately', async () => {
     const gm = await h.as('general_manager');

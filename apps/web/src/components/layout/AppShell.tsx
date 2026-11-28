@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronsLeft, ChevronsRight, Globe, LogOut, Menu, UserRound, Wifi, WifiOff, X } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Globe, LogOut, Menu, UserRound, Wifi, WifiOff, X, ShieldCheck } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useMatches, useNavigate } from 'react-router';
+import { RouteLoading } from '@/components/ui/route-loading';
 import { Logo } from '@/components/brand/Logo';
 import { NotificationBell } from './NotificationBell';
 import { Alert } from '@/components/ui/feedback';
@@ -165,6 +166,14 @@ function UserMenu() {
               {t('nav.account')}
             </Link>
           </DropdownMenu.Item>
+          {me.mfa?.available && (
+            <DropdownMenu.Item asChild>
+              <Link to="/mfa-setup" className="flex cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-sm outline-none data-[highlighted]:bg-muted">
+                <ShieldCheck className="size-4" aria-hidden />
+                {t('mfa.setupTitle')}
+              </Link>
+            </DropdownMenu.Item>
+          )}
           <DropdownMenu.Item onSelect={logout} className="flex cursor-pointer items-center gap-2 rounded-sm px-3 py-2 text-sm text-danger outline-none data-[highlighted]:bg-danger-soft">
             <LogOut className="size-4" aria-hidden />
             {t('nav.logout')}
@@ -275,7 +284,7 @@ export function AppShell() {
           </div>
         )}
         <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-6 md:py-8">
-          <Outlet />
+          <Suspense fallback={<RouteLoading />}><Outlet /></Suspense>
         </main>
       </div>
     </div>

@@ -1,6 +1,6 @@
 {
-  "version": 6,
-  "count": 171,
+  "version": 7,
+  "count": 172,
   "keys": [
     "accounting.accounts.manage",
     "accounting.accounts.view",
@@ -168,6 +168,7 @@
     "users.create",
     "users.deactivate",
     "users.edit",
+    "users.mfa.reset",
     "users.permissions.manage",
     "users.reset_password",
     "users.view",

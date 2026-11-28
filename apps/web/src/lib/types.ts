@@ -1,6 +1,8 @@
 export type RoleTier = 'owner' | 'manager' | 'staff';
 
 export interface Me {
+  /** Two-step verification state (decision D1). */
+  mfa?: { enabled: boolean; enrollmentRequired: boolean; available: boolean };
   user: {
     id: string;
     email: string;
@@ -13,6 +15,7 @@ export interface Me {
     roleNameEn: string;
     tier: RoleTier;
     wildcard: boolean;
+    mfaEnabled?: boolean;
   };
   permissions: string[];
   settings: {

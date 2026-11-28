@@ -21,6 +21,7 @@ import { audit } from '../lib/audit';
 import { ApiError, forbidden, notFound, parseJson, parseValue, uuidParam } from '../lib/errors';
 import { ensureOpenPeriod, postStockMovementJournal, postSupplierInvoiceJournal, reverseJournal } from '../lib/posting';
 import { perm, route } from '../lib/registry';
+import { maybeCsv } from '../lib/csv';
 import { nextNumber } from '../lib/sequences';
 import { payablesAging, receivablesAging } from './billing';
 
@@ -194,6 +195,8 @@ export function registerAccountingRoutes(app: Hono<AppEnv>) {
     const cr = t.reduce((a, x) => a + x.cr, 0n);
     // Trial balance per account as net debit / net credit columns.
     const rows = t.map((x) => ({ ...line(x), netDebit: s(x.dr > x.cr ? x.dr - x.cr : 0n), netCredit: s(x.cr > x.dr ? x.cr - x.dr : 0n) }));
+    const csv = await maybeCsv(c, 'trial-balance', ['code', 'name_ar', 'name_en', 'debit', 'credit'], () => rows.map((x) => [x.code, x.nameAr, x.nameEn, x.netDebit, x.netCredit]));
+    if (csv) return csv;
     return c.json({ ...q, rows, totalDebit: s(dr), totalCredit: s(cr), balanced: dr === cr });
   });
   route(app, 'GET', '/api/reports/profit-and-loss', perm('reports.financial.pnl'), async (c) => {
@@ -203,6 +206,8 @@ export function registerAccountingRoutes(app: Hono<AppEnv>) {
     const expenses = t.filter((x) => x.account.accountType === 'expense');
     const rev = revenue.reduce((a, x) => a + x.balance, 0n);
     const exp = expenses.reduce((a, x) => a + x.balance, 0n);
+    const csv = await maybeCsv(c, 'profit-and-loss', ['section', 'code', 'name_ar', 'name_en', 'amount'], () => [...revenue.map((x) => ['revenue', x.account.code, x.account.nameAr, x.account.nameEn, s(x.balance)]), ...expenses.map((x) => ['expense', x.account.code, x.account.nameAr, x.account.nameEn, s(x.balance)]), ['net_profit', '', '', '', s(rev - exp)]]);
+    if (csv) return csv;
     return c.json({ ...q, revenue: revenue.map(line), expenses: expenses.map(line), totalRevenue: s(rev), totalExpenses: s(exp), netProfit: s(rev - exp) });
   });
   route(app, 'GET', '/api/reports/balance-sheet', perm('reports.financial.balance_sheet'), async (c) => {
@@ -233,9 +238,17 @@ export function registerAccountingRoutes(app: Hono<AppEnv>) {
       running += natural(a, m(r.l.debit), m(r.l.credit));
       return { entryId: r.e.id, entryNumber: r.e.entryNumber, entryDate: r.e.entryDate, description: r.l.description ?? r.e.description, sourceType: r.e.sourceType, debit: r.l.debit, credit: r.l.credit, balance: s(running) };
     });
+    const csv = await maybeCsv(c, `general-ledger-${a.code}`, ['date', 'entry', 'description', 'source', 'debit', 'credit', 'balance'], () => lines.map((x) => [x.entryDate, x.entryNumber, x.description, x.sourceType, x.debit, x.credit, x.balance]));
+    if (csv) return csv;
     return c.json({ account: a, ...q, opening: s(opening), closing: s(running), lines });
   });
-  route(app, 'GET', '/api/reports/aging', perm('reports.financial.aging'), async (c) => c.json({ receivables: await receivablesAging(c.get('db')), payables: await payablesAging(c.get('db')) }));
+  route(app, 'GET', '/api/reports/aging', perm('reports.financial.aging'), async (c) => {
+    const ar = await receivablesAging(c.get('db'));
+    const ap = await payablesAging(c.get('db'));
+    const csv = await maybeCsv(c, 'aging', ['side', 'number', 'party', 'due_date', 'outstanding', 'days_overdue', 'bucket'], () => [...ar.items.map((x) => ['receivable', x.number, x.customerName, x.dueDate, x.outstanding, x.daysOverdue, x.bucket]), ...ap.items.map((x) => ['payable', x.number, x.supplierName, x.dueDate, x.outstanding, x.daysOverdue, x.bucket])]);
+    if (csv) return csv;
+    return c.json({ receivables: ar, payables: ap });
+  });
   route(app, 'GET', '/api/reports/tax', perm('reports.financial.tax'), async (c) => {
     const q = parseValue(dateRangeQuery, c.req.query());
     const t = await accountTotals(c.get('db'), q);

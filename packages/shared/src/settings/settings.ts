@@ -49,6 +49,7 @@ export const SETTINGS = {
   'engagement.feedback_link_days': def({ group: 'engagement', schema: z.number().int().min(1).max(90), default: 14 }),
   'engagement.public_quote_requests_per_hour': def({ group: 'engagement', schema: z.number().int().min(1).max(100), default: 5 }),
   'engagement.reminder_hours_before_event': def({ group: 'engagement', schema: z.number().int().min(1).max(168), default: 24 }),
+  'security.mfa_required_for_managers': def({ group: 'security', schema: z.boolean(), default: true }),
   'security.session_idle_minutes': def({ group: 'security', schema: z.number().int().min(15).max(60 * 24 * 7), default: 720 }),
   'security.session_absolute_hours': def({ group: 'security', schema: z.number().int().min(1).max(24 * 30), default: 168 }),
   'security.login_max_failures': def({ group: 'security', schema: z.number().int().min(3).max(20), default: 5 }),

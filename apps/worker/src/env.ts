@@ -17,6 +17,8 @@ export interface Env {
   /** WhatsApp Cloud API credentials (optional; integration shows as unconfigured without them). */
   WHATSAPP_TOKEN?: string;
   WHATSAPP_PHONE_NUMBER_ID?: string;
+  /** Encrypts TOTP secrets and signs MFA challenges. Required for two-step verification. */
+  MFA_ENCRYPTION_KEY?: string;
 }
 
 export interface AuthUser {
@@ -31,6 +33,7 @@ export interface AuthUser {
   roleNameEn: string;
   tier: RoleTier;
   wildcard: boolean;
+  mfaEnabled: boolean;
 }
 
 export interface AuthContext {
@@ -46,6 +49,7 @@ export interface Vars {
   userAgent: string | null;
   files: FilesDeps | null;
   whatsapp: WhatsAppProvider | null;
+  mfaKey: string | null;
 }
 
 export type AppEnv = { Bindings: Env; Variables: Vars };

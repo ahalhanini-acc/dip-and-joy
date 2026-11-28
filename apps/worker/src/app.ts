@@ -19,6 +19,7 @@ import { registerBillingRoutes } from './routes/billing';
 import { registerEngagementRoutes } from './routes/engagement';
 import { registerHrRoutes } from './routes/hr';
 import { registerPublicRoutes } from './routes/public';
+import { registerReportRoutes } from './routes/reports';
 import { registerOperationsRoutes } from './routes/operations';
 import { registerRoleRoutes } from './routes/roles';
 import { registerSettingsRoutes } from './routes/settings';
@@ -32,6 +33,8 @@ export interface AppDeps {
   getFiles?: (env: Env) => FilesDeps | null;
   /** Messaging provider; null = unconfigured (never claims a message was sent). */
   getWhatsApp?: (env: Env) => WhatsAppProvider | null;
+  /** Server secret for two-step verification; null = MFA unavailable. */
+  getMfaKey?: (env: Env) => string | null;
 }
 
 /** Postgres errors raised by our integrity triggers/constraints → stable API codes. */
@@ -58,6 +61,7 @@ export function createApp(deps: AppDeps) {
     c.set('db', db);
     c.set('files', deps.getFiles?.(c.env) ?? null);
     c.set('whatsapp', deps.getWhatsApp?.(c.env) ?? null);
+    c.set('mfaKey', deps.getMfaKey?.(c.env) ?? null);
     try {
       await next();
     } finally {
@@ -89,6 +93,7 @@ export function createApp(deps: AppDeps) {
   registerOperationsRoutes(app);
   registerPublicRoutes(app);
   registerEngagementRoutes(app);
+  registerReportRoutes(app);
 
   app.notFound((c) => c.json({ error: { code: 'NOT_FOUND' } }, 404));
 

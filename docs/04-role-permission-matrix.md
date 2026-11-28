@@ -2,7 +2,7 @@
 
 # Role & permission matrix
 
-Catalog version **6** · **171** keys · current phase **8** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
+Catalog version **7** · **172** keys · current phase **9** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
 
 These are the **default templates** seeded on first install. After that, role permissions live in the database and are edited in *Roles & permissions*; per-user grant/deny overrides are also supported. Every change is audited.
 
@@ -11,7 +11,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Role | Tier | Wildcard | Keys |
 |---|---|---|---|
 | Owner / Super Admin — المالك / المدير الأعلى | owner | yes | all (implicit) |
-| General Manager — المدير العام | manager | no | 169 |
+| General Manager — المدير العام | manager | no | 170 |
 | Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 38 |
 | Operations Manager — مدير العمليات | manager | no | 66 |
 | Warehouse Keeper — أمين المستودع | staff | no | 22 |
@@ -35,6 +35,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `users.create` | Create users / إنشاء مستخدمين | 1 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `users.edit` | Edit users and their roles / تعديل بيانات المستخدمين وأدوارهم | 1 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `users.deactivate` | Deactivate / reactivate users / تعطيل وتفعيل المستخدمين | 1 | ★ | ✅ |  |  |  |  |  |  |  |  |
+| `users.mfa.reset` 🔒 | Reset a user's two-step verification / إعادة تعيين التحقق بخطوتين لمستخدم | 9 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `users.reset_password` 🔒 | Reset user passwords / إعادة تعيين كلمات المرور | 1 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `users.permissions.manage` 🔒 | Manage per-user permission overrides / إدارة الصلاحيات الفردية للمستخدمين | 1 | ★ | ✅ |  |  |  |  |  |  |  |  |
 

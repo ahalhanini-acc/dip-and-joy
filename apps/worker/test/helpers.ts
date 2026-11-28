@@ -1,19 +1,22 @@
 import type { Database } from '@dj/db';
 import { roleIdsByKey, roles, users } from '@dj/db';
 import { createTestDatabase } from '@dj/db/testing';
-import { hashPassword } from '@dj/shared';
+import { encryptSecret, generateTotpSecret, hashPassword, totp } from '@dj/shared';
 import { eq } from 'drizzle-orm';
 import { createApp } from '../src/app';
 import { memoryStore } from '../src/lib/files';
 import type { WhatsAppProvider } from '../src/lib/whatsapp';
 
 export const PASSWORD = 'Test-password-123';
+export const MFA_KEY = 'test-only-mfa-key';
 const BASE = 'http://localhost';
 
 export async function setup(opts: { whatsapp?: WhatsAppProvider | null } = {}) {
   const t = await createTestDatabase();
   const files = { store: memoryStore(), signingKey: 'test-only-signing-key' };
-  const app = createApp({ getDb: () => ({ db: t.db, close: async () => {} }), getFiles: () => files, getWhatsApp: () => opts.whatsapp ?? null });
+  const app = createApp({ getDb: () => ({ db: t.db, close: async () => {} }), getFiles: () => files, getWhatsApp: () => opts.whatsapp ?? null, getMfaKey: () => MFA_KEY });
+  /** TOTP secrets of test users with two-step verification (by e-mail). */
+  const totpSecrets = new Map<string, string>();
   // One hash reused for every test user (PBKDF2 is intentionally slow).
   const passwordHash = await hashPassword(PASSWORD);
   const roleIds = await roleIdsByKey(t.db, [
@@ -30,13 +33,19 @@ export async function setup(opts: { whatsapp?: WhatsAppProvider | null } = {}) {
   ]);
 
   let n = 0;
-  async function createUser(roleKey: string, opts: { mustChangePassword?: boolean; email?: string; roleId?: string } = {}) {
+  async function createUser(roleKey: string, opts: { mustChangePassword?: boolean; email?: string; roleId?: string; mfa?: boolean } = {}) {
     n++;
     const email = opts.email ?? `${roleKey.replace(/_/g, '-')}-${n}@test.dipandjoy.test`;
+    const roleId = opts.roleId ?? roleIds[roleKey]!;
+    const [role] = await t.db.select({ tier: roles.tier }).from(roles).where(eq(roles.id, roleId));
+    // Decision D1: Owner/Manager accounts use two-step verification — test users are enrolled unless told otherwise.
+    const mfa = opts.mfa ?? (role?.tier === 'owner' || role?.tier === 'manager');
+    const secret = mfa ? generateTotpSecret() : null;
     const [u] = await t.db
       .insert(users)
-      .values({ email, fullName: `${roleKey} ${n}`, passwordHash, roleId: opts.roleId ?? roleIds[roleKey]!, mustChangePassword: opts.mustChangePassword ?? false })
+      .values({ email, fullName: `${roleKey} ${n}`, passwordHash, roleId, mustChangePassword: opts.mustChangePassword ?? false, mfaEnabled: mfa, mfaSecretEncrypted: secret ? await encryptSecret(MFA_KEY, secret) : null })
       .returning();
+    if (secret) totpSecrets.set(email, secret);
     return u!;
   }
 
@@ -66,7 +75,9 @@ export async function setup(opts: { whatsapp?: WhatsAppProvider | null } = {}) {
   }
 
   async function login(email: string, password = PASSWORD) {
-    const res = await request('POST', '/api/auth/login', { body: { email, password } });
+    let res = await request('POST', '/api/auth/login', { body: { email, password } });
+    const secret = totpSecrets.get(email);
+    if (res.status === 200 && res.json?.mfaRequired && secret) res = await request('POST', '/api/auth/mfa/verify', { body: { mfaToken: res.json.mfaToken, code: await totp(secret) } });
     const setCookie = res.headers.get('set-cookie') ?? '';
     const cookie = setCookie.split(';')[0] ?? '';
     return { ...res, cookie, setCookie };
@@ -85,7 +96,7 @@ export async function setup(opts: { whatsapp?: WhatsAppProvider | null } = {}) {
     await t.db.update(users).set({ isActive }).where(eq(users.id, id));
   }
 
-  return { ...t, db: t.db as Database, app, roleIds, createUser, createEmptyRole, request, login, as, setActive };
+  return { ...t, db: t.db as Database, app, roleIds, totpSecrets, createUser, createEmptyRole, request, login, as, setActive };
 }
 
 export type Harness = Awaited<ReturnType<typeof setup>>;

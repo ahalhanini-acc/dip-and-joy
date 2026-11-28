@@ -75,3 +75,6 @@ export const paginationSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+
+export const mfaVerifySchema = z.object({ mfaToken: z.string().min(20).max(300), code: z.string().trim().regex(/^\d{6}$/) });
+export const mfaCodeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/) });

@@ -139,3 +139,17 @@ _Appended per phase below._
 | P8-9 | Scheduler | external · Workers Cron | **Workers Cron every 15 min** (+ `system.jobs.run`, new key, for a manual run): hold expiry, recurring tasks, due/overdue task reminders, upcoming-event reminders, overdue invoices, low stock — all deduplicated | spec §27/§30 | Easy |
 | P8-10 | Recurring rules | full RRULE · small subset | **DAILY / WEEKLY;BYDAY / MONTHLY;BYMONTHDAY** at 08:00 Amman | covers real needs, testable | Easy |
 | P8-11 | Email channel | now · later | **Later** (no provider chosen); the delivery log supports it | needs owner's provider choice | Easy |
+
+### Phase 9
+
+| # | Question | Options | Choice | Why | How hard to change |
+|---|---|---|---|---|---|
+| P9-1 | MFA method (decision D1) | SMS · e-mail · TOTP app | **TOTP authenticator app (RFC 6238)**, required for Owner + Manager tiers (setting), optional for others; secrets AES-GCM encrypted with `MFA_ENCRYPTION_KEY` | no SMS provider/cost, works offline | Medium |
+| P9-2 | Login with MFA | session then prompt · no session until verified | **No session until the code is verified** (5-minute signed challenge); wrong codes count toward lockout | strongest | Easy |
+| P9-3 | Lost authenticator | recovery codes · admin reset | **Reset by the Owner** (`users.mfa.reset`, new key, catalog v7; Section 0.3 policy, reason, audit, target signed out); recovery codes later | simple, controlled | Easy |
+| P9-4 | Enrolment QR code | QR library · manual key + otpauth link | **Manual key + otpauth link** (no extra dependency); QR can be added | smaller bundle | Easy |
+| P9-5 | Report export format | XLSX · CSV | **CSV (UTF-8 BOM, CRLF, formula-injection safe)** — opens in Excel with Arabic; needs the report key **and** `reports.export`; audited | no heavy XLSX library | Easy |
+| P9-6 | Event profitability source | quotation estimates · ledger | **General ledger lines tagged with the order** (revenue, materials, waste, labour) + recorded transport costs | real, auditable numbers | Medium |
+| P9-7 | Offline support | offline posting · drafts only | **Drafts only** (quote form, tasks, event returns) kept on the device; posting always online | §35, avoids conflicting financial/stock records | Medium |
+| P9-8 | Code splitting | none · per route | **Per route (55 lazy screens)**: 354 → 277 kB gzip initial | faster first load on phones | Easy |
+| P9-9 | Dev-only audit advisories | force-fix · document | **Documented** (docs/11-security-review.md); production deps have 0 vulnerabilities | forced major changes are riskier | Easy |

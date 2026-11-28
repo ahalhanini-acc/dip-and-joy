@@ -197,7 +197,7 @@ function ActionsCard({ user, canManage }: { user: UserRow; canManage: boolean })
   const { t } = useTranslation();
   const { can } = useAuth();
   const qc = useQueryClient();
-  const [dialog, setDialog] = useState<'deactivate' | 'reactivate' | 'reset' | 'revokeAll' | null>(null);
+  const [dialog, setDialog] = useState<'deactivate' | 'reactivate' | 'reset' | 'revokeAll' | 'mfa' | null>(null);
   const [tempPassword, setTempPassword] = useState<string | null>(null);
   const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ['user', user.id] }), qc.invalidateQueries({ queryKey: ['users'] }), qc.invalidateQueries({ queryKey: ['user-sessions', user.id] })]);
 
@@ -205,8 +205,9 @@ function ActionsCard({ user, canManage }: { user: UserRow; canManage: boolean })
     can('users.deactivate') && user.isActive && { key: 'deactivate' as const, label: t('users.deactivate'), icon: ShieldOff, variant: 'outline' as const },
     can('users.deactivate') && !user.isActive && { key: 'reactivate' as const, label: t('users.reactivate'), icon: ShieldCheck, variant: 'outline' as const },
     can('users.reset_password') && { key: 'reset' as const, label: t('users.resetPassword'), icon: KeyRound, variant: 'outline' as const },
+    can('users.mfa.reset') && { key: 'mfa' as const, label: t('mfa.reset'), icon: KeyRound, variant: 'outline' as const },
     can('sessions.revoke') && { key: 'revokeAll' as const, label: t('users.revokeAll'), icon: LogOut, variant: 'outline' as const },
-  ].filter(Boolean) as { key: 'deactivate' | 'reactivate' | 'reset' | 'revokeAll'; label: string; icon: typeof KeyRound; variant: 'outline' }[];
+  ].filter(Boolean) as { key: 'deactivate' | 'reactivate' | 'reset' | 'revokeAll' | 'mfa'; label: string; icon: typeof KeyRound; variant: 'outline' }[];
 
   if (!canManage || !actions.length) return null;
 
@@ -259,6 +260,20 @@ function ActionsCard({ user, canManage }: { user: UserRow; canManage: boolean })
         onConfirm={async (reason) => {
           const res = await api<{ temporaryPassword: string }>(`/api/users/${user.id}/reset-password`, { method: 'POST', body: { reason } });
           setTempPassword(res.temporaryPassword);
+          await refresh();
+        }}
+      />
+      <ConfirmDialog
+        open={dialog === 'mfa'}
+        onOpenChange={(o) => !o && setDialog(null)}
+        title={t('mfa.reset')}
+        body={t('mfa.resetBody')}
+        confirmLabel={t('mfa.reset')}
+        tone="danger"
+        requireReason
+        onConfirm={async (reason) => {
+          await api(`/api/users/${user.id}/mfa/reset`, { method: 'POST', body: { reason } });
+          toast.success(t('users.updated'));
           await refresh();
         }}
       />

@@ -23,6 +23,8 @@ export function LoginPage() {
   const [params] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -43,6 +45,34 @@ export function LoginPage() {
               <CardDescription>{t('auth.loginSubtitle')}</CardDescription>
             </CardHeader>
             <CardContent>
+              {mfaToken ? (
+                <form
+                  className="flex flex-col gap-4"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setBusy(true);
+                    setError(null);
+                    try {
+                      const res = await api<{ mustChangePassword: boolean }>('/api/auth/mfa/verify', { method: 'POST', body: { mfaToken, code } });
+                      await refresh();
+                      navigate(res.mustChangePassword ? '/change-password' : safeNext(params.get('next')), { replace: true });
+                    } catch (err) {
+                      setCode('');
+                      setError(err);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  <p className="text-sm text-muted-foreground">{t('mfa.loginPrompt')}</p>
+                  <Field id="mfa-code" label={t('mfa.code')}>
+                    <Input id="mfa-code" inputMode="numeric" autoComplete="one-time-code" dir="ltr" className="ltr-data text-center text-lg tracking-widest" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} required autoFocus />
+                  </Field>
+                  {error !== null && <ErrorAlert error={error} />}
+                  <Button type="submit" size="lg" loading={busy} disabled={code.length !== 6}>{t('mfa.verify')}</Button>
+                  <Button type="button" variant="ghost" onClick={() => { setMfaToken(null); setCode(''); setError(null); }}>{t('common.back')}</Button>
+                </form>
+              ) : (
               <form
                 className="flex flex-col gap-4"
                 noValidate
@@ -54,7 +84,11 @@ export function LoginPage() {
                   const submitted = password;
                   setPassword('');
                   try {
-                    const res = await api<{ mustChangePassword: boolean }>('/api/auth/login', { method: 'POST', body: { email, password: submitted } });
+                    const res = await api<{ mustChangePassword?: boolean; mfaRequired?: boolean; mfaToken?: string }>('/api/auth/login', { method: 'POST', body: { email, password: submitted } });
+                    if (res.mfaRequired && res.mfaToken) {
+                      setMfaToken(res.mfaToken);
+                      return;
+                    }
                     await refresh();
                     navigate(res.mustChangePassword ? '/change-password' : safeNext(params.get('next')), { replace: true });
                   } catch (err) {
@@ -76,6 +110,7 @@ export function LoginPage() {
                 </Button>
                 <p className="text-center text-xs text-muted-foreground">{t('auth.forgotHint')}</p>
               </form>
+              )}
             </CardContent>
           </Card>
         </div>

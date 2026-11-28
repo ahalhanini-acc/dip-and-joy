@@ -1,4 +1,4 @@
-import { BadgeCheck, BookOpen, Globe, MessageCircle, Star, CalendarClock, HardHat, KanbanSquare, Users2, Wallet, Wrench, Banknote, BarChart3, Landmark, Receipt, Scale, Boxes, CalendarCheck, Factory, Truck, CalendarDays, ClipboardList, Package, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BookOpen, PieChart, Globe, MessageCircle, Star, CalendarClock, HardHat, KanbanSquare, Users2, Wallet, Wrench, Banknote, BarChart3, Landmark, Receipt, Scale, Boxes, CalendarCheck, Factory, Truck, CalendarDays, ClipboardList, Package, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
 
 /** Central navigation config. Each entry is shown only if the user holds its permission key. */
 export interface NavItem {
@@ -61,6 +61,7 @@ export const NAV_SECTIONS: { label: string | null; items: NavItem[] }[] = [
       { to: '/payments', label: 'nav.payments', icon: Banknote, permission: 'payments.view' },
       { to: '/receivables', label: 'nav.receivables', icon: Scale, permission: 'receivables.view|payables.view' },
       { to: '/accounting', label: 'nav.accounting', icon: Landmark, permission: 'accounting.accounts.view|accounting.journal.view' },
+      { to: '/reports', label: 'nav.reports', icon: PieChart, permission: 'reports.sales.view|reports.operations.view|reports.inventory.view|reports.event_profitability.view|reports.customer_satisfaction.view|reports.assets.view' },
       { to: '/financial-reports', label: 'nav.financialReports', icon: BarChart3, permission: 'reports.financial.trial_balance|reports.financial.pnl|reports.financial.balance_sheet|reports.financial.general_ledger|reports.financial.tax|reports.financial.cash_flow' },
     ],
   },

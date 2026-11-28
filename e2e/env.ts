@@ -16,3 +16,11 @@ export const ACCOUNTS = {
   sales: 'e2e.sales@dev.dipandjoy.test',
   driver: 'e2e.driver@dev.dipandjoy.test',
 } as const;
+
+/** DEV-only authenticator secret for the E2E Owner/Manager accounts (never printed). */
+export function e2eTotpSecret(): string {
+  const text = readFileSync(join(import.meta.dirname, '..', '.dev.vars'), 'utf8');
+  const m = /^E2E_TOTP_SECRET\s*=\s*"?([A-Z2-7]+)"?\s*$/m.exec(text);
+  if (!m) throw new Error('E2E_TOTP_SECRET missing from .dev.vars');
+  return m[1]!;
+}

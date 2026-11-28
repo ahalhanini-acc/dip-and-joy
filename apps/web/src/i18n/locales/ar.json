@@ -106,7 +106,8 @@
     "website": "محتوى الموقع",
     "feedback": "التقييمات والشكاوى",
     "messaging": "واتساب والإشعارات",
-    "publicSite": "الموقع العام"
+    "publicSite": "الموقع العام",
+    "reports": "التقارير الإدارية"
   },
   "connection": {
     "online": "متصل",
@@ -301,7 +302,8 @@
       "complaint": "شكوى",
       "whatsapp_template": "قالب واتساب",
       "recurring_task": "مهمة متكررة",
-      "system": "النظام"
+      "system": "النظام",
+      "report": "تقرير"
     },
     "actions": {
       "user.created": "إنشاء مستخدم",
@@ -486,7 +488,11 @@
       "whatsapp.sent": "إرسال واتساب",
       "task.recurring_created": "إنشاء مهمة متكررة",
       "task.recurring_deactivated": "إيقاف مهمة متكررة",
-      "system.jobs_run": "تشغيل المهام المجدولة"
+      "system.jobs_run": "تشغيل المهام المجدولة",
+      "user.mfa_enabled": "تفعيل التحقق بخطوتين",
+      "user.mfa_disabled": "إيقاف التحقق بخطوتين",
+      "user.mfa_reset": "إعادة تعيين التحقق بخطوتين",
+      "report.exported": "تصدير تقرير"
     }
   },
   "loginHistory": {
@@ -556,7 +562,8 @@
       "finance.invoice_prefix": "بادئة رقم الفاتورة",
       "engagement.feedback_link_days": "صلاحية رابط التقييم (أيام)",
       "engagement.public_quote_requests_per_hour": "حد طلبات الموقع لكل عنوان بالساعة",
-      "engagement.reminder_hours_before_event": "التذكير قبل المناسبة (ساعات)"
+      "engagement.reminder_hours_before_event": "التذكير قبل المناسبة (ساعات)",
+      "security.mfa_required_for_managers": "التحقق بخطوتين إلزامي للمالك والمديرين"
     },
     "readOnly": "ثابت في النظام",
     "saveTitle": "حفظ الإعدادات",
@@ -688,7 +695,12 @@
     "FEEDBACK_ALREADY_SUBMITTED": "تم إرسال هذا التقييم مسبقاً. شكراً لك!",
     "CONSENT_REQUIRED": "لا يمكن النشر دون موافقة العميل.",
     "PROVIDER_NOT_CONFIGURED": "تكامل واتساب غير مُعد.",
-    "NO_PHONE": "لا يوجد رقم هاتف صالح للعميل."
+    "NO_PHONE": "لا يوجد رقم هاتف صالح للعميل.",
+    "MFA_ENROLLMENT_REQUIRED": "يجب تفعيل التحقق بخطوتين لحسابك أولاً.",
+    "MFA_CODE_INVALID": "رمز التحقق غير صحيح أو منتهي.",
+    "MFA_NOT_CONFIGURED": "التحقق بخطوتين غير مُعد على الخادم.",
+    "MFA_ALREADY_ENABLED": "التحقق بخطوتين مفعّل مسبقاً.",
+    "MFA_REQUIRED_FOR_ROLE": "التحقق بخطوتين إلزامي لهذا الدور ولا يمكن إيقافه."
   },
   "status": {
     "order": {
@@ -1868,5 +1880,62 @@
     "empty": "لا توجد إشعارات.",
     "markAll": "تعليم الكل كمقروء",
     "open": "الإشعارات ({{n}} غير مقروء)"
+  },
+  "mfa": {
+    "setupTitle": "التحقق بخطوتين",
+    "requiredBody": "حسابك يملك صلاحيات إدارية، لذلك يجب ربطه بتطبيق مصادقة (مثل Google Authenticator) قبل المتابعة.",
+    "optionalBody": "أضف طبقة حماية إضافية لحسابك عبر تطبيق مصادقة.",
+    "alreadyEnabled": "التحقق بخطوتين مفعّل لحسابك.",
+    "start": "بدء الإعداد",
+    "step1": "افتح تطبيق المصادقة على هاتفك.",
+    "step2": "أضف حساباً جديداً وأدخل المفتاح الظاهر أدناه (أو افتح الرابط على الهاتف).",
+    "step3": "أدخل الرمز المكوّن من 6 أرقام الظاهر في التطبيق.",
+    "openApp": "فتح في تطبيق المصادقة",
+    "code": "رمز التحقق",
+    "enable": "تفعيل",
+    "verify": "تحقق",
+    "loginPrompt": "أدخل الرمز من تطبيق المصادقة لإكمال الدخول.",
+    "reset": "إعادة تعيين التحقق بخطوتين",
+    "resetBody": "سيتم تسجيل خروج المستخدم وعليه إعداد التحقق بخطوتين من جديد."
+  },
+  "drafts": {
+    "restored": "تمت استعادة مسودة محفوظة على هذا الجهاز."
+  },
+  "reports": {
+    "title": "التقارير الإدارية",
+    "subtitle": "المبيعات والتشغيل والمخزون والربحية ورضا العملاء والأصول",
+    "exportCsv": "تصدير CSV",
+    "tabs": {
+      "sales": "المبيعات",
+      "operations": "التشغيل",
+      "inventory": "المخزون",
+      "event-profitability": "ربحية المناسبات",
+      "satisfaction": "رضا العملاء",
+      "assets": "الأصول"
+    },
+    "inquiries": "الاستفسارات",
+    "conversion": "نسبة التحويل",
+    "acceptance": "قبول العروض",
+    "netRevenue": "صافي الإيراد",
+    "events": "المناسبات",
+    "onTime": "الالتزام بالموعد",
+    "avgDelay": "متوسط التأخير (دقيقة)",
+    "checklists": "بنود قوائم التحقق",
+    "bookedHours": "ساعات الحجز",
+    "utilization": "نسبة الاستخدام",
+    "stockValue": "قيمة المخزون",
+    "consumption": "تكلفة الاستهلاك",
+    "waste": "تكلفة الهدر",
+    "date": "التاريخ",
+    "revenue": "الإيراد",
+    "materials": "المواد والهدر",
+    "labour": "العمالة",
+    "transport": "النقل",
+    "profit": "الربح",
+    "margin": "الهامش",
+    "responses": "الردود",
+    "satisfied": "راضون (4-5)",
+    "maintenanceRecords": "سجلات الصيانة",
+    "cartUnit": "العربة"
   }
 }

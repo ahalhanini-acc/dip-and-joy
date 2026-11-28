@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { CURRENT_PHASE, PERMISSIONS } from '@dj/shared';
 import { ACCOUNTS } from './env';
 import { login, useLocale } from './helpers';
 
@@ -49,7 +50,10 @@ test.describe('administration (owner)', () => {
     await expect(page.getByTestId('roles-list').locator('a')).toHaveCount(10);
     await page.getByRole('link', { name: /Driver/ }).click();
     await expect(page.locator('[data-key="dashboard.view"]')).toBeChecked();
-    await expect(page.getByText(/^Phase \d+$/).first()).toBeVisible();
+    // Keys of later phases are labelled "Phase N"; once every phase is built there are none left.
+    const planned = PERMISSIONS.filter((k) => k.phase > CURRENT_PHASE).length;
+    if (planned > 0) await expect(page.getByText(/^Phase \d+$/).first()).toBeVisible();
+    else await expect(page.getByText(/^Phase \d+$/)).toHaveCount(0);
     await page.goBack();
     await page.getByRole('link', { name: /Owner \/ Super Admin/ }).click();
     await expect(page.getByText('The Owner implicitly holds every permission').first()).toBeVisible();

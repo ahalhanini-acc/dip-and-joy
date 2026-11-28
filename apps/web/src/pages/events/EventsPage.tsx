@@ -14,6 +14,7 @@ import { Input, NativeSelect, Textarea } from '@/components/ui/input';
 import { PageHeader } from '@/components/ui/page-header';
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table';
 import { api } from '@/lib/api';
+import { useDraft } from '@/lib/drafts';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 
@@ -180,18 +181,19 @@ function ReturnsForm({ orderId, materials, onDone }: { orderId: string; material
   const { t } = useTranslation();
   const localized = useLocalized();
   type Row = Record<(typeof FIELDS)[number], string> & { foodSafetyStatus: string; nothingRemainingConfirmed: boolean };
-  const [rows, setRows] = useState<Record<string, Row>>(() => Object.fromEntries(materials.map((m) => [m.id, { returnedUsable: '0', quarantined: '0', consumed: '0', wasted: '0', damaged: '0', missing: '0', foodSafetyStatus: 'safe_reusable', nothingRemainingConfirmed: false }])));
+  const [rows, setRows, clearDraft, restored] = useDraft<Record<string, Row>>(`event-returns-${orderId}`, Object.fromEntries(materials.map((m) => [m.id, { returnedUsable: '0', quarantined: '0', consumed: '0', wasted: '0', damaged: '0', missing: '0', foodSafetyStatus: 'safe_reusable', nothingRemainingConfirmed: false }])));
   const [key] = useState(newKey);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   return (
     <form className="mt-4 flex flex-col gap-3 rounded-md border border-border p-3" data-testid="returns-form" onSubmit={async (e) => {
       e.preventDefault(); setBusy(true); setError(null);
-      try { onDone(await api<{ event: EventDetail }>(`/api/events/${orderId}/materials/return`, { method: 'POST', body: { idempotencyKey: key, lines: Object.entries(rows).map(([materialLineId, r]) => ({ materialLineId, ...r, foodSafetyStatus: r.foodSafetyStatus || null })) } })); }
+      try { onDone(await api<{ event: EventDetail }>(`/api/events/${orderId}/materials/return`, { method: 'POST', body: { idempotencyKey: key, lines: Object.entries(rows).filter(([id]) => materials.some((m) => m.id === id)).map(([materialLineId, r]) => ({ materialLineId, ...r, foodSafetyStatus: r.foodSafetyStatus || null })) } })); clearDraft(); }
       catch (err) { setError(err); } finally { setBusy(false); }
     }}>
+      {restored && <p className="text-xs text-muted-foreground" data-testid="draft-restored">{t('drafts.restored')}</p>}
       {materials.map((m) => {
-        const r = rows[m.id]!;
+        const r = rows[m.id] ?? { returnedUsable: '0', quarantined: '0', consumed: '0', wasted: '0', damaged: '0', missing: '0', foodSafetyStatus: 'safe_reusable', nothingRemainingConfirmed: false };
         const set = (patch: Partial<Row>) => setRows({ ...rows, [m.id]: { ...r, ...patch } });
         const issued = (Number(m.issuedQuantity) + Number(m.additionalIssuedQuantity)).toFixed(4);
         return (

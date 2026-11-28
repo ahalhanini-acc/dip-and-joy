@@ -27,6 +27,7 @@ export const DEFAULT_ACCOUNTS: Seed[] = [
   { code: '2200', ar: 'دفعات مقدمة من العملاء', en: 'Customer advances (deposits)', type: 'liability', parent: '2000', key: 'customer_deposits' },
   { code: '2300', ar: 'ضريبة المبيعات المستحقة', en: 'Output tax payable', type: 'liability', parent: '2000', key: 'tax_payable' },
   { code: '2400', ar: 'رواتب مستحقة', en: 'Payroll liabilities', type: 'liability', parent: '2000', key: 'payroll_liabilities' },
+  { code: '2500', ar: 'مصاريف مستحقة', en: 'Accrued expenses', type: 'liability', parent: '2000', key: 'accrued_expenses' },
   { code: '3000', ar: 'حقوق الملكية', en: 'Equity', type: 'equity', header: true },
   { code: '3100', ar: 'رأس المال', en: "Owner's capital", type: 'equity', parent: '3000', key: 'owner_capital' },
   { code: '3200', ar: 'أرباح مدورة', en: 'Retained earnings', type: 'equity', parent: '3000', key: 'retained_earnings' },

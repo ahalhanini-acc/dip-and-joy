@@ -1,5 +1,5 @@
 import type { Database } from '@dj/db';
-import { accountingPeriods, accounts, cashBankAccounts, journalEntries, journalEntryLines, stockMovements, supplierInvoices, users } from '@dj/db';
+import { accountingPeriods, accounts, cashBankAccounts, journalEntries, journalEntryLines, stockMovements, supplierInvoices, transportationAssignments, users } from '@dj/db';
 import {
   accountInputSchema,
   accountUpdateSchema,
@@ -19,7 +19,7 @@ import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { audit } from '../lib/audit';
 import { ApiError, forbidden, notFound, parseJson, parseValue, uuidParam } from '../lib/errors';
-import { ensureOpenPeriod, postStockMovementJournal, postSupplierInvoiceJournal, reverseJournal } from '../lib/posting';
+import { ensureOpenPeriod, postStockMovementJournal, postSupplierInvoiceJournal, reverseJournal, syncTransportCostJournal } from '../lib/posting';
 import { perm, route } from '../lib/registry';
 import { maybeCsv } from '../lib/csv';
 import { nextNumber } from '../lib/sequences';
@@ -181,8 +181,12 @@ export function registerAccountingRoutes(app: Hono<AppEnv>) {
       const sis = await tx.select({ id: supplierInvoices.id }).from(supplierInvoices).where(and(inArray(supplierInvoices.status, ['posted', 'partially_paid', 'paid']), notInArray(sql`'supplier_invoice:' || ${supplierInvoices.id}::text`, postedKeys)));
       let invoicesPosted = 0;
       for (const x of sis) if ((await postSupplierInvoiceJournal(tx, x.id, actorId))?.duplicate === false) invoicesPosted++;
-      await audit(c, { action: 'accounting.backfill', entityType: 'journal_entry', metadata: { movements, supplierInvoices: invoicesPosted } }, tx);
-      return { movements, supplierInvoices: invoicesPosted };
+      // DJ-AUDIT-0007: transport costs recorded before they were posted to the ledger (idempotent: posts only differences).
+      const trs = await tx.select({ id: transportationAssignments.id }).from(transportationAssignments).where(sql`${transportationAssignments.fuelCost} + ${transportationAssignments.deliveryCost} + ${transportationAssignments.otherCost} > 0`);
+      let transport = 0;
+      for (const x of trs) if (await syncTransportCostJournal(tx, x.id, actorId)) transport++;
+      await audit(c, { action: 'accounting.backfill', entityType: 'journal_entry', metadata: { movements, supplierInvoices: invoicesPosted, transport } }, tx);
+      return { movements, supplierInvoices: invoicesPosted, transport };
     });
     return c.json(out);
   });

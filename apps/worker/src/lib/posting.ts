@@ -15,6 +15,7 @@ import {
   stockMovements,
   supplierInvoiceLines,
   supplierInvoices,
+  transportationAssignments,
 } from '@dj/db';
 import { businessDate, mulRatio, parseMoney, toDecimalString, type Fils } from '@dj/shared';
 import { and, eq, inArray, isNull, lte, gte, ne, sql } from 'drizzle-orm';
@@ -240,4 +241,39 @@ export async function refreshOrderFinancialStatus(tx: Tx, orderId: string) {
 export async function customerName(tx: Pick<Tx, 'select'>, id: string) {
   const [c] = await tx.select({ n: customers.fullName }).from(customers).where(eq(customers.id, id));
   return c?.n ?? '';
+}
+
+// ───────────── Transport costs (DJ-AUDIT-0007) ─────────────
+/**
+ * Keeps the ledger equal to the transport costs recorded on an assignment: Dr transport_expense / Cr accrued_expenses,
+ * tagged with the order (event profitability reads it from the ledger). Only the DIFFERENCE from what is already posted
+ * is posted, as a new entry (posted entries are never edited); unchanged costs post nothing. Call inside the
+ * transaction that changed the costs, after locking the assignment row.
+ */
+export async function syncTransportCostJournal(tx: Tx, assignmentId: string, postedBy: string) {
+  const [t] = await tx.select().from(transportationAssignments).where(eq(transportationAssignments.id, assignmentId));
+  if (!t) return null;
+  const target = parseMoney(t.fuelCost) + parseMoney(t.deliveryCost) + parseMoney(t.otherCost);
+  const expenseId = await accountIdByKey(tx, 'transport_expense');
+  const [posted] = await tx
+    .select({ dr: sql<string>`coalesce(sum(${journalEntryLines.debit}), 0)::text`, cr: sql<string>`coalesce(sum(${journalEntryLines.credit}), 0)::text`, n: sql<string>`count(distinct ${journalEntries.id})::text` })
+    .from(journalEntryLines)
+    .innerJoin(journalEntries, eq(journalEntries.id, journalEntryLines.journalEntryId))
+    .where(and(eq(journalEntries.sourceType, 'transport_assignment'), eq(journalEntries.sourceId, assignmentId), eq(journalEntries.status, 'posted'), eq(journalEntryLines.accountId, expenseId)));
+  const current = parseMoney(posted?.dr ?? '0') - parseMoney(posted?.cr ?? '0');
+  const delta = target - current;
+  if (delta === 0n) return null;
+  const amount = delta > 0n ? delta : -delta;
+  const [expense, accrual] = delta > 0n ? [{ debit: amount }, { credit: amount }] : [{ credit: amount }, { debit: amount }];
+  return postJournal(tx, {
+    description: `Transport cost ${delta > 0n ? 'recorded' : 'reduced'} (${toDecimalString(target)} JOD total)`,
+    sourceType: 'transport_assignment',
+    sourceId: assignmentId,
+    idempotencyKey: `transport_cost:${assignmentId}:${Number(posted?.n ?? '0') + 1}`,
+    postedBy,
+    lines: [
+      { account: { id: expenseId }, ...expense, orderId: t.orderId, description: 'transport' },
+      { account: { key: 'accrued_expenses' }, ...accrual, orderId: t.orderId, description: 'transport' },
+    ],
+  });
 }

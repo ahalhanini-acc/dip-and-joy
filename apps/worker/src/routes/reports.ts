@@ -24,7 +24,6 @@ import {
   quotations,
   resourceReservations,
   stockMovements,
-  transportationAssignments,
 } from '@dj/db';
 import { businessDate, dateRangeQuery, parseMoney, toDecimalString, zonedLocalToIso } from '@dj/shared';
 import { and, eq, gte, inArray, isNotNull, isNull, lt, lte, ne, sql } from 'drizzle-orm';
@@ -102,14 +101,13 @@ export function registerReportRoutes(app: Hono<AppEnv>) {
     return c.json({ from: r.from, to: r.to, valueByCategory: rows, totalValue: s(rows.reduce((a, x) => a + m(x.stockValue), 0n)), movements: moves.map((x) => ({ type: x.type, count: num(x.n), cost: s(m(x.cost)) })), consumptionCost: s(consumption), wasteCost: s(waste), wasteRate: consumption + waste > 0n ? (Number(waste) / Number(consumption + waste)).toFixed(3) : null, lowStockProducts: num(low[0]?.n) });
   });
 
-  // ───────────── Event profitability (from the general ledger + transport costs) ─────────────
+  // ───────────── Event profitability (from the general ledger, incl. posted transport costs) ─────────────
   route(app, 'GET', '/api/reports/event-profitability', perm('reports.event_profitability.view'), async (c) => {
     const r = range(parseValue(dateRangeQuery, c.req.query()));
     const db = c.get('db');
     const evs = await db.select({ id: orders.id, ref: orders.reference, status: orders.operationalStatus, date: events.eventDate, guests: orders.guestCount, customer: customers.fullName }).from(orders).innerJoin(events, eq(events.orderId, orders.id)).innerJoin(customers, eq(customers.id, orders.customerId)).where(and(gte(events.eventDate, r.from), lte(events.eventDate, r.to), ne(orders.operationalStatus, 'cancelled')));
     const ids = evs.map((e) => e.id);
     const gl = ids.length ? await db.select({ orderId: journalEntryLines.orderId, key: accounts.systemKey, type: accounts.accountType, dr: sql<string>`coalesce(sum(${journalEntryLines.debit}), 0)`, cr: sql<string>`coalesce(sum(${journalEntryLines.credit}), 0)` }).from(journalEntryLines).innerJoin(journalEntries, eq(journalEntries.id, journalEntryLines.journalEntryId)).innerJoin(accounts, eq(accounts.id, journalEntryLines.accountId)).where(and(eq(journalEntries.status, 'posted'), inArray(journalEntryLines.orderId, ids), inArray(accounts.accountType, ['revenue', 'expense']))).groupBy(journalEntryLines.orderId, accounts.systemKey, accounts.accountType) : [];
-    const tr = ids.length ? await db.select({ orderId: transportationAssignments.orderId, cost: sql<string>`coalesce(sum(${transportationAssignments.fuelCost} + ${transportationAssignments.deliveryCost} + ${transportationAssignments.otherCost}), 0)` }).from(transportationAssignments).where(inArray(transportationAssignments.orderId, ids)).groupBy(transportationAssignments.orderId) : [];
     const rows = evs.map((e) => {
       const mine = gl.filter((g) => g.orderId === e.id);
       const revenue = mine.filter((g) => g.type === 'revenue').reduce((a, g) => a + m(g.cr) - m(g.dr), 0n);
@@ -117,8 +115,10 @@ export function registerReportRoutes(app: Hono<AppEnv>) {
       const materials = exp(['cogs']);
       const waste = exp(['waste_expense']);
       const labour = exp(['salaries_expense']);
-      const other = mine.filter((g) => g.type === 'expense' && !['cogs', 'waste_expense', 'salaries_expense'].includes(g.key ?? '')).reduce((a, g) => a + m(g.dr) - m(g.cr), 0n);
-      const transport = m(tr.find((t) => t.orderId === e.id)?.cost);
+      // DJ-AUDIT-0007 / decision P9-6: transport comes from the ledger (posted from the transport assignment), so the
+      // report and the P&L can never disagree and nothing is counted twice.
+      const transport = exp(['transport_expense']);
+      const other = mine.filter((g) => g.type === 'expense' && !['cogs', 'waste_expense', 'salaries_expense', 'transport_expense'].includes(g.key ?? '')).reduce((a, g) => a + m(g.dr) - m(g.cr), 0n);
       const cost = materials + waste + labour + other + transport;
       const profit = revenue - cost;
       return { orderId: e.id, reference: e.ref, date: e.date, customer: e.customer, guests: e.guests, status: e.status, revenue: s(revenue), materials: s(materials), waste: s(waste), labour: s(labour), transport: s(transport), other: s(other), profit: s(profit), margin: revenue > 0n ? (Number(profit) / Number(revenue)).toFixed(3) : null };

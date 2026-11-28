@@ -7,7 +7,9 @@ import { PUBLIC, perm, route } from '../lib/registry';
 
 export function registerSystemRoutes(app: Hono<AppEnv>) {
   /** Liveness only — no database call, no version details that help an attacker. */
-  route(app, 'GET', '/api/health', PUBLIC, async (c) => c.json({ ok: true }));
+  // `mfaConfigured` lets the release smoke check catch a deployment without the MFA secret (DJ-AUDIT-0015). It reveals
+  // nothing exploitable: without the secret a production build refuses Owner/Manager logins (fail closed).
+  route(app, 'GET', '/api/health', PUBLIC, async (c) => c.json({ ok: true, mfaConfigured: !!c.get('mfaKey') }));
 
   /**
    * Phase 1 dashboard: only REAL figures that exist in Phase 1 (users, sessions, login failures).

@@ -64,6 +64,13 @@
       "when": 1795801152697,
       "tag": "0008_integrity_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795865673935,
+      "tag": "0009_invoice_lock",
+      "breakpoints": true
     }
   ]
 }

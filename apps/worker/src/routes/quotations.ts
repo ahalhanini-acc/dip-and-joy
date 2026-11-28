@@ -49,7 +49,7 @@ import { audit } from '../lib/audit';
 import { computeCosting, recalculateOrderItems } from '../lib/costing';
 import { ApiError, forbidden, notFound, parseJson, uuidParam } from '../lib/errors';
 import { lockOrder, registerPrerequisite, transitionOrder } from '../lib/order-workflow';
-import { rateLimit } from '../lib/rate-limit';
+import { lookupPublicToken, rateLimit } from '../lib/rate-limit';
 import { PUBLIC, perm, route } from '../lib/registry';
 import { blockedWindow, expireHolds } from '../lib/reservations';
 import { nextNumber } from '../lib/sequences';
@@ -403,8 +403,7 @@ export function registerQuotationRoutes(app: Hono<AppEnv>) {
   route(app, 'GET', '/api/public/quotations/:token', PUBLIC, async (c) => {
     await rateLimit(c, 'public-quote', 60, 600);
     const db = c.get('db');
-    const found = await versionByToken(db, c.req.param('token') ?? '');
-    if (!found) throw notFound();
+    const found = await lookupPublicToken(c, () => versionByToken(db, c.req.param('token') ?? ''));
     let status = found.v.status;
     if (status === 'sent' && found.v.validUntil < new Date()) {
       await db.update(quotationVersions).set({ status: 'expired' }).where(eq(quotationVersions.id, found.v.id));
@@ -417,6 +416,7 @@ export function registerQuotationRoutes(app: Hono<AppEnv>) {
 
   route(app, 'POST', '/api/public/quotations/:token/accept', PUBLIC, async (c) => {
     await rateLimit(c, 'public-quote-decide', 10, 600);
+    await lookupPublicToken(c, () => versionByToken(c.get('db'), c.req.param('token') ?? ''));
     const input = await parseJson(c, publicDecisionSchema);
     const db = c.get('db');
     const res = await db.transaction(async (tx) => {
@@ -461,6 +461,7 @@ export function registerQuotationRoutes(app: Hono<AppEnv>) {
 
   route(app, 'POST', '/api/public/quotations/:token/reject', PUBLIC, async (c) => {
     await rateLimit(c, 'public-quote-decide', 10, 600);
+    await lookupPublicToken(c, () => versionByToken(c.get('db'), c.req.param('token') ?? ''));
     const input = await parseJson(c, publicDecisionSchema);
     const db = c.get('db');
     await db.transaction(async (tx) => {

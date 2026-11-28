@@ -173,6 +173,87 @@ describe('double-entry accounting guards', () => {
   });
 });
 
+describe('issued invoices are locked at the database level (DJ-AUDIT-0008)', () => {
+  let cust: string;
+  const mk = async (status: 'draft' | 'issued', kind: 'invoice' | 'credit_note' = 'invoice', original: string | null = null) =>
+    (await one<{ id: string }>(
+      `INSERT INTO invoices (number, kind, original_invoice_id, customer_id, status, subtotal, total) VALUES ($1, $2, $3, $4, $5, '100', '100') RETURNING id`,
+      [`INV-${Math.random().toString(36).slice(2)}`, kind, original, cust, status],
+    )).id;
+  const line = (inv: string) => q(`INSERT INTO invoice_lines (invoice_id, description_ar, description_en, quantity, unit_price, line_total) VALUES ($1,'x','x','1','100','100')`, [inv]);
+  const issue = (inv: string) => q(`UPDATE invoices SET status='issued', issue_date=current_date, due_date=current_date+14, issued_at=now() WHERE id=$1`, [inv]);
+
+  beforeAll(async () => {
+    cust = (await one<{ id: string }>(`INSERT INTO customers (code, full_name, phone_primary, phone_primary_normalized) VALUES ('C-INV-LOCK','Lock','0790000000','+962790000000') RETURNING id`)).id;
+  });
+
+  it('a draft invoice and its lines stay editable, and can be issued', async () => {
+    const inv = await mk('draft');
+    await line(inv);
+    await q(`UPDATE invoices SET subtotal='120', total='120' WHERE id=$1`, [inv]);
+    await q(`UPDATE invoice_lines SET unit_price='120', line_total='120' WHERE invoice_id=$1`, [inv]);
+    await q(`DELETE FROM invoice_lines WHERE invoice_id=$1`, [inv]);
+    await line(inv);
+    await issue(inv);
+    expect((await one<{ status: string }>(`SELECT status FROM invoices WHERE id=$1`, [inv])).status).toBe('issued');
+  });
+
+  it('rejects any change to amounts, parties, dates or lines once issued', async () => {
+    const inv = await mk('draft');
+    await line(inv);
+    await issue(inv);
+    for (const stmt of [
+      `UPDATE invoices SET total = total + 1 WHERE id='${inv}'`,
+      `UPDATE invoices SET subtotal = subtotal + 1, total = total + 1 WHERE id='${inv}'`,
+      `UPDATE invoices SET tax_amount = tax_amount + 1 WHERE id='${inv}'`,
+      `UPDATE invoices SET discount_amount = discount_amount + 1 WHERE id='${inv}'`,
+      `UPDATE invoices SET customer_id = customer_id WHERE false`, // control: no-op statement must not throw
+      `UPDATE invoices SET number = number || 'X' WHERE id='${inv}'`,
+      `UPDATE invoices SET issue_date = issue_date - 1 WHERE id='${inv}'`,
+      `UPDATE invoices SET due_date = due_date + 30 WHERE id='${inv}'`,
+      `UPDATE invoices SET prices_include_tax = NOT prices_include_tax WHERE id='${inv}'`,
+      `UPDATE invoices SET status = 'draft' WHERE id='${inv}'`,
+      `DELETE FROM invoices WHERE id='${inv}'`,
+      `UPDATE invoice_lines SET unit_price = unit_price + 1 WHERE invoice_id='${inv}'`,
+      `UPDATE invoice_lines SET description_en = 'changed' WHERE invoice_id='${inv}'`,
+      `DELETE FROM invoice_lines WHERE invoice_id='${inv}'`,
+      `INSERT INTO invoice_lines (invoice_id, description_ar, description_en, quantity, unit_price, line_total) VALUES ('${inv}','x','x','1','5','5')`,
+    ]) {
+      if (stmt.endsWith('WHERE false')) {
+        await expect(q(stmt)).resolves.toBeDefined();
+        continue;
+      }
+      await expect(q(stmt), stmt).rejects.toThrow(/DJ_IMMUTABLE/);
+    }
+  });
+
+  it('still allows settlement, collection and status progress on an issued invoice', async () => {
+    const inv = await mk('draft');
+    await line(inv);
+    await issue(inv);
+    await q(`UPDATE invoices SET amount_paid='40', status='partially_paid', updated_at=now() WHERE id=$1`, [inv]);
+    await q(`UPDATE invoices SET amount_credited='10', amount_written_off='5', notes='n' WHERE id=$1`, [inv]);
+    await q(`UPDATE invoices SET amount_paid='0', status='issued' WHERE id=$1`, [inv]); // payment reversal
+    await q(`UPDATE invoices SET status='cancelled' WHERE id=$1`, [inv]);
+    expect((await one<{ status: string }>(`SELECT status FROM invoices WHERE id=$1`, [inv])).status).toBe('cancelled');
+  });
+
+  it('a credit note may get its lines in the transaction that creates it, never later', async () => {
+    const orig = await mk('draft');
+    await issue(orig);
+    await q('BEGIN');
+    try {
+      const cn = await mk('issued', 'credit_note', orig);
+      await line(cn);
+      await q('COMMIT');
+      await expect(line(cn)).rejects.toThrow(/DJ_IMMUTABLE/);
+    } catch (e) {
+      await q('ROLLBACK').catch(() => {});
+      throw e;
+    }
+  });
+});
+
 describe('reversibility: every DOWN migration restores the previous state', () => {
   it('applying all DOWN files in reverse leaves an empty public schema', async () => {
     const fresh = await createTestDatabase({ seed: false });

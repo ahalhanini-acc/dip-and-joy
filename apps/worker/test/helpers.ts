@@ -11,10 +11,12 @@ export const PASSWORD = 'Test-password-123';
 export const MFA_KEY = 'test-only-mfa-key';
 const BASE = 'http://localhost';
 
-export async function setup(opts: { whatsapp?: WhatsAppProvider | null } = {}) {
+export async function setup(opts: { whatsapp?: WhatsAppProvider | null; production?: boolean } = {}) {
   const t = await createTestDatabase();
   const files = { store: memoryStore(), signingKey: 'test-only-signing-key' };
-  const app = createApp({ getDb: () => ({ db: t.db, close: async () => {} }), getFiles: () => files, getWhatsApp: () => opts.whatsapp ?? null, getMfaKey: () => MFA_KEY });
+  /** Mutable so a test can simulate a deployment whose MFA secret is missing (DJ-AUDIT-0015). */
+  const mfa = { key: MFA_KEY as string | null };
+  const app = createApp({ getDb: () => ({ db: t.db, close: async () => {} }), getFiles: () => files, getWhatsApp: () => opts.whatsapp ?? null, getMfaKey: () => mfa.key, isProductionBuild: () => opts.production ?? false });
   /** TOTP secrets of test users with two-step verification (by e-mail). */
   const totpSecrets = new Map<string, string>();
   // One hash reused for every test user (PBKDF2 is intentionally slow).
@@ -96,7 +98,7 @@ export async function setup(opts: { whatsapp?: WhatsAppProvider | null } = {}) {
     await t.db.update(users).set({ isActive }).where(eq(users.id, id));
   }
 
-  return { ...t, db: t.db as Database, app, roleIds, totpSecrets, createUser, createEmptyRole, request, login, as, setActive };
+  return { ...t, db: t.db as Database, app, mfa, roleIds, totpSecrets, createUser, createEmptyRole, request, login, as, setActive };
 }
 
 export type Harness = Awaited<ReturnType<typeof setup>>;

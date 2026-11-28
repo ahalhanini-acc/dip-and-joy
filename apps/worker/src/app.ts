@@ -35,6 +35,8 @@ export interface AppDeps {
   getWhatsApp?: (env: Env) => WhatsAppProvider | null;
   /** Server secret for two-step verification; null = MFA unavailable. */
   getMfaKey?: (env: Env) => string | null;
+  /** True only for a production BUILD (compile-time, not APP_ENV). Missing MFA secret then fails closed. */
+  isProductionBuild?: (env: Env) => boolean;
 }
 
 /** Postgres errors raised by our integrity triggers/constraints → stable API codes. */
@@ -44,6 +46,7 @@ function mapDatabaseError(err: unknown): ApiError | null {
   const msg = `${e?.message ?? ''} ${e?.cause?.message ?? ''}`;
   if (msg.includes('DJ_PERIOD_CLOSED') || msg.includes('DJ_DATE_OUTSIDE_PERIOD')) return new ApiError(409, 'PERIOD_CLOSED');
   if (msg.includes('DJ_UNBALANCED')) return new ApiError(409, 'ENTRY_UNBALANCED');
+  if (msg.includes('DJ_IMMUTABLE')) return new ApiError(409, 'RECORD_LOCKED');
   if (code === '23505') return new ApiError(409, 'CONFLICT');
   if (code === '23P01') return new ApiError(409, 'RESOURCE_CONFLICT');
   if (code === '23503' || code === '23514' || code === '23001') return new ApiError(409, 'CONFLICT');
@@ -62,6 +65,7 @@ export function createApp(deps: AppDeps) {
     c.set('files', deps.getFiles?.(c.env) ?? null);
     c.set('whatsapp', deps.getWhatsApp?.(c.env) ?? null);
     c.set('mfaKey', deps.getMfaKey?.(c.env) ?? null);
+    c.set('mfaFailClosed', !c.get('mfaKey') && (deps.isProductionBuild?.(c.env) ?? false));
     try {
       await next();
     } finally {

@@ -28,6 +28,7 @@ const app = createApp({
   getDb: (env: Env) => createNeonDatabase(env.DATABASE_URL),
   getWhatsApp: (env: Env) => (env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID ? cloudApiProvider(env.WHATSAPP_TOKEN, env.WHATSAPP_PHONE_NUMBER_ID) : null),
   getMfaKey: (env: Env) => env.MFA_ENCRYPTION_KEY ?? null,
+  isProductionBuild: () => DEPLOY_ENV === 'production',
   getFiles: (env: Env) => (env.SENSITIVE_FILES && env.FILE_SIGNING_KEY ? { store: r2Store(env.SENSITIVE_FILES), signingKey: env.FILE_SIGNING_KEY } : null),
 });
 

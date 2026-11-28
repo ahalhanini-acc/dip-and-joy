@@ -131,6 +131,11 @@ export function registerAuthRoutes(app: Hono<AppEnv>) {
       return fail(lock ? 'bad_password_locked' : 'bad_password', 'INVALID_CREDENTIALS', 401);
     }
     if (!row.user.isActive) return fail('inactive', 'ACCOUNT_DISABLED', 403);
+    // DJ-AUDIT-0015: production without the MFA secret → Owner/Manager accounts are refused (fail closed).
+    if (c.get('mfaFailClosed') && isPrivilegedTier(row.role.tier)) {
+      await db.insert(loginEvents).values({ userId: row.user.id, emailAttempted: input.email, success: false, failureReason: 'mfa_not_configured', ip, userAgent });
+      throw new ApiError(503, 'MFA_NOT_CONFIGURED');
+    }
 
     if (row.user.mfaEnabled) {
       // Two-step verification: no session until the TOTP code is verified.

@@ -15,7 +15,8 @@ export const publicQuoteRequestSchema = z.object({
   details: text(2000).optional(),
   locale: z.enum(['ar', 'en']).default('ar'),
   website: z.string().max(200).optional(),
-  startedAt: z.number().int().optional(),
+  /** Required (DJ-AUDIT-0030): the website form always sends it; omitting it no longer bypasses the fill-time check. */
+  startedAt: z.number().int().positive(),
 });
 export const feedbackSubmitSchema = z.object({
   productQuality: rating,

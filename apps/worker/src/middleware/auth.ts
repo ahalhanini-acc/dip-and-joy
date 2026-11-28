@@ -87,6 +87,8 @@ export function requireAuth(opts: { allowWhilePasswordChangeRequired?: boolean }
     if (auth.user.mustChangePassword && !opts.allowWhilePasswordChangeRequired) {
       throw new ApiError(403, 'PASSWORD_CHANGE_REQUIRED');
     }
+    // DJ-AUDIT-0015: never let a privileged account fall back to password-only access in production.
+    if (!opts.allowWhilePasswordChangeRequired && c.get('mfaFailClosed') && isPrivilegedTier(auth.user.tier)) throw new ApiError(503, 'MFA_NOT_CONFIGURED');
     // Decision D1: Owner and Manager accounts must enrol in two-step verification before doing anything else.
     if (!opts.allowWhilePasswordChangeRequired && c.get('mfaKey') && (await mfaEnrollmentRequired(c.get('db'), auth.user))) throw new ApiError(403, 'MFA_ENROLLMENT_REQUIRED');
     c.set('auth', auth);

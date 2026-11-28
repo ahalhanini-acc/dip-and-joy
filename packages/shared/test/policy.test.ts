@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Actor, canAssignRole, canChangePermissionKeys, canEditRole, canManageAccount, hasPermission } from '../src';
+import { type Actor, canAssignRole, canChangePermissionKeys, canEditRole, canManageAccount, canMoveBetweenRoles, hasPermission } from '../src';
 
 const owner: Actor = { userId: 'o1', tier: 'owner', wildcard: true, permissions: new Set() };
 const gm: Actor = { userId: 'm1', tier: 'manager', wildcard: false, permissions: new Set(['users.edit', 'users.view']) };
@@ -63,5 +63,18 @@ describe('policy: Section 0.3 privileged-account control', () => {
     expect(hasPermission(owner, 'settings.edit')).toBe(true);
     expect(hasPermission(gm, 'users.edit')).toBe(true);
     expect(hasPermission(gm, 'settings.edit')).toBe(false);
+  });
+});
+
+describe('role moves obey the no-escalation rule (DJ-AUDIT-0003)', () => {
+  const staffAdmin = { userId: 'a', tier: 'staff' as const, wildcard: false, permissions: new Set(['users.edit', 'orders.view']) };
+  const owner = { userId: 'o', tier: 'owner' as const, wildcard: true, permissions: new Set<string>() };
+  it('refuses a move that grants or removes keys the actor does not hold, listing them', () => {
+    expect(canMoveBetweenRoles(staffAdmin, ['orders.view'], ['orders.view', 'accounting.journal.post'])).toEqual({ ok: false, code: 'PERMISSION_ESCALATION_FORBIDDEN', detail: ['accounting.journal.post'] });
+    expect(canMoveBetweenRoles(staffAdmin, ['orders.view', 'payroll.post'], ['orders.view'])).toEqual({ ok: false, code: 'PERMISSION_ESCALATION_FORBIDDEN', detail: ['payroll.post'] });
+  });
+  it('allows moves that only touch held keys, and anything for the wildcard Owner', () => {
+    expect(canMoveBetweenRoles(staffAdmin, [], ['orders.view'])).toEqual({ ok: true });
+    expect(canMoveBetweenRoles(owner, [], ['accounting.periods.manage'])).toEqual({ ok: true });
   });
 });

@@ -29,7 +29,7 @@ Date: 2026-11-28 · Branch: `main` · Environment used: Neon **DEV** branch only
 | Schema drift (DEV) | ✅ 133 tables match the Drizzle schema |
 | Read-only smoke check (§0.7) | ✅ passed |
 | `npm audit --omit=dev` | ✅ 0 vulnerabilities (8 moderate dev/build-only — docs/11) |
-| GitHub Actions CI | see final commit (green for Phases 1–9) |
+| GitHub Actions CI | ✅ green on every phase commit (Phase 10: run 46105776465) |
 
 Acceptance coverage per item: **docs/12-acceptance-matrix.md**. Security review: **docs/11-security-review.md**.
 

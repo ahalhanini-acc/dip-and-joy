@@ -16,7 +16,7 @@ Hard rules: never connect to production · never deploy · never print/commit se
 | 7 HR, transport, assets, tasks | ✅ done | phase-7 commit | ✅ green |
 | 8 Website, feedback, notifications | ✅ done | phase-8 commit | ✅ green |
 | 9 Reports, PWA, security | ✅ done | phase-9 commit | ✅ green |
-| 10 Validation & readiness | ✅ done | (this commit) | see CI |
+| 10 Validation & readiness | ✅ done | phase-10 commit | ✅ green |
 
 ## Current step
 

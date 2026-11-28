@@ -12,15 +12,19 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": { "APP_ENV": "development" },
+  // Section 0.10: sensitive documents live in a separate PRIVATE bucket (local simulation under wrangler dev).
+  "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-dev" }],
   "observability": { "enabled": true },
   "env": {
     "staging": {
       "name": "dip-and-joy-staging",
-      "vars": { "APP_ENV": "staging" }
+      "vars": { "APP_ENV": "staging" },
+      "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-staging" }]
     },
     "production": {
       "name": "dip-and-joy-production",
-      "vars": { "APP_ENV": "production" }
+      "vars": { "APP_ENV": "production" },
+      "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-production" }]
     }
   }
 }

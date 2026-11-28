@@ -20,3 +20,6 @@ E2E_PASSWORD="change-me-to-a-long-random-password"
 # REQUIRED: fingerprint of the DEV endpoint. db scripts refuse to run without it or if it does not match.
 # Run any db script once to see the value to pin, AFTER confirming in the Neon console that the endpoint is the dev branch.
 DEV_DB_FINGERPRINT=""
+
+# Random 32+ byte secret used to sign short-lived document download links.
+FILE_SIGNING_KEY="<random-secret>"

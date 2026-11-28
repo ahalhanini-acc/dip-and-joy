@@ -12,15 +12,15 @@ Hard rules: never connect to production · never deploy · never print/commit se
 | 3 Catalog, pricing, quotations | ✅ done | phase-3 commit | ✅ green |
 | 4 Purchasing & inventory | ✅ done | phase-4 commit | ✅ green |
 | 5 Event execution | ✅ done | phase-5 commit | ✅ green |
-| 6 Accounting & billing | ✅ done | (this commit) | see CI |
-| 7 HR, transport, assets, tasks | ⏳ next | | |
-| 8 Website, feedback, notifications | ⏳ | | |
+| 6 Accounting & billing | ✅ done | phase-6 commit | ✅ green |
+| 7 HR, transport, assets, tasks | ✅ done | (this commit) | see CI |
+| 8 Website, feedback, notifications | ⏳ next | | |
 | 9 Reports, PWA, security | ⏳ | | |
 | 10 Validation & readiness | ⏳ | | |
 
 ## Current step
 
-Phase 6 committed → start Phase 7 (HR, payroll, transport, assets, maintenance, tasks; re-read spec §21–23, §27; private document storage §0.10).
+Phase 7 committed → start Phase 8 (public website, feedback, WhatsApp (unconfigured + manual), notifications, scheduled jobs incl. hold expiry & recurring tasks; spec §28–30).
 
 ## BLOCKED
 

@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "count": 168,
+  "version": 5,
+  "count": 169,
   "keys": [
     "accounting.accounts.manage",
     "accounting.accounts.view",
@@ -42,6 +42,7 @@
     "customers.view",
     "customers.view_contact",
     "dashboard.view",
+    "employees.compensation.manage",
     "employees.documents.manage",
     "employees.documents.view",
     "employees.manage",

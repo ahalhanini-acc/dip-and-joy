@@ -1,6 +1,7 @@
 import type { Database } from '@dj/db';
 import { Hono } from 'hono';
 import type { AppEnv, Env } from './env';
+import type { FilesDeps } from './lib/files';
 import { ApiError, redact } from './lib/errors';
 import { csrfGuard, requestMeta, securityHeaders } from './middleware/security';
 import { registerAuditRoutes } from './routes/audit';
@@ -14,6 +15,8 @@ import { registerInventoryRoutes } from './routes/inventory';
 import { registerEventRoutes } from './routes/events';
 import { registerAccountingRoutes } from './routes/accounting';
 import { registerBillingRoutes } from './routes/billing';
+import { registerHrRoutes } from './routes/hr';
+import { registerOperationsRoutes } from './routes/operations';
 import { registerRoleRoutes } from './routes/roles';
 import { registerSettingsRoutes } from './routes/settings';
 import { registerSystemRoutes } from './routes/system';
@@ -22,6 +25,8 @@ import { registerUserRoutes } from './routes/users';
 export interface AppDeps {
   /** Returns a database handle for this request and a function to release it. */
   getDb: (env: Env) => { db: Database; close: () => Promise<void> };
+  /** Sensitive document storage + link signing key; null when not configured. */
+  getFiles?: (env: Env) => FilesDeps | null;
 }
 
 /** Postgres errors raised by our integrity triggers/constraints → stable API codes. */
@@ -46,6 +51,7 @@ export function createApp(deps: AppDeps) {
   app.use('/api/*', async (c, next) => {
     const { db, close } = deps.getDb(c.env);
     c.set('db', db);
+    c.set('files', deps.getFiles?.(c.env) ?? null);
     try {
       await next();
     } finally {
@@ -73,6 +79,8 @@ export function createApp(deps: AppDeps) {
   registerEventRoutes(app);
   registerBillingRoutes(app);
   registerAccountingRoutes(app);
+  registerHrRoutes(app);
+  registerOperationsRoutes(app);
 
   app.notFound((c) => c.json({ error: { code: 'NOT_FOUND' } }, 404));
 

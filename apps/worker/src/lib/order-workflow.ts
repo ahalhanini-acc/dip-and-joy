@@ -49,6 +49,8 @@ export function registerTransitionGuard(to: OperationalStatus, guard: Guard) {
 export function registerTransitionHook(to: OperationalStatus, hook: Hook) {
   (HOOKS[to] ??= []).push(hook);
 }
+/** Hooks registered for a status (exposed for tests and diagnostics). */
+export const transitionHooksFor = (to: OperationalStatus): readonly Hook[] => HOOKS[to] ?? [];
 
 export async function lockOrder(tx: Tx, orderId: string): Promise<Order> {
   const [o] = await tx.select().from(orders).where(eq(orders.id, orderId)).for('update');

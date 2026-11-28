@@ -1,5 +1,6 @@
 import type { Database } from '@dj/db';
 import type { Actor, RoleTier } from '@dj/shared';
+import type { FilesDeps } from './lib/files';
 
 /** Worker bindings. Secrets (DATABASE_URL) come from .dev.vars locally and Cloudflare secrets in production. */
 export interface Env {
@@ -8,6 +9,10 @@ export interface Env {
   /** Optional comma-separated extra origins allowed for state-changing requests (e.g. Vite dev server). */
   ALLOWED_ORIGINS?: string;
   ASSETS?: Fetcher;
+  /** Private bucket for sensitive documents (Section 0.10). */
+  SENSITIVE_FILES?: R2Bucket;
+  /** Secret used to sign short-lived download links. */
+  FILE_SIGNING_KEY?: string;
 }
 
 export interface AuthUser {
@@ -35,6 +40,7 @@ export interface Vars {
   auth: AuthContext;
   ip: string | null;
   userAgent: string | null;
+  files: FilesDeps | null;
 }
 
 export type AppEnv = { Bindings: Env; Variables: Vars };

@@ -1,4 +1,4 @@
-import { BadgeCheck, BookOpen, Banknote, BarChart3, Landmark, Receipt, Scale, Boxes, CalendarCheck, Factory, Truck, CalendarDays, ClipboardList, Package, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BookOpen, CalendarClock, HardHat, KanbanSquare, Users2, Wallet, Wrench, Banknote, BarChart3, Landmark, Receipt, Scale, Boxes, CalendarCheck, Factory, Truck, CalendarDays, ClipboardList, Package, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
 
 /** Central navigation config. Each entry is shown only if the user holds its permission key. */
 export interface NavItem {
@@ -32,6 +32,18 @@ export const NAV_SECTIONS: { label: string | null; items: NavItem[] }[] = [
       { to: '/inventory', label: 'nav.inventory', icon: Boxes, permission: 'inventory.view' },
       { to: '/purchasing', label: 'nav.purchasing', icon: Truck, permission: 'purchasing.view' },
       { to: '/suppliers', label: 'nav.suppliers', icon: Factory, permission: 'suppliers.view' },
+    ],
+  },
+  {
+    label: 'nav.people',
+    items: [
+      { to: '/my-work', label: 'nav.myWork', icon: HardHat, permission: 'tasks.view_own|attendance.record_own|leave.request' },
+      { to: '/tasks', label: 'nav.tasks', icon: KanbanSquare, permission: 'tasks.view_all|tasks.manage|tasks.templates.manage' },
+      { to: '/employees', label: 'nav.employees', icon: Users2, permission: 'employees.view' },
+      { to: '/attendance', label: 'nav.attendance', icon: CalendarClock, permission: 'attendance.view|leave.approve' },
+      { to: '/payroll', label: 'nav.payroll', icon: Wallet, permission: 'payroll.view' },
+      { to: '/transport', label: 'nav.transport', icon: Truck, permission: 'transportation.view' },
+      { to: '/assets', label: 'nav.assets', icon: Wrench, permission: 'assets.view' },
     ],
   },
   {

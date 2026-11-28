@@ -10,10 +10,10 @@
  * - Bump PERMISSION_CATALOG_VERSION whenever keys are added or changed.
  */
 
-export const PERMISSION_CATALOG_VERSION = 4;
+export const PERMISSION_CATALOG_VERSION = 5;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
-export const CURRENT_PHASE = 6;
+export const CURRENT_PHASE = 7;
 
 export const PERMISSION_MODULES = {
   dashboard: { ar: 'لوحة التحكم', en: 'Dashboard' },
@@ -219,6 +219,7 @@ export const PERMISSIONS = [
   p('employees.view', 'employees', 7, 'عرض الموظفين', 'View employees'),
   p('employees.manage', 'employees', 7, 'إدارة بيانات الموظفين', 'Manage employee records'),
   p('employees.view_compensation', 'employees', 7, 'عرض الرواتب والأجور', 'View salaries and rates', { sensitive: true }),
+  p('employees.compensation.manage', 'employees', 7, 'تعديل الرواتب والبدلات والخصومات', 'Change salaries, rates, allowances and deductions', { sensitive: true }),
   p('employees.documents.view', 'employees', 7, 'عرض وثائق الموظفين السرية', 'View confidential employee documents', { sensitive: true }),
   p('employees.documents.manage', 'employees', 7, 'إدارة وثائق الموظفين السرية', 'Manage confidential employee documents', { sensitive: true }),
   p('attendance.record_own', 'attendance', 7, 'تسجيل الحضور الشخصي', 'Record own attendance'),

@@ -18,6 +18,7 @@ export const DEFAULT_ACCOUNTS: Seed[] = [
   { code: '1300', ar: 'المخزون', en: 'Inventory', type: 'asset', parent: '1000', key: 'inventory' },
   { code: '1310', ar: 'مخزون في عهدة المناسبات', en: 'Inventory in event custody', type: 'asset', parent: '1000', key: 'event_custody' },
   { code: '1400', ar: 'ضريبة المدخلات', en: 'Input tax receivable', type: 'asset', parent: '1000', key: 'input_tax' },
+  { code: '1450', ar: 'سلف الموظفين', en: 'Employee advances', type: 'asset', parent: '1000', key: 'employee_advances' },
   { code: '1500', ar: 'الأصول الثابتة', en: 'Fixed assets', type: 'asset', parent: '1000', key: 'fixed_assets' },
   { code: '1590', ar: 'مجمع الإهلاك', en: 'Accumulated depreciation', type: 'asset', parent: '1000', key: 'accumulated_depreciation' },
   { code: '2000', ar: 'الالتزامات', en: 'Liabilities', type: 'liability', header: true },
@@ -33,6 +34,7 @@ export const DEFAULT_ACCOUNTS: Seed[] = [
   { code: '4000', ar: 'الإيرادات', en: 'Revenue', type: 'revenue', header: true },
   { code: '4100', ar: 'إيرادات المناسبات', en: 'Event revenue', type: 'revenue', parent: '4000', key: 'event_revenue' },
   { code: '4900', ar: 'إيرادات أخرى', en: 'Other income', type: 'revenue', parent: '4000', key: 'other_revenue' },
+  { code: '4950', ar: 'أرباح بيع أصول', en: 'Gain on asset disposal', type: 'revenue', parent: '4000', key: 'asset_disposal_gain' },
   { code: '5000', ar: 'تكلفة الخدمة', en: 'Cost of service', type: 'expense', header: true },
   { code: '5100', ar: 'تكلفة المواد المستهلكة', en: 'Cost of materials consumed', type: 'expense', parent: '5000', key: 'cogs' },
   { code: '5200', ar: 'الهدر والتالف والمفقود', en: 'Waste, damage & missing', type: 'expense', parent: '5000', key: 'waste_expense' },
@@ -42,6 +44,9 @@ export const DEFAULT_ACCOUNTS: Seed[] = [
   { code: '6100', ar: 'الرواتب والأجور', en: 'Salaries & wages', type: 'expense', parent: '6000', key: 'salaries_expense' },
   { code: '6200', ar: 'مصروف الإهلاك', en: 'Depreciation expense', type: 'expense', parent: '6000', key: 'depreciation_expense' },
   { code: '6300', ar: 'ديون معدومة', en: 'Bad debt expense', type: 'expense', parent: '6000', key: 'bad_debt_expense' },
+  { code: '6400', ar: 'الصيانة والإصلاح', en: 'Maintenance & repairs', type: 'expense', parent: '6000', key: 'maintenance_expense' },
+  { code: '6500', ar: 'النقل والمحروقات', en: 'Transport & fuel', type: 'expense', parent: '6000', key: 'transport_expense' },
+  { code: '6600', ar: 'خسائر بيع أصول', en: 'Loss on asset disposal', type: 'expense', parent: '6000', key: 'asset_disposal_loss' },
   { code: '6900', ar: 'مصاريف عامة', en: 'General expenses', type: 'expense', parent: '6000', key: 'general_expense' },
 ];
 

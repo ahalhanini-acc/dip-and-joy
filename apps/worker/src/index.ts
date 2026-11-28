@@ -1,5 +1,6 @@
 import { createNeonDatabase, isDeniedEndpoint } from '@dj/db';
 import { createApp } from './app';
+import { r2Store } from './lib/files';
 import type { Env } from './env';
 
 const app = createApp({
@@ -11,6 +12,7 @@ const app = createApp({
     }
     return createNeonDatabase(env.DATABASE_URL);
   },
+  getFiles: (env: Env) => (env.SENSITIVE_FILES && env.FILE_SIGNING_KEY ? { store: r2Store(env.SENSITIVE_FILES), signingKey: env.FILE_SIGNING_KEY } : null),
 });
 
 export default {

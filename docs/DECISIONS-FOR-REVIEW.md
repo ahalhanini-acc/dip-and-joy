@@ -104,3 +104,22 @@ _Appended per phase below._
 | P6-13 | Refunds | from anywhere · only from unapplied deposits | **Only up to the customer's unapplied deposits** (`INSUFFICIENT_DEPOSIT`); refunding a paid invoice = credit note first | controls | Medium |
 | P6-14 | Year-end closing entries | automatic · later | **Not yet**: balance sheet shows "current earnings" (all revenue − expenses to date). Year-end close to retained earnings can be added with the accountant | accountant input needed | Medium |
 | P6-15 | Back-fill of Phase 4/5 documents on DEV | run automatically · button | **Idempotent button/endpoint** (Accounting → Journal → Back-fill); not run automatically on the dev branch | owner controls data writes | Easy |
+
+### Phase 7
+
+| # | Question | Options | Choice | Why | How hard to change |
+|---|---|---|---|---|---|
+| P7-1 | Who may change pay | anyone with `employees.manage` · a dedicated key | **New key `employees.compensation.manage`** (catalog v5; Owner, GM, HR by default). Viewing pay stays `employees.view_compensation`; salary values are never written to the audit log (only which fields changed) | §0.2, confidentiality | Easy — Roles |
+| P7-2 | Sensitive documents | public bucket · private bucket + signed links | **Separate private R2 bucket** (`SENSITIVE_FILES`), JSON/base64 upload ≤ 4 MB (PDF/JPEG/PNG/WebP, content-sniffed), **5-minute HMAC links bound to the requesting user**, permission re-checked at download, every link + download audited, soft delete only | §0.10 | Medium |
+| P7-3 | Staff / vehicle conflicts | warn · block | **Block in the database** (employee and vehicle reservations use the same exclusion constraint as carts); window = union of the order's cart windows | spec §21 | Hard |
+| P7-4 | Leave vs. assignments | allow · block both ways | **Approved leave blocks new assignments, and leave can't be approved over an existing assignment** (`LEAVE_CONFLICT`); approver ≠ the employee | no silent gaps in crews | Easy |
+| P7-5 | Payroll basis | — | Monthly = base salary per run (runs ≤ 31 days, **non-overlapping**); hourly = attendance hours × rate; per-event = assignments on events in the period × rate (or the assignment's labour cost); recurring allowances/deductions; open advances recovered up to available pay | spec §21 | Medium |
+| P7-6 | Event labour double counting | — | **Never added on top of salary**: event labour is the portion of the same payroll cost posted with the order as a dimension (for event profitability); the rest is overhead; non-overlapping periods mean an event is paid once | spec §21 "no double counting" | Medium |
+| P7-7 | Payroll approval | same person · four-eyes | **Calculated by `payroll.run` (HR), approved & posted by a different person with `payroll.post`** (GM/Owner by default); payment is idempotent and once per run | §0.4 | Easy |
+| P7-8 | Social-security / tax treatment | compute now · configurable deductions | **Recurring deduction items per employee** (posted to payroll liabilities); statutory rules (SSC %, income tax) to be confirmed with the accountant | Jordan-specific rules need confirmation | Medium |
+| P7-9 | Depreciation | daily · monthly straight-line | **Monthly straight-line, starting the month after purchase**, capped at cost − residual; one run per month (`DEPRECIATION_EXISTS`) | spec §22 | Easy |
+| P7-10 | Asset acquisition posting | none · on creation | **On creation: Dr fixed assets / Cr chosen funding** (opening balance, supplier credit, cash, bank) | GL must match the register | Easy |
+| P7-11 | Asset disposal | direct · approval | **Request + approval by another holder of `assets.dispose`**; posts accumulated depreciation, proceeds, gain/loss | §0.4 | Easy |
+| P7-12 | Task permissions | — | Assignees may move their own task's status; reassigning, mandatory tasks and cancelling mandatory tasks need `tasks.manage`; `tasks.view_all` for the team board | least privilege | Easy |
+| P7-13 | Workflow-generated tasks | — | Templates per order status (optional assignee role → first active user in that role), **deduplicated per template × order**; mandatory ones block event closure (existing prerequisite) | spec §27 | Easy |
+| P7-14 | Recurring tasks | now · with the scheduler | **Phase 8** (scheduled Worker / cron) | needs the scheduler | — |

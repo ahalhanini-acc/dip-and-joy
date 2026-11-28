@@ -2,7 +2,7 @@
 
 # Role & permission matrix
 
-Catalog version **4** · **168** keys · current phase **6** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
+Catalog version **5** · **169** keys · current phase **7** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
 
 These are the **default templates** seeded on first install. After that, role permissions live in the database and are edited in *Roles & permissions*; per-user grant/deny overrides are also supported. Every change is audited.
 
@@ -11,12 +11,12 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Role | Tier | Wildcard | Keys |
 |---|---|---|---|
 | Owner / Super Admin — المالك / المدير الأعلى | owner | yes | all (implicit) |
-| General Manager — المدير العام | manager | no | 166 |
+| General Manager — المدير العام | manager | no | 167 |
 | Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 37 |
 | Operations Manager — مدير العمليات | manager | no | 66 |
 | Warehouse Keeper — أمين المستودع | staff | no | 22 |
 | Accountant — المحاسب | staff | no | 52 |
-| HR Officer — مسؤول الموارد البشرية | staff | no | 18 |
+| HR Officer — مسؤول الموارد البشرية | staff | no | 19 |
 | Event Supervisor — مشرف المناسبة | staff | no | 16 |
 | Event Employee — موظف مناسبات | staff | no | 6 |
 | Driver — السائق | staff | no | 7 |
@@ -283,6 +283,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `employees.view` | View employees / عرض الموظفين | 7 | ★ | ✅ |  | ✅ |  |  | ✅ |  |  |  |
 | `employees.manage` | Manage employee records / إدارة بيانات الموظفين | 7 | ★ | ✅ |  |  |  |  | ✅ |  |  |  |
 | `employees.view_compensation` 🔒 | View salaries and rates / عرض الرواتب والأجور | 7 | ★ | ✅ |  |  |  |  | ✅ |  |  |  |
+| `employees.compensation.manage` 🔒 | Change salaries, rates, allowances and deductions / تعديل الرواتب والبدلات والخصومات | 7 | ★ | ✅ |  |  |  |  | ✅ |  |  |  |
 | `employees.documents.view` 🔒 | View confidential employee documents / عرض وثائق الموظفين السرية | 7 | ★ | ✅ |  |  |  |  | ✅ |  |  |  |
 | `employees.documents.manage` 🔒 | Manage confidential employee documents / إدارة وثائق الموظفين السرية | 7 | ★ | ✅ |  |  |  |  | ✅ |  |  |  |
 

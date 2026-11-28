@@ -32,6 +32,11 @@ import { LookupsPage } from '@/pages/settings/LookupsPage';
 import { ApprovalsPage } from '@/pages/approvals/ApprovalsPage';
 import { InventoryPage } from '@/pages/inventory/InventoryPage';
 import { AccountingPage } from '@/pages/finance/AccountingPage';
+import { AttendancePage } from '@/pages/hr/AttendancePage';
+import { EmployeeDetailPage, EmployeesPage } from '@/pages/hr/EmployeesPage';
+import { PayrollPage } from '@/pages/hr/PayrollPage';
+import { AssetsPage, MyWorkPage, TransportPage } from '@/pages/ops/OpsPages';
+import { TasksPage } from '@/pages/ops/TasksPage';
 import { FinancialReportsPage } from '@/pages/finance/FinancialReportsPage';
 import { InvoiceDetailPage, InvoicesPage } from '@/pages/finance/InvoicesPage';
 import { PaymentsPage } from '@/pages/finance/PaymentsPage';
@@ -148,6 +153,14 @@ const router = createBrowserRouter([
       { path: 'events', handle: { crumb: 'nav.events' }, element: <Guard permission="events.view"><EventsPage /></Guard> },
       { path: 'events/:id', handle: { crumb: 'nav.events' }, element: <Guard permission="events.view"><EventDetailPage /></Guard> },
       { path: 'checklist-templates', handle: { crumb: 'nav.checklists' }, element: <Guard permission="checklists.templates.manage"><ChecklistTemplatesPage /></Guard> },
+      { path: 'my-work', handle: { crumb: 'nav.myWork' }, element: <Guard permission="tasks.view_own|attendance.record_own|leave.request"><MyWorkPage /></Guard> },
+      { path: 'tasks', handle: { crumb: 'nav.tasks' }, element: <Guard permission="tasks.view_own"><TasksPage /></Guard> },
+      { path: 'employees', handle: { crumb: 'nav.employees' }, element: <Guard permission="employees.view"><EmployeesPage /></Guard> },
+      { path: 'employees/:id', handle: { crumb: 'nav.employees' }, element: <Guard permission="employees.view"><EmployeeDetailPage /></Guard> },
+      { path: 'attendance', handle: { crumb: 'nav.attendance' }, element: <Guard permission="attendance.view|leave.approve|leave.request"><AttendancePage /></Guard> },
+      { path: 'payroll', handle: { crumb: 'nav.payroll' }, element: <Guard permission="payroll.view"><PayrollPage /></Guard> },
+      { path: 'transport', handle: { crumb: 'nav.transport' }, element: <Guard permission="transportation.view"><TransportPage /></Guard> },
+      { path: 'assets', handle: { crumb: 'nav.assets' }, element: <Guard permission="assets.view"><AssetsPage /></Guard> },
       { path: 'invoices', handle: { crumb: 'nav.invoices' }, element: <Guard permission="invoices.view"><InvoicesPage /></Guard> },
       { path: 'invoices/:id', handle: { crumb: 'nav.invoices' }, element: <Guard permission="invoices.view"><InvoiceDetailPage /></Guard> },
       { path: 'payments', handle: { crumb: 'nav.payments' }, element: <Guard permission="payments.view"><PaymentsPage /></Guard> },

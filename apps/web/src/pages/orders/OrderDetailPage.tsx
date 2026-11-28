@@ -22,6 +22,7 @@ import { CartsEditor, cartsPayload, type CartDraft } from './OrderCreatePage';
 import { OrderPricing } from './OrderPricing';
 import { OrderStock } from '../inventory/InventoryPage';
 import { OrderFinance } from '../finance/InvoicesPage';
+import { OrderCrew } from '../ops/OpsPages';
 
 export interface OrderDetail {
   id: string; reference: string; operationalStatus: string; financialStatus: string; rowVersion: number; inquiryId: string | null; customerId: string;
@@ -176,6 +177,7 @@ export function OrderDetailPage() {
       <OrderPricing order={o} onChanged={refresh} />
       <OrderStock orderId={o.id} terminal={terminal} />
       <OrderFinance orderId={o.id} customerId={o.customerId} />
+      <OrderCrew orderId={o.id} terminal={terminal} />
 
       <Card>
         <CardHeader><CardTitle>{t('orders.timeline')}</CardTitle></CardHeader>

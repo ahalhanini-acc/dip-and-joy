@@ -1,6 +1,6 @@
 import type { Database } from '@dj/db';
 import { inventoryBatches, inventoryLocations, productValuations, products, stockBalances, stockMovements, stockReservations } from '@dj/db';
-import { addQty, businessDate, compareQty, formatQty, parseQty, stockValue, subQty, toDecimalString, weightedAverage } from '@dj/shared';
+import { addQty, businessDate, compareQty, formatQty, parseMoney, parseQty, stockValue, subQty, toDecimalString, unitCostFromValue, weightedAverage, type Fils } from '@dj/shared';
 import { and, asc, eq, gt, isNull, ne, sql } from 'drizzle-orm';
 import { ApiError } from './errors';
 import { postStockMovementJournal } from './posting';
@@ -58,7 +58,28 @@ export async function postMovement(tx: Tx, m: MovementInput): Promise<{ id: stri
   const isInflowToCompany = m.fromLocationId === null;
   const isOutflowFromCompany = m.toLocationId === null;
   if (isInflowToCompany && !m.unitCost) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'unitCost', code: 'required' }]);
-  const unitCost = isInflowToCompany ? m.unitCost! : val!.averageUnitCost;
+  let unitCost = isInflowToCompany ? m.unitCost! : val!.averageUnitCost;
+  let exactTotal: Fils | null = null;
+
+  // DJ-AUDIT-0006 / decision P5-11: stock leaving EVENT CUSTODY is valued at the cost captured when it was issued,
+  // not at today's company average. The last unit out takes the exact remaining value, so custody clears to 0.000.
+  let fromCustody = false;
+  if (m.fromLocationId) {
+    const [loc] = await tx.select({ type: inventoryLocations.locationType }).from(inventoryLocations).where(eq(inventoryLocations.id, m.fromLocationId));
+    if (loc?.type === 'event_custody') {
+      fromCustody = true;
+      const pos = await custodyPosition(tx, m.productId, m.fromLocationId);
+      if (compareQty(pos.quantity, '0') > 0 && pos.value >= 0n) {
+        if (compareQty(qty, pos.quantity) >= 0) {
+          exactTotal = pos.value;
+          unitCost = unitCostFromValue(pos.value, qty);
+        } else {
+          unitCost = unitCostFromValue(pos.value, pos.quantity);
+        }
+      }
+    }
+  }
+  const totalCost = toDecimalString(exactTotal ?? stockValue(qty, unitCost));
 
   if (m.fromLocationId) {
     const [bal] = await tx.select().from(stockBalances).where(and(eq(stockBalances.productId, m.productId), eq(stockBalances.locationId, m.fromLocationId), batchCond(m.batchId))).for('update');
@@ -79,10 +100,17 @@ export async function postMovement(tx: Tx, m: MovementInput): Promise<{ id: stri
   } else if (isOutflowFromCompany) {
     const left = subQty(val!.quantityOnHand, qty);
     if (compareQty(left, '0') < 0) throw new ApiError(409, 'INSUFFICIENT_STOCK', { productId: m.productId });
-    await tx.update(productValuations).set({ quantityOnHand: left, totalValue: toDecimalString(stockValue(left, val!.averageUnitCost)), updatedAt: new Date() }).where(eq(productValuations.productId, m.productId));
+    if (fromCustody) {
+      // Company value drops by exactly what left custody; the average of what remains is re-derived from that value.
+      const remaining = parseMoney(val!.totalValue) - parseMoney(totalCost);
+      const value = remaining > 0n ? remaining : 0n;
+      const average = compareQty(left, '0') > 0 ? unitCostFromValue(value, left) : val!.averageUnitCost;
+      await tx.update(productValuations).set({ quantityOnHand: left, averageUnitCost: average, totalValue: toDecimalString(value), updatedAt: new Date() }).where(eq(productValuations.productId, m.productId));
+    } else {
+      await tx.update(productValuations).set({ quantityOnHand: left, totalValue: toDecimalString(stockValue(left, val!.averageUnitCost)), updatedAt: new Date() }).where(eq(productValuations.productId, m.productId));
+    }
   }
 
-  const totalCost = toDecimalString(stockValue(qty, unitCost));
   const number = await nextNumber(tx, { key: 'stock_movement', prefix: 'SM', yearly: true, padding: 7 });
   const [row] = await tx
     .insert(stockMovements)
@@ -91,6 +119,16 @@ export async function postMovement(tx: Tx, m: MovementInput): Promise<{ id: stri
   // Same transaction: the stock ledger and the general ledger can never disagree.
   await postStockMovementJournal(tx, row!.id, m.postedBy);
   return { id: row!.id, duplicate: false, unitCost, totalCost };
+}
+
+/** Quantity and carried value (fils) of one product at one location, from the immutable stock ledger. */
+async function custodyPosition(tx: Tx, productId: string, locationId: string): Promise<{ quantity: string; value: Fils }> {
+  const [q] = await tx.select({ q: sql<string>`coalesce(sum(${stockBalances.onHand}), 0)::text` }).from(stockBalances).where(and(eq(stockBalances.productId, productId), eq(stockBalances.locationId, locationId)));
+  const [v] = await tx
+    .select({ v: sql<string>`(coalesce(sum(case when ${stockMovements.toLocationId} = ${locationId} then ${stockMovements.totalCost} else 0 end), 0) - coalesce(sum(case when ${stockMovements.fromLocationId} = ${locationId} then ${stockMovements.totalCost} else 0 end), 0))::numeric(14,3)::text` })
+    .from(stockMovements)
+    .where(and(eq(stockMovements.productId, productId), sql`(${stockMovements.toLocationId} = ${locationId} or ${stockMovements.fromLocationId} = ${locationId})`));
+  return { quantity: formatQty(parseQty(q?.q ?? '0')), value: parseMoney(v?.v ?? '0') };
 }
 
 /**

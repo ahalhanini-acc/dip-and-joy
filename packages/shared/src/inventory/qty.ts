@@ -57,3 +57,10 @@ export function costPerInventoryUnit(costPerPurchaseUnit: string, purchaseQty: s
   const total = parseUnitCost(costPerPurchaseUnit) * parseQty(purchaseQty); // ×1e6 ×1e4
   return formatUnitCost(divRoundHalfUp(total, parseQty(inventoryQty)));
 }
+
+/** Unit cost (6 dp, half-up) of `quantity` units worth `value` fils — inverse of stockValue(). */
+export function unitCostFromValue(value: Fils, quantity: string): string {
+  const q = parseQty(quantity);
+  if (q <= 0n) throw new RangeError('Quantity must be positive');
+  return formatUnitCost(divRoundHalfUp(value * 1000n * QTY_SCALE, q));
+}

@@ -19,7 +19,7 @@
 | M11 | Reconciler may approve own closure | KILLED | events.test.ts, lifecycle.test.ts |
 | M12 | Departure allowed without checklist | KILLED | events.test.ts, lifecycle.test.ts |
 | M13 | Deposit posted as revenue | KILLED | accounting.test.ts, lifecycle.test.ts |
-| M14 | Deposit allocation may exceed invoice outstanding (`billing.ts:154`) | **SURVIVED** | — **no test**; no DB constraint backs it |
+| M14 | Write-off executed at approval may exceed the invoice outstanding (`billing.ts:154`, write-off executor) | **SURVIVED** | — **no test** *(corrected 2026-11-28: originally mislabelled as deposit allocation, which is enforced separately by `OVERPAYMENT` in `applyToInvoice` and was verified by the C suite)* |
 | M15 | Last active Owner may be deactivated/demoted (`users.ts:73`) | **SURVIVED** | — **no test** in admin/hierarchy/auth |
 | M16 | Requester may approve own approval request | KILLED | quotes.test.ts › requester cannot approve own request |
 | M17 | Closed period accepts postings (app layer) | **SURVIVED** | — (DB trigger still rejects; app-layer check untested) |
@@ -27,7 +27,7 @@
 
 ## Interpretation
 - The product test suite **does** catch 14 of 18 critical-rule violations, including all authorization, double-booking, deposit/revenue, four-eyes, checklist and inventory rules tried. The "256 tests" claim is substantively meaningful (but see DJ-AUDIT-0010 flaky test).
-- **M14 and M15 are real coverage gaps** (DJ-AUDIT-0027, DJ-AUDIT-0028): if a future change removed those checks, nothing would fail and no database rule would stop it. M15 could lock the business out of its only Owner account.
+- **M14 and M15 are real coverage gaps** (M14 = write-off approved after a partial payment) (DJ-AUDIT-0027, DJ-AUDIT-0028): if a future change removed those checks, nothing would fail and no database rule would stop it. M15 could lock the business out of its only Owner account.
 - **M07 and M17** survive because the database triggers provide a second layer (proved separately by M06 and the product's integrity tests). Rules remain enforced; only the friendly app-layer error path is untested (DJ-AUDIT-0029, P3).
 
 Note: in M04 both layers were removed deliberately — removing only the app check would be caught by the exclusion constraint (not run).

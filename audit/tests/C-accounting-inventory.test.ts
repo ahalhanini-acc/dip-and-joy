@@ -5,7 +5,6 @@
  * ledger totals are recomputed with hand-written SQL, not the product's report code.
  * Every check is recorded (soft) so one failure does not hide the others; the report is printed as AUDIT_RESULT.
  */
-import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type Harness, setup } from '../../apps/worker/test/helpers';
 

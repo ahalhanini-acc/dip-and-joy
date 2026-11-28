@@ -15,6 +15,7 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat } from '@/lib/format';
 import { useEmployees } from './EmployeesPage';
+import { todayInBusinessTz } from '@/lib/dates';
 
 export interface Leave { id: string; employeeId: string; employeeName: string; leaveType: string; startDate: string; endDate: string; status: string; reason: string | null }
 export const useLeave = () => useQuery({ queryKey: ['leave'], queryFn: () => api<{ items: Leave[] }>('/api/leave-requests') });
@@ -63,7 +64,7 @@ function RecordDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const emps = useEmployees();
-  const [f, setF] = useState({ employeeId: '', workDate: new Date().toISOString().slice(0, 10), checkIn: '', checkOut: '' });
+  const [f, setF] = useState({ employeeId: '', workDate: todayInBusinessTz(), checkIn: '', checkOut: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const iso = (time: string) => (time ? new Date(`${f.workDate}T${time}:00`).toISOString() : null);

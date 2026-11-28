@@ -20,6 +20,7 @@ import { AmountReasonDialog } from '../finance/InvoicesPage';
 import { useEmployees } from '../hr/EmployeesPage';
 import { LeaveDialog, useLeave } from '../hr/AttendancePage';
 import { TaskDialog, TaskList } from './TasksPage';
+import { todayInBusinessTz } from '@/lib/dates';
 
 interface Vehicle { id: string; code: string; plateNumber: string | null; makeModel: string | null; ownership: string; status: string }
 interface Provider { id: string; name: string; phone: string | null; isActive: boolean }
@@ -141,7 +142,7 @@ function AssetDialog({ categories, onClose }: { categories: { id: string; nameAr
   const localized = useLocalized();
   const qc = useQueryClient();
   const emps = useEmployees();
-  const [f, setF] = useState({ assetCode: '', name: '', categoryId: '', purchaseDate: new Date().toISOString().slice(0, 10), acquisitionCost: '', residualValue: '0', usefulLifeMonths: '', custodianEmployeeId: '', location: '', funding: 'opening_balance_equity' });
+  const [f, setF] = useState({ assetCode: '', name: '', categoryId: '', purchaseDate: todayInBusinessTz(), acquisitionCost: '', residualValue: '0', usefulLifeMonths: '', custodianEmployeeId: '', location: '', funding: 'opening_balance_equity' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
@@ -202,7 +203,7 @@ function AssetDetail({ asset, onClose }: { asset: Asset; onClose: () => void }) 
         </div>
         {q.data && q.data.depreciation.length > 0 && <p className="text-xs text-muted-foreground">{q.data.depreciation.map((d) => `${d.month.slice(0, 7)}: ${money(parseMoney(d.e.amount))}`).join(' · ')}</p>}
         <DialogFooter>{can('assets.dispose') && asset.status !== 'disposed' && <Button variant="outline" onClick={() => setDisposing(true)}>{t('ops.dispose')}</Button>}</DialogFooter>
-        {disposing && <AmountReasonDialog title={t('ops.dispose')} max="0" onClose={() => setDisposing(false)} submit={async (proceeds, reason) => { await api(`/api/assets/${asset.id}/dispose`, { method: 'POST', body: { proceeds, reason, disposedOn: new Date().toISOString().slice(0, 10) } }); toast.success(t('ops.disposeSent')); }} />}
+        {disposing && <AmountReasonDialog title={t('ops.dispose')} max="0" onClose={() => setDisposing(false)} submit={async (proceeds, reason) => { await api(`/api/assets/${asset.id}/dispose`, { method: 'POST', body: { proceeds, reason, disposedOn: todayInBusinessTz() } }); toast.success(t('ops.disposeSent')); }} />}
       </DialogContent>
     </Dialog>
   );

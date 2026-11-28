@@ -1,6 +1,6 @@
 import type { Database } from '@dj/db';
 import { eventMaterialIssues, orderCarts, orderStatusHistory, orders, resourceReservations, stockReservations } from '@dj/db';
-import { type OperationalStatus, type TransitionRequirement, findTransition, hasPermission } from '@dj/shared';
+import { type ErrorCode, type OperationalStatus, type TransitionRequirement, findTransition, hasPermission } from '@dj/shared';
 import { and, count, eq, inArray } from 'drizzle-orm';
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
@@ -36,6 +36,20 @@ export function registerPrerequisite(req: TransitionRequirement, check: Check) {
   PREREQUISITE_CHECKS[req] = check;
 }
 
+type Guard = (tx: Tx, order: Order, actorId: string | null) => Promise<ErrorCode | null>;
+type Hook = (tx: Tx, order: Order, actorId: string | null) => Promise<void>;
+const GUARDS: Partial<Record<OperationalStatus, Guard>> = {};
+const HOOKS: Partial<Record<OperationalStatus, Hook[]>> = {};
+
+/** Extra checks that depend on WHO is acting (e.g. approver must differ from reconciler). */
+export function registerTransitionGuard(to: OperationalStatus, guard: Guard) {
+  GUARDS[to] = guard;
+}
+/** Side effects applied in the same transaction when an order enters a status. */
+export function registerTransitionHook(to: OperationalStatus, hook: Hook) {
+  (HOOKS[to] ??= []).push(hook);
+}
+
 export async function lockOrder(tx: Tx, orderId: string): Promise<Order> {
   const [o] = await tx.select().from(orders).where(eq(orders.id, orderId)).for('update');
   if (!o) throw notFound();
@@ -65,6 +79,11 @@ export async function transitionOrder(
     const check = PREREQUISITE_CHECKS[req];
     if (!check || !(await check(tx, order))) throw new ApiError(409, 'PREREQUISITE_MISSING', { requirement: req, implemented: !!check });
   }
+  const guard = GUARDS[to];
+  if (guard && !opts.system) {
+    const code = await guard(tx, order, actor?.userId ?? null);
+    if (code) throw new ApiError(409, code);
+  }
   const now = new Date();
   const [updated] = await tx
     .update(orders)
@@ -81,6 +100,7 @@ export async function transitionOrder(
     await releaseOrderReservations(tx, order.id, actor?.userId ?? null, `order cancelled: ${opts.reason ?? ''}`.trim());
     await tx.update(stockReservations).set({ status: 'released', updatedAt: now }).where(and(eq(stockReservations.orderId, order.id), eq(stockReservations.status, 'active')));
   }
+  for (const hook of HOOKS[to] ?? []) await hook(tx, updated!, actor?.userId ?? null);
   await audit(c, { action: 'order.transition', entityType: 'order', entityId: order.id, summary: opts.reason, before: { status: order.operationalStatus }, after: { status: to }, metadata: { reference: order.reference } }, tx);
   return updated!;
 }

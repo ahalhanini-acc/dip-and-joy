@@ -85,7 +85,9 @@
     "warehouse": "المشتريات والمستودع",
     "suppliers": "الموردون",
     "purchasing": "المشتريات",
-    "inventory": "المخزون"
+    "inventory": "المخزون",
+    "events": "المناسبات",
+    "checklists": "قوالب قوائم التحقق"
   },
   "connection": {
     "online": "متصل",
@@ -256,7 +258,8 @@
       "goods_receipt": "استلام بضائع",
       "supplier_invoice": "فاتورة مورد",
       "purchase_return": "مرتجع شراء",
-      "stock_count": "جرد"
+      "stock_count": "جرد",
+      "checklist_template": "قالب قائمة تحقق"
     },
     "actions": {
       "user.created": "إنشاء مستخدم",
@@ -354,7 +357,17 @@
       "stock_count.submitted": "تقديم جرد",
       "stock_count.posted": "اعتماد جرد",
       "stock.reserved": "حجز مخزون لطلب",
-      "stock.released": "تحرير مخزون طلب"
+      "stock.released": "تحرير مخزون طلب",
+      "checklist_template.created": "إنشاء قالب قائمة تحقق",
+      "checklist_template.version_created": "إصدار جديد لقالب",
+      "event.checklists_generated": "إنشاء قوائم التحقق للمناسبة",
+      "checklist.item_completed": "إكمال بند قائمة تحقق",
+      "checklist.item_approved": "اعتماد بند قائمة تحقق",
+      "event.materials_planned": "تخطيط مواد المناسبة",
+      "event.materials_issued": "صرف مواد للمناسبة",
+      "event.materials_returned": "تسجيل مرتجع المناسبة",
+      "event.setup_completed": "اكتمال التجهيز بالموقع",
+      "event.notes_updated": "تحديث ملاحظات المناسبة"
     }
   },
   "loginHistory": {
@@ -510,7 +523,15 @@
     "BATCH_EXISTS": "رقم الدفعة مستخدم لهذا المنتج بتاريخ انتهاء مختلف.",
     "BATCH_UNAVAILABLE": "الدفعة غير متاحة.",
     "OPENING_BALANCE_NOT_ALLOWED": "لا يمكن إدخال رصيد افتتاحي لمنتج لديه حركات.",
-    "DUPLICATE_SUPPLIER_INVOICE": "فاتورة المورد مسجلة مسبقاً."
+    "DUPLICATE_SUPPLIER_INVOICE": "فاتورة المورد مسجلة مسبقاً.",
+    "RECONCILIATION_UNBALANCED": "الكميات لا تتطابق: المصروف يجب أن يساوي المرتجع + المستهلك + الهدر + التالف + المفقود.",
+    "NOTHING_REMAINING_NOT_CONFIRMED": "يجب تأكيد عدم وجود متبقٍ صالح عند عدم إرجاع أي كمية.",
+    "UNSAFE_FOOD_RETURN": "لا يمكن إرجاع مواد غذائية للمستودع دون تأكيد سلامتها.",
+    "ALREADY_RETURNED": "تم تسجيل مرتجع هذا البند مسبقاً.",
+    "CUSTODY_NOT_EMPTY": "ما زالت هناك مواد في عهدة المناسبة.",
+    "ITEM_VALUE_REQUIRED": "أدخل قيمة هذا البند لإكماله.",
+    "APPROVER_MUST_DIFFER": "يجب أن يعتمد شخص آخر غير من قدّم التسوية.",
+    "STAGE_NOT_ALLOWED": "هذا الإجراء غير متاح في مرحلة الطلب الحالية."
   },
   "status": {
     "order": {
@@ -1128,5 +1149,89 @@
     "reserve": "حجز المخزون",
     "releaseAll": "تحرير الحجز",
     "by": "بواسطة"
+  },
+  "events": {
+    "title": "المناسبات",
+    "subtitle": "التحضير والتنفيذ والمرتجعات والتسوية",
+    "empty": "لا توجد مناسبات قيد التنفيذ.",
+    "when": "الموعد",
+    "venue": "الموقع",
+    "guests": "الضيوف",
+    "carts": "العربات",
+    "allergies": "الحساسية",
+    "instructions": "تعليمات خاصة",
+    "stage": "المرحلة",
+    "startPreparation": "بدء التحضير",
+    "generateChecklists": "إنشاء قوائم التحقق",
+    "planMaterials": "احتساب المواد المطلوبة",
+    "issueMaterials": "صرف المواد",
+    "issueExtra": "صرف إضافي",
+    "ready": "جاهزة للمغادرة",
+    "checklists": "قوائم التحقق",
+    "materials": "المواد",
+    "timeline": "التنفيذ",
+    "planned": "المخطط",
+    "issued": "المصروف",
+    "extra": "إضافي",
+    "usable": "مرتجع صالح",
+    "quarantined": "للحجر",
+    "consumed": "مستهلك",
+    "wasted": "هدر",
+    "damaged": "تالف",
+    "missing": "مفقود",
+    "foodSafety": "سلامة الغذاء",
+    "safe": "صالح لإعادة الاستخدام",
+    "toQuarantine": "يحتاج فحص (حجر)",
+    "unsafe": "غير صالح (هدر)",
+    "nothingRemaining": "أؤكد عدم وجود متبقٍ صالح",
+    "recordReturns": "تسجيل المرتجعات",
+    "reconciled": "تمت التسوية",
+    "submitReconciliation": "تقديم التسوية للاعتماد",
+    "approveClose": "اعتماد وإغلاق",
+    "sendBack": "إعادة للتسوية",
+    "cost": "التكلفة الفعلية للمواد",
+    "incidents": "ملاحظات وحوادث",
+    "additionalHours": "ساعات إضافية",
+    "approveItem": "اعتماد",
+    "needsApproval": "يحتاج اعتماد مدير",
+    "done": "تم",
+    "mandatory": "إلزامي",
+    "exec": {
+      "departed": "مغادرة",
+      "arrived": "وصول للموقع",
+      "setup_completed": "اكتمال التجهيز",
+      "service_started": "بدء الخدمة",
+      "service_ended": "انتهاء الخدمة",
+      "returning": "في طريق العودة",
+      "returned": "عودة للمستودع"
+    }
+  },
+  "checklists": {
+    "title": "قوالب قوائم التحقق",
+    "subtitle": "قوالب بإصدارات؛ التعديل لا يغيّر القوائم المنسوخة للطلبات",
+    "new": "قالب جديد",
+    "newVersion": "إصدار جديد",
+    "allCarts": "كل العربات",
+    "items": "البنود",
+    "labelAr": "البند (عربي)",
+    "labelEn": "البند (إنجليزي)",
+    "type": "النوع",
+    "version": "الإصدار",
+    "stage": {
+      "preparation": "التحضير",
+      "departure": "المغادرة",
+      "venue_setup": "التجهيز بالموقع",
+      "service": "الخدمة",
+      "return": "العودة",
+      "cleaning": "التنظيف",
+      "equipment_inspection": "فحص المعدات"
+    },
+    "itemType": {
+      "checkbox": "تأشير",
+      "quantity": "كمية",
+      "text": "نص",
+      "photo": "صورة",
+      "signature": "توقيع"
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { BadgeCheck, BookOpen, Boxes, Factory, Truck, CalendarDays, ClipboardList, Package, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, BookOpen, Boxes, CalendarCheck, Factory, Truck, CalendarDays, ClipboardList, Package, History, LayoutDashboard, ListChecks, MessagesSquare, ScrollText, Settings, ShieldCheck, ShoppingCart, UserRound, Users, type LucideIcon } from 'lucide-react';
 
 /** Central navigation config. Each entry is shown only if the user holds its permission key. */
 export interface NavItem {
@@ -27,6 +27,8 @@ export const NAV_SECTIONS: { label: string | null; items: NavItem[] }[] = [
   {
     label: 'nav.warehouse',
     items: [
+      { to: '/events', label: 'nav.events', icon: CalendarCheck, permission: 'events.view' },
+      { to: '/checklist-templates', label: 'nav.checklists', icon: ClipboardList, permission: 'checklists.templates.manage' },
       { to: '/inventory', label: 'nav.inventory', icon: Boxes, permission: 'inventory.view' },
       { to: '/purchasing', label: 'nav.purchasing', icon: Truck, permission: 'purchasing.view' },
       { to: '/suppliers', label: 'nav.suppliers', icon: Factory, permission: 'suppliers.view' },

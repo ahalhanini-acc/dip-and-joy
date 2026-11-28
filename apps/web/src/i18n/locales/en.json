@@ -85,7 +85,9 @@
     "warehouse": "Purchasing & warehouse",
     "suppliers": "Suppliers",
     "purchasing": "Purchasing",
-    "inventory": "Inventory"
+    "inventory": "Inventory",
+    "events": "Events",
+    "checklists": "Checklist templates"
   },
   "connection": {
     "online": "Online",
@@ -256,7 +258,8 @@
       "goods_receipt": "Goods receipt",
       "supplier_invoice": "Supplier invoice",
       "purchase_return": "Purchase return",
-      "stock_count": "Stock count"
+      "stock_count": "Stock count",
+      "checklist_template": "Checklist template"
     },
     "actions": {
       "user.created": "User created",
@@ -354,7 +357,17 @@
       "stock_count.submitted": "Stock count submitted",
       "stock_count.posted": "Stock count posted",
       "stock.reserved": "Stock reserved for order",
-      "stock.released": "Order stock released"
+      "stock.released": "Order stock released",
+      "checklist_template.created": "Checklist template created",
+      "checklist_template.version_created": "Checklist template version created",
+      "event.checklists_generated": "Event checklists generated",
+      "checklist.item_completed": "Checklist item completed",
+      "checklist.item_approved": "Checklist item approved",
+      "event.materials_planned": "Event materials planned",
+      "event.materials_issued": "Event materials issued",
+      "event.materials_returned": "Event returns recorded",
+      "event.setup_completed": "Setup completed",
+      "event.notes_updated": "Event notes updated"
     }
   },
   "loginHistory": {
@@ -510,7 +523,15 @@
     "BATCH_EXISTS": "This batch number already exists for the product with a different expiry.",
     "BATCH_UNAVAILABLE": "The batch is not available.",
     "OPENING_BALANCE_NOT_ALLOWED": "An opening balance is only allowed for a product with no movements.",
-    "DUPLICATE_SUPPLIER_INVOICE": "This supplier invoice is already recorded."
+    "DUPLICATE_SUPPLIER_INVOICE": "This supplier invoice is already recorded.",
+    "RECONCILIATION_UNBALANCED": "Quantities don't balance: issued must equal returned + consumed + wasted + damaged + missing.",
+    "NOTHING_REMAINING_NOT_CONFIRMED": "Confirm that nothing usable remains when no quantity is returned.",
+    "UNSAFE_FOOD_RETURN": "Food can only go back to the warehouse when marked safe to reuse.",
+    "ALREADY_RETURNED": "Returns for this line are already recorded.",
+    "CUSTODY_NOT_EMPTY": "Materials are still in event custody.",
+    "ITEM_VALUE_REQUIRED": "Enter a value to complete this item.",
+    "APPROVER_MUST_DIFFER": "Someone other than the person who submitted the reconciliation must approve.",
+    "STAGE_NOT_ALLOWED": "This action isn't available at the order's current stage."
   },
   "status": {
     "order": {
@@ -1128,5 +1149,89 @@
     "reserve": "Reserve stock",
     "releaseAll": "Release",
     "by": "By"
+  },
+  "events": {
+    "title": "Events",
+    "subtitle": "Preparation, execution, returns and reconciliation",
+    "empty": "No events in progress.",
+    "when": "When",
+    "venue": "Venue",
+    "guests": "Guests",
+    "carts": "Carts",
+    "allergies": "Allergies",
+    "instructions": "Special instructions",
+    "stage": "Stage",
+    "startPreparation": "Start preparation",
+    "generateChecklists": "Create checklists",
+    "planMaterials": "Calculate materials",
+    "issueMaterials": "Issue materials",
+    "issueExtra": "Additional issue",
+    "ready": "Ready for departure",
+    "checklists": "Checklists",
+    "materials": "Materials",
+    "timeline": "Execution",
+    "planned": "Planned",
+    "issued": "Issued",
+    "extra": "Additional",
+    "usable": "Usable return",
+    "quarantined": "To quarantine",
+    "consumed": "Consumed",
+    "wasted": "Wasted",
+    "damaged": "Damaged",
+    "missing": "Missing",
+    "foodSafety": "Food safety",
+    "safe": "Safe to reuse",
+    "toQuarantine": "Needs review (quarantine)",
+    "unsafe": "Unsafe (waste)",
+    "nothingRemaining": "I confirm nothing usable remains",
+    "recordReturns": "Record returns",
+    "reconciled": "Reconciled",
+    "submitReconciliation": "Submit reconciliation",
+    "approveClose": "Approve & close",
+    "sendBack": "Send back",
+    "cost": "Actual material cost",
+    "incidents": "Notes & incidents",
+    "additionalHours": "Additional hours",
+    "approveItem": "Approve",
+    "needsApproval": "Needs manager approval",
+    "done": "Done",
+    "mandatory": "Mandatory",
+    "exec": {
+      "departed": "Departed",
+      "arrived": "Arrived",
+      "setup_completed": "Setup completed",
+      "service_started": "Service started",
+      "service_ended": "Service ended",
+      "returning": "Returning",
+      "returned": "Returned"
+    }
+  },
+  "checklists": {
+    "title": "Checklist templates",
+    "subtitle": "Versioned templates; edits never change checklists already copied to orders",
+    "new": "New template",
+    "newVersion": "New version",
+    "allCarts": "All carts",
+    "items": "Items",
+    "labelAr": "Item (Arabic)",
+    "labelEn": "Item (English)",
+    "type": "Type",
+    "version": "Version",
+    "stage": {
+      "preparation": "Preparation",
+      "departure": "Departure",
+      "venue_setup": "Venue setup",
+      "service": "Service",
+      "return": "Return",
+      "cleaning": "Cleaning",
+      "equipment_inspection": "Equipment inspection"
+    },
+    "itemType": {
+      "checkbox": "Checkbox",
+      "quantity": "Quantity",
+      "text": "Text",
+      "photo": "Photo",
+      "signature": "Signature"
+    }
   }
 }

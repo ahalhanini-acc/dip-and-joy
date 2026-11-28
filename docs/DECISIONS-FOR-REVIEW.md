@@ -67,3 +67,20 @@ _Appended per phase below._
 | P4-9 | Opening balances | any time · only before first movement | **Only for products with no movements**, key `inventory.adjust.approve` | prevents back-dated manipulation | Easy |
 | P4-10 | Viewing purchase orders | reuse requests key · own key | **New key `purchasing.view`** (catalog v4) for orders/receipts/invoices/returns | §0.2 | Easy |
 | P4-11 | Costing basis (resolves P3-13) | standard · WAC | **WAC once a product has stock**, standard cost before that | spec §17 | Easy |
+
+### Phase 5
+
+| # | Question | Options | Choice | Why | How hard to change |
+|---|---|---|---|---|---|
+| P5-1 | Is a departure checklist mandatory? | optional · mandatory | **Mandatory** — an order cannot depart without a completed (and, where flagged, manager-approved) departure checklist | spec §10 step 9 | Easy (template config) |
+| P5-2 | Who approves checklist items flagged "needs manager approval" | anyone with key · not the person who completed it | **`checklists.approve`, never the completer** | four-eyes | Easy |
+| P5-3 | Reconciliation equation | strict · tolerance | **Strict**: issued (planned + additional) = usable + quarantine + consumed + wasted + damaged + missing, per line | spec §18; nothing silently lost | Medium |
+| P5-4 | Returned food not marked safe | allow · force quarantine/waste | **Usable return only when marked "safe to reuse"**; otherwise record as quarantine or waste | food safety | Easy |
+| P5-5 | Zero usable return | accept · require confirmation | **Explicit "nothing usable remains" confirmation required** | spec §18 | Easy |
+| P5-6 | Missing quantities | own movement type · waste | **Posted as `waste` with reason "missing after event…"**; missing quantity kept on the reconciliation line | avoids new ledger type; still traceable | Medium |
+| P5-7 | Closure approval | any manager · four-eyes | **`events.approve`, and the approver must differ from whoever submitted the reconciliation** (`APPROVER_MUST_DIFFER`) | §0.4 | Easy |
+| P5-8 | Crew stage moves without `orders.transition` | give crews the generic key · dedicated routes | **Dedicated routes** (`start-preparation` = `events.prepare`, `ready` = `events.materials.issue`, execution = `events.execution.record`) | least privilege | Easy |
+| P5-9 | Cart unit status during events | manual · automatic | **Automatic**: deployed on departure, cleaning on return (recorded in status history) | accurate availability | Easy |
+| P5-10 | Template edits after copying | live link · copy | **Copied once per order** (new template versions never change existing order checklists) | spec §19 | Hard |
+| P5-11 | Actual event material cost | WAC at issue · current WAC | **Cost captured on the ledger at issue time** (consumption + waste + damage out of custody) | immutable ledger | Medium |
+| P5-12 | Photo / signature checklist items | upload now · note for now | **Accept a note or an attachment id**; private-storage uploads land with documents in Phase 7 (§0.10) | storage not built yet | Easy |

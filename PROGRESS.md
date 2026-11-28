@@ -10,9 +10,9 @@ Hard rules: never connect to production · never deploy · never print/commit se
 | 1 Foundation | ✅ approved | 6ba3316, d…housekeeping | ✅ green |
 | 2 CRM & booking | ✅ done | phase-2 commit | ✅ green |
 | 3 Catalog, pricing, quotations | ✅ done | phase-3 commit | ✅ green |
-| 4 Purchasing & inventory | ✅ done | (this commit) | see CI |
-| 5 Event execution | ⏳ next | | |
-| 6 Accounting & billing | ⏳ | | |
+| 4 Purchasing & inventory | ✅ done | phase-4 commit | ✅ green |
+| 5 Event execution | ✅ done | (this commit) | see CI |
+| 6 Accounting & billing | ⏳ next | | |
 | 7 HR, transport, assets, tasks | ⏳ | | |
 | 8 Website, feedback, notifications | ⏳ | | |
 | 9 Reports, PWA, security | ⏳ | | |
@@ -20,7 +20,7 @@ Hard rules: never connect to production · never deploy · never print/commit se
 
 ## Current step
 
-Phase 4 committed → start Phase 5 (re-read spec §10 steps 7–12, §18–19).
+Phase 5 committed → start Phase 6 (accounting: re-read spec §20–24; back-fill postings for Phase 4/5 documents idempotently).
 
 ## BLOCKED
 

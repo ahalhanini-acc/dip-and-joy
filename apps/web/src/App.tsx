@@ -31,6 +31,8 @@ import { OrdersListPage } from '@/pages/orders/OrdersListPage';
 import { LookupsPage } from '@/pages/settings/LookupsPage';
 import { ApprovalsPage } from '@/pages/approvals/ApprovalsPage';
 import { InventoryPage } from '@/pages/inventory/InventoryPage';
+import { ChecklistTemplatesPage } from '@/pages/events/ChecklistTemplatesPage';
+import { EventDetailPage, EventsPage } from '@/pages/events/EventsPage';
 import { PurchasingPage } from '@/pages/purchasing/PurchasingPage';
 import { SuppliersPage } from '@/pages/purchasing/SuppliersPage';
 import { ProductsPage } from '@/pages/catalog/ProductsPage';
@@ -138,6 +140,9 @@ const router = createBrowserRouter([
       { path: 'catalog/products', handle: { crumb: 'nav.products' }, element: <Guard permission="products.view"><ProductsPage /></Guard> },
       { path: 'catalog/recipes', handle: { crumb: 'nav.recipes' }, element: <Guard permission="recipes.view"><RecipesPage /></Guard> },
       { path: 'catalog/packages', handle: { crumb: 'nav.packages' }, element: <Guard permission="packages.view"><PackagesPage /></Guard> },
+      { path: 'events', handle: { crumb: 'nav.events' }, element: <Guard permission="events.view"><EventsPage /></Guard> },
+      { path: 'events/:id', handle: { crumb: 'nav.events' }, element: <Guard permission="events.view"><EventDetailPage /></Guard> },
+      { path: 'checklist-templates', handle: { crumb: 'nav.checklists' }, element: <Guard permission="checklists.templates.manage"><ChecklistTemplatesPage /></Guard> },
       { path: 'inventory', handle: { crumb: 'nav.inventory' }, element: <Guard permission="inventory.view"><InventoryPage /></Guard> },
       { path: 'purchasing', handle: { crumb: 'nav.purchasing' }, element: <Guard permission="purchasing.view"><PurchasingPage /></Guard> },
       { path: 'suppliers', handle: { crumb: 'nav.suppliers' }, element: <Guard permission="suppliers.view"><SuppliersPage /></Guard> },

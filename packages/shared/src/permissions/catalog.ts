@@ -13,7 +13,7 @@
 export const PERMISSION_CATALOG_VERSION = 4;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
-export const CURRENT_PHASE = 4;
+export const CURRENT_PHASE = 5;
 
 export const PERMISSION_MODULES = {
   dashboard: { ar: 'لوحة التحكم', en: 'Dashboard' },

@@ -2,7 +2,7 @@
 
 # Role & permission matrix
 
-Catalog version **7** · **172** keys · current phase **9** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
+Catalog version **7** · **172** keys · current phase **10** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
 
 These are the **default templates** seeded on first install. After that, role permissions live in the database and are edited in *Roles & permissions*; per-user grant/deny overrides are also supported. Every change is audited.
 

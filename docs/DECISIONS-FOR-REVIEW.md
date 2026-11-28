@@ -153,3 +153,11 @@ _Appended per phase below._
 | P9-7 | Offline support | offline posting · drafts only | **Drafts only** (quote form, tasks, event returns) kept on the device; posting always online | §35, avoids conflicting financial/stock records | Medium |
 | P9-8 | Code splitting | none · per route | **Per route (55 lazy screens)**: 354 → 277 kB gzip initial | faster first load on phones | Easy |
 | P9-9 | Dev-only audit advisories | force-fix · document | **Documented** (docs/11-security-review.md); production deps have 0 vulnerabilities | forced major changes are riskier | Easy |
+
+### Phase 10
+
+| # | Question | Options | Choice | Why | How hard to change |
+|---|---|---|---|---|---|
+| P10-1 | How §38 is proven | manual checklist · automated | **Automated twice**: API-level (`lifecycle.test.ts`, every step asserted) and browser-level (`e2e/lifecycle.spec.ts` on Neon DEV); extra scenarios in `scenarios.test.ts`; matrix in docs/12-acceptance-matrix.md | repeatable before every release | — |
+| P10-2 | Tablet coverage | none · own project | **Playwright `tablet` project (820×1180, touch)** running the RTL layout checks of 17 staff screens + the public site (also on the phone project) | §38 mobile & tablet | Easy |
+| P10-3 | Backup restore test | simulate · owner-run | **Owner-run** in Neon (procedure in docs/backup-and-recovery.md) — we never touch production | hard rule | — |

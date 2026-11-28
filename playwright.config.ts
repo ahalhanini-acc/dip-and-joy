@@ -24,8 +24,10 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], channel, viewport: { width: 1366, height: 860 } }, testIgnore: /mobile\.spec/ },
-    { name: 'mobile', use: { ...devices['Pixel 7'], channel }, testMatch: /mobile\.spec/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], channel, viewport: { width: 1366, height: 860 } }, testIgnore: /(mobile|layout)\.spec/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'], channel }, testMatch: /(mobile|layout)\.spec/ },
+    // Tablet (portrait, touch) — §38 "mobile and tablet layouts".
+    { name: 'tablet', use: { ...devices['Desktop Chrome'], channel, viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: false }, testMatch: /layout\.spec/ },
   ],
   webServer: {
     command: 'npm run build && npx wrangler dev --port 8787 --ip 127.0.0.1',

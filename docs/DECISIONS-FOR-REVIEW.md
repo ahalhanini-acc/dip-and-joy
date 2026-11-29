@@ -230,3 +230,11 @@ No owner decision (A–G) was changed. Where a fix needed a business choice, the
 | PI-2 | Can a draft be printed? | no · yes, marked | **Yes, marked "مسودة — ليست فاتورة صادرة"** so it can be reviewed; cancelled documents show "ملغاة". | review before issue; never mistaken for an issued invoice | Easy |
 | PI-3 | Tax / JoFotara fields | invent · placeholders | **Explicit placeholders** (seller tax number, JoFotara invoice ID, QR code) in a dashed box titled "حقول مؤقتة بانتظار المحاسب"; the API returns `eInvoicing.status = 'not_configured'` and `null` values. Nothing is invented. | waits for the accountant (DJ-AUDIT-0019) | Medium (needs the JoFotara spec) |
 | PI-4 | Customer contact details on the invoice | phone/address · none | **Name, company, customer code and city only**; phone and address stay behind `customers.view_contact`. | minimum personal data on a printed document | Easy |
+
+### Cleanup (branch `fix/cleanup`, DJ-AUDIT-0009/0011/0012, 2026-11-29)
+
+| # | Question | Options | Choice | Why | How hard to change |
+|---|---|---|---|---|---|
+| PX-1 | Keys enforced nowhere (0009) | remove · deprecate · wire | **Wire `orders.view_financials`** (the order's financial status is now left out of order detail, the orders list and the customer page for roles without it); **deprecate `customers.merge` and `reports.budget.view`** (their features do not exist; keys are never removed — they stay in the catalog and database, cannot be newly assigned and grant nothing). Catalog v10, 178 keys (176 active). A role or user may keep a deprecated key it already holds so existing roles can still be saved. | no dead toggles; no permission loosened | Easy (un-deprecate when the feature is built) |
+| PX-2 | Unreadable database address (0011) | allow · deny | **Denied** (fail closed) in every guard. | incident rule | — |
+| PX-3 | Endpoint chosen inside the connection string (0012) | ignore · compare · refuse | **Refused everywhere** — `options=endpoint=…` or a password `endpoint=…$…`/`;…` — for db scripts and for every Worker build including production. Neon only needs this for clients without SNI, which we do not use. | the host and fingerprint must say which database is used | Easy |

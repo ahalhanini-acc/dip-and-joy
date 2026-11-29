@@ -117,7 +117,9 @@ export function RoleDetailPage() {
                           </label>
                           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                             <code className="ltr-data text-[11px] text-muted-foreground">{p.key}</code>
-                            {!p.active && (
+                            {p.deprecated ? (
+                              <Badge tone="outline" title={t('roles.deprecatedHint')}>{t('roles.deprecated')}</Badge>
+                            ) : !p.active && (
                               <Badge tone="outline" title={t('roles.plannedHint', { phase: p.phase })}>
                                 {t('roles.planned', { phase: p.phase })}
                               </Badge>
@@ -135,7 +137,7 @@ export function RoleDetailPage() {
                             )}
                           </div>
                         </div>
-                        <Switch id={`perm-${p.key}`} checked={checked} disabled={!editable || r.isWildcard || lockedForActor} onCheckedChange={(on) => toggle(p.key, on)} data-key={p.key} />
+                        <Switch id={`perm-${p.key}`} checked={checked} disabled={!editable || r.isWildcard || lockedForActor || (p.deprecated && !checked)} onCheckedChange={(on) => toggle(p.key, on)} data-key={p.key} />
                       </li>
                     );
                   })}

@@ -1,4 +1,4 @@
-import { orderStatusHistory, resourceReservations } from '@dj/db';
+import { orderStatusHistory, orders, resourceReservations } from '@dj/db';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setup, type Harness } from './helpers';
@@ -39,7 +39,10 @@ describe('orders', () => {
     const o = await newOrder('2027-01-10');
     expect(o.reference).toMatch(/^DJ-20\d\d-\d{6}$/);
     expect(o.operationalStatus).toBe('draft');
-    expect(o.financialStatus).toBe('not_invoiced');
+    // DJ-AUDIT-0009: the operations manager has no orders.view_financials, so the API leaves the status out;
+    // the stored value is still the initial one.
+    expect(o).not.toHaveProperty('financialStatus');
+    expect((await h.db.select({ f: orders.financialStatus }).from(orders).where(eq(orders.id, o.id)))[0]!.f).toBe('not_invoiced');
     expect(o.carts[0]).toMatchObject({ cartTypeId, cartUnitId: unitA, serviceMinutes: 120, staffCount: 1 });
     expect(o.history).toHaveLength(1);
     expect(o.editable).toBe(true);

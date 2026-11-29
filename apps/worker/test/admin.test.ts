@@ -83,7 +83,7 @@ describe('catalog & roles API', () => {
     const owner = await h.as('owner');
     const cat = await owner.call('GET', '/api/permissions');
     expect(cat.json.items.length).toBe(PERMISSIONS.length);
-    expect(cat.json.items.filter((p: { active: boolean }) => p.active).length).toBe(PERMISSIONS.filter((p) => p.phase <= CURRENT_PHASE).length);
+    expect(cat.json.items.filter((p: { active: boolean }) => p.active).length).toBe(PERMISSIONS.filter((p) => p.phase <= CURRENT_PHASE && !('deprecated' in p && p.deprecated)).length); // DJ-AUDIT-0009: 2 keys deprecated
     const roles = await owner.call('GET', '/api/roles');
     expect(roles.json.items).toHaveLength(10);
     expect(roles.json.items.find((r: { key: string }) => r.key === 'owner').canEdit).toBe(false);

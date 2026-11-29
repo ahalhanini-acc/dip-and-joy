@@ -14,11 +14,42 @@ export function neonEndpointId(connectionString: string): string {
   return host.split('.')[0]!.replace(/-pooler$/, '');
 }
 
+/**
+ * DJ-AUDIT-0012: Neon lets a client choose the endpoint inside the connection string (for clients without SNI):
+ * `options=endpoint=<id>` or a password of the form `endpoint=<id>$<password>` / `endpoint=<id>;<password>`.
+ * Such an override would make the host (and its fingerprint) lie about which database is used. Returns the
+ * overriding endpoint id, or null.
+ */
+export function endpointOverride(connectionString: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(connectionString);
+  } catch {
+    return null;
+  }
+  const options = u.searchParams.get('options') ?? '';
+  const fromOptions = /(?:^|[\s,])endpoint=([A-Za-z0-9-]+)/i.exec(options)?.[1];
+  let password = u.password;
+  try {
+    password = decodeURIComponent(u.password);
+  } catch {
+    /* keep raw */
+  }
+  const fromPassword = /^endpoint=([A-Za-z0-9-]+)[$;]/i.exec(password)?.[1];
+  return fromOptions ?? fromPassword ?? null;
+}
+
+/**
+ * True when the connection string must not be used by any dev script or non-production Worker:
+ * a denylisted (production) endpoint, ANY endpoint override (DJ-AUDIT-0012), or an address that cannot be read
+ * (fail closed, DJ-AUDIT-0011).
+ */
 export function isDeniedEndpoint(connectionString: string): boolean {
   try {
+    if (endpointOverride(connectionString)) return true;
     return PRODUCTION_ENDPOINT_DENYLIST.includes(neonEndpointId(connectionString));
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -48,6 +79,8 @@ export async function checkWorkerDatabaseTarget(input: { deployEnv: DeployEnv; a
   } catch {
     return { ok: false, reason: 'DATABASE_URL is not a valid URL' };
   }
+  // Even a production build never accepts an endpoint chosen inside the connection string (DJ-AUDIT-0012).
+  if (endpointOverride(url)) return { ok: false, reason: 'DATABASE_URL overrides the endpoint inside the connection string' };
   if (deployEnv === 'production') {
     return appEnv === 'production' ? { ok: true } : { ok: false, reason: 'production build running with a non-production APP_ENV' };
   }

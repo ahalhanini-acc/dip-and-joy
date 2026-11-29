@@ -10,7 +10,7 @@
  * - Bump PERMISSION_CATALOG_VERSION whenever keys are added or changed.
  */
 
-export const PERMISSION_CATALOG_VERSION = 9;
+export const PERMISSION_CATALOG_VERSION = 10;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
 export const CURRENT_PHASE = 10;
@@ -105,7 +105,8 @@ export const PERMISSIONS = [
   p('customers.create', 'customers', 2, 'إضافة عملاء', 'Create customers'),
   p('customers.edit', 'customers', 2, 'تعديل العملاء', 'Edit customers'),
   p('customers.archive', 'customers', 2, 'أرشفة العملاء', 'Archive customers'),
-  p('customers.merge', 'customers', 2, 'دمج سجلات العملاء المكررة', 'Merge duplicate customers'),
+  // DJ-AUDIT-0009: the merge feature was never built — deprecated (kept, unassignable) until it exists.
+  p('customers.merge', 'customers', 2, 'دمج سجلات العملاء المكررة', 'Merge duplicate customers', { deprecated: true }),
   p('customers.export', 'customers', 2, 'تصدير بيانات العملاء', 'Export customer data', { sensitive: true }),
   p('inquiries.view', 'inquiries', 2, 'عرض الاستفسارات', 'View inquiries'),
   p('inquiries.create', 'inquiries', 2, 'إضافة استفسارات', 'Create inquiries'),
@@ -267,7 +268,8 @@ export const PERMISSIONS = [
   p('reports.inventory.view', 'reports', 9, 'تقارير المخزون', 'Inventory reports'),
   p('reports.event_profitability.view', 'reports', 9, 'تقارير ربحية المناسبات', 'Event profitability reports', { sensitive: true }),
   p('reports.assets.view', 'reports', 9, 'تقارير الأصول والاستهلاك', 'Fixed asset & depreciation reports', { sensitive: true }),
-  p('reports.budget.view', 'reports', 9, 'تقرير الموازنة مقابل الفعلي', 'Budget vs actual report', { sensitive: true }),
+  // DJ-AUDIT-0009: there is no budget module yet — deprecated (kept, unassignable) until it exists.
+  p('reports.budget.view', 'reports', 9, 'تقرير الموازنة مقابل الفعلي', 'Budget vs actual report', { sensitive: true, deprecated: true }),
   p('reports.customer_satisfaction.view', 'reports', 9, 'تقارير رضا العملاء', 'Customer satisfaction reports'),
   p('reports.export', 'reports', 9, 'تصدير التقارير PDF/Excel', 'Export reports (PDF / Excel)', { sensitive: true }),
 

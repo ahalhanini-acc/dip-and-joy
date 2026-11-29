@@ -10,7 +10,7 @@
  * - Bump PERMISSION_CATALOG_VERSION whenever keys are added or changed.
  */
 
-export const PERMISSION_CATALOG_VERSION = 8;
+export const PERMISSION_CATALOG_VERSION = 9;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
 export const CURRENT_PHASE = 10;
@@ -278,6 +278,7 @@ export const PERMISSIONS = [
   p('receivables.statements.view', 'receivables', 10, 'كشوف حساب العملاء', 'Customer statements', { sensitive: true }),
   p('payables.statements.view', 'payables', 10, 'كشوف حساب الموردين', 'Supplier statements', { sensitive: true }),
   p('payments.receipts.view', 'payments', 10, 'سندات قبض الدفعات', 'Payment receipts', { sensitive: true }),
+  p('invoices.print', 'invoices', 10, 'طباعة الفواتير والإشعارات الدائنة', 'Print invoices and credit notes', { sensitive: true }),
 ] as const satisfies readonly PermissionDef[];
 
 export type PermissionKey = (typeof PERMISSIONS)[number]['key'];

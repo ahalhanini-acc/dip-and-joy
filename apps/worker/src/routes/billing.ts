@@ -2,6 +2,7 @@ import type { Database } from '@dj/db';
 import {
   cashBankAccounts,
   customers,
+  events,
   invoiceLines,
   invoices,
   orders,
@@ -55,6 +56,7 @@ import { perm, route } from '../lib/registry';
 import { nextNumber } from '../lib/sequences';
 import { getSettings } from '../lib/settings';
 import type { Tx } from '../lib/stock';
+import { alias } from 'drizzle-orm/pg-core';
 
 const s = toDecimalString;
 const m = parseMoney;
@@ -180,6 +182,58 @@ export function registerBillingRoutes(app: Hono<AppEnv>) {
     return c.json({ items: rows.map((r) => ({ ...r.i, customerName: r.customerName, orderReference: r.orderRef, outstanding: s(outstanding(r.i)) })), page: q.page, pageSize: q.pageSize, total });
   });
   route(app, 'GET', '/api/invoices/:id', perm('invoices.view'), async (c) => c.json({ invoice: await invoiceDto(c.get('db'), uuidParam(c, 'id')) }));
+
+  /**
+   * Printable invoice / credit note (same style as the quotation). Figures are exactly the stored document.
+   * E-invoicing (JoFotara) fields are returned as explicit placeholders until the accountant specifies them —
+   * the system never invents a tax number, UUID or QR code.
+   */
+  route(app, 'GET', '/api/invoices/:id/document', perm('invoices.print'), async (c) => {
+    const id = uuidParam(c, 'id');
+    const db = c.get('db');
+    const original = alias(invoices, 'original_invoice');
+    const [row] = await db
+      .select({ i: invoices, cu: { code: customers.code, fullName: customers.fullName, companyName: customers.companyName, city: customers.city }, orderRef: orders.reference, eventDate: events.eventDate, originalNumber: original.number })
+      .from(invoices)
+      .innerJoin(customers, eq(customers.id, invoices.customerId))
+      .leftJoin(orders, eq(orders.id, invoices.orderId))
+      .leftJoin(events, eq(events.orderId, invoices.orderId))
+      .leftJoin(original, eq(original.id, invoices.originalInvoiceId))
+      .where(eq(invoices.id, id));
+    if (!row) throw notFound();
+    const lines = await db.select().from(invoiceLines).where(eq(invoiceLines.invoiceId, id)).orderBy(asc(invoiceLines.sortOrder));
+    const st = await getSettings(db);
+    const i = row.i;
+    return c.json({
+      document: {
+        id: i.id,
+        kind: i.kind,
+        status: i.status,
+        isDraft: i.status === 'draft',
+        number: i.number,
+        issueDate: i.issueDate,
+        dueDate: i.dueDate,
+        currency: i.currency,
+        pricesIncludeTax: i.pricesIncludeTax,
+        subtotal: i.subtotal,
+        discountAmount: i.discountAmount,
+        taxAmount: i.taxAmount,
+        total: i.total,
+        amountPaid: i.amountPaid,
+        amountCredited: i.amountCredited,
+        amountWrittenOff: i.amountWrittenOff,
+        outstanding: s(outstanding(i)),
+        notes: i.notes,
+        orderReference: row.orderRef,
+        eventDate: row.eventDate,
+        originalInvoiceNumber: row.originalNumber,
+        customer: row.cu,
+        company: { nameAr: st['company.name_ar'], nameEn: st['company.name_en'], phone: st['company.phone'], email: st['company.email'], addressAr: st['company.address_ar'], addressEn: st['company.address_en'] },
+        lines: lines.map((l) => ({ descriptionAr: l.descriptionAr, descriptionEn: l.descriptionEn, quantity: l.quantity, unitPrice: l.unitPrice, discountAmount: l.discountAmount, taxAmount: l.taxAmount, lineTotal: l.lineTotal })),
+        eInvoicing: { status: 'not_configured', sellerTaxNumber: null, jofotaraUuid: null, qrPayload: null },
+      },
+    });
+  });
 
   route(app, 'POST', '/api/orders/:id/invoice', perm('invoices.create'), async (c) => {
     const orderId = uuidParam(c, 'id');

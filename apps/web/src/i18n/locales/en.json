@@ -270,7 +270,9 @@
     "noChanges": "No changes.",
     "selectAll": "Select all",
     "clearAll": "Clear all",
-    "saved": "Role permissions saved."
+    "saved": "Role permissions saved.",
+    "deprecated": "Deprecated",
+    "deprecatedHint": "Deprecated key: grants nothing and cannot be added (the feature does not exist yet)."
   },
   "audit": {
     "title": "Audit log",

@@ -2,7 +2,7 @@
 
 # Role & permission matrix
 
-Catalog version **8** · **177** keys · current phase **10** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
+Catalog version **9** · **178** keys · current phase **10** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
 
 These are the **default templates** seeded on first install. After that, role permissions live in the database and are edited in *Roles & permissions*; per-user grant/deny overrides are also supported. Every change is audited.
 
@@ -11,11 +11,11 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Role | Tier | Wildcard | Keys |
 |---|---|---|---|
 | Owner / Super Admin — المالك / المدير الأعلى | owner | yes | all (implicit) |
-| General Manager — المدير العام | manager | no | 175 |
+| General Manager — المدير العام | manager | no | 176 |
 | Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 39 |
 | Operations Manager — مدير العمليات | manager | no | 67 |
 | Warehouse Keeper — أمين المستودع | staff | no | 23 |
-| Accountant — المحاسب | staff | no | 57 |
+| Accountant — المحاسب | staff | no | 58 |
 | HR Officer — مسؤول الموارد البشرية | staff | no | 20 |
 | Event Supervisor — مشرف المناسبة | staff | no | 17 |
 | Event Employee — موظف مناسبات | staff | no | 7 |
@@ -254,6 +254,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `invoices.create` | Create invoices / إنشاء الفواتير | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `invoices.issue` | Issue and post invoices / إصدار الفواتير وترحيلها | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `invoices.credit_note` | Issue credit notes / إصدار إشعارات دائنة | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
+| `invoices.print` 🔒 | Print invoices and credit notes / طباعة الفواتير والإشعارات الدائنة | 10 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 
 ## Payments — المدفوعات
 

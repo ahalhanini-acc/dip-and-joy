@@ -1,6 +1,6 @@
 {
-  "version": 8,
-  "count": 177,
+  "version": 9,
+  "count": 178,
   "keys": [
     "accounting.accounts.manage",
     "accounting.accounts.view",
@@ -76,6 +76,7 @@
     "invoices.create",
     "invoices.credit_note",
     "invoices.issue",
+    "invoices.print",
     "invoices.view",
     "leave.approve",
     "leave.request",

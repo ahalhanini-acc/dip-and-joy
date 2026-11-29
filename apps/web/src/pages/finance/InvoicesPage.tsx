@@ -1,6 +1,6 @@
 import { parseMoney } from '@dj/shared';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FileText, Plus, Trash2 } from 'lucide-react';
+import { FileText, Plus, Trash2, Printer } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -130,6 +130,7 @@ export function InvoiceDetailPage() {
       <PageHeader title={`${t(`finance.kinds.${inv.kind}`)} ${inv.number}`} subtitle={`${inv.customerName}${inv.orderReference ? ` · ${inv.orderReference}` : ''}`} actions={<InvoiceStatus status={inv.status} />} />
       {error !== null && <ErrorAlert error={error} />}
       <div className="flex flex-wrap gap-2" data-testid="invoice-actions">
+        {can('invoices.print') && <Button variant="outline" asChild><Link to={`/invoices/${inv.id}/print`} target="_blank" data-testid="invoice-print"><Printer /> {t('quote.print')}</Link></Button>}
         {inv.status === 'draft' && can('invoices.issue') && <AsyncButton loading={busy} action={async () => { setBusy(true); setError(null); try { await api(`/api/invoices/${id}/issue`, { method: 'POST', body: {} }); await refresh(); } catch (e) { setError(e); } finally { setBusy(false); } }}><FileText /> {t('finance.issue')}</AsyncButton>}
         {open && can('payments.record') && <Button onClick={() => setDialog('pay')} data-testid="record-payment">{t('finance.recordPayment')}</Button>}
         {open && can('payments.record') && <Button variant="secondary" onClick={() => setDialog('deposit')}>{t('finance.applyDeposit')}</Button>}

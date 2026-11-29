@@ -221,3 +221,12 @@ No owner decision (A–G) was changed. Where a fix needed a business choice, the
 | PR-3 | What is a customer / supplier statement? | invoice list · ledger | **The receivables (or payables) control-account lines tagged with that customer (supplier)**, with opening balance, running balance and closing balance; unapplied deposits are shown separately for customers. Tests cross-check the closing balance against the open invoices / unpaid supplier invoices. | always agrees with the books | Medium |
 | PR-4 | Receipt for refunds | none · voucher | Refunds print as **"سند صرف (استرداد)"** from the same page; reversed payments show **"معكوسة"** on the document. | one document type per payment | Easy |
 | PR-5 | Dashboard "modules will appear" text (DJ-AUDIT-0032) | keep · replace | Replaced: the card now appears only when the role has no figures at all, and says so; the "24 hours" label no longer mixes Arabic-Indic and Latin digits. | accurate text | Easy |
+
+### Invoice print view (branch `feat/invoice-print`, 2026-11-29)
+
+| # | Question | Options | Choice | Why | How hard to change |
+|---|---|---|---|---|---|
+| PI-1 | Permission | reuse `invoices.view` · new key | **New key `invoices.print`** (catalog v9, 178 keys); granted by the templates that hold `invoices.*` (Accountant, General Manager; Owner = all). | Section 0.2 | Easy |
+| PI-2 | Can a draft be printed? | no · yes, marked | **Yes, marked "مسودة — ليست فاتورة صادرة"** so it can be reviewed; cancelled documents show "ملغاة". | review before issue; never mistaken for an issued invoice | Easy |
+| PI-3 | Tax / JoFotara fields | invent · placeholders | **Explicit placeholders** (seller tax number, JoFotara invoice ID, QR code) in a dashed box titled "حقول مؤقتة بانتظار المحاسب"; the API returns `eInvoicing.status = 'not_configured'` and `null` values. Nothing is invented. | waits for the accountant (DJ-AUDIT-0019) | Medium (needs the JoFotara spec) |
+| PI-4 | Customer contact details on the invoice | phone/address · none | **Name, company, customer code and city only**; phone and address stay behind `customers.view_contact`. | minimum personal data on a printed document | Easy |

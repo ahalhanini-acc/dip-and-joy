@@ -142,11 +142,38 @@
     "widgets": {
       "activeUsers": "المستخدمون النشطون",
       "activeSessions": "الجلسات النشطة",
-      "failedLogins24h": "محاولات دخول فاشلة (٢٤ ساعة)"
+      "failedLogins24h": "محاولات دخول فاشلة (آخر 24 ساعة)"
     },
-    "emptyTitle": "لوحة التحكم جاهزة",
-    "emptyBody": "ستظهر هنا مؤشرات الحجوزات والمناسبات والمخزون والمالية مع تفعيل كل وحدة. لا تُعرض أي أرقام إلا من بيانات حقيقية.",
-    "generatedAt": "آخر تحديث: {{time}}"
+    "emptyTitle": "لا توجد مؤشرات لعرضها",
+    "emptyBody": "لا تملك صلاحية أي مؤشر في لوحة التحكم. اطلب من المسؤول منح الصلاحيات المناسبة لدورك.",
+    "generatedAt": "آخر تحديث: {{time}}",
+    "operations": "التشغيل",
+    "finance": "المالية",
+    "security": "الأمان والحسابات",
+    "financeNote": "الأرقام المالية من الدفتر العام للفترة {{from}} – {{to}} (الذمم والنقد حتى نهاية الفترة).",
+    "ops": {
+      "newInquiries": "استفسارات جديدة",
+      "pendingQuotations": "عروض بانتظار موافقة العميل",
+      "confirmedBookings": "حجوزات مؤكدة قادمة",
+      "eventsToday": "مناسبات اليوم",
+      "eventsNext7Days": "مناسبات خلال 7 أيام",
+      "overdueTasks": "مهام متأخرة",
+      "pendingApprovals": "موافقات بانتظارك",
+      "cartsAvailable": "عربات متاحة",
+      "cartsDeployed": "عربات محجوزة أو في الخدمة",
+      "cartsUnderMaintenance": "عربات في الصيانة أو خارج الخدمة",
+      "lowStock": "أصناف تحت الحد الأدنى",
+      "expiringSoon": "دفعات قاربت على الانتهاء",
+      "expired": "دفعات منتهية الصلاحية"
+    },
+    "fin": {
+      "revenue": "الإيرادات",
+      "expenses": "المصروفات",
+      "netProfit": "صافي الربح",
+      "receivables": "ذمم العملاء",
+      "payables": "ذمم الموردين",
+      "cashAndBank": "النقد والبنوك"
+    }
   },
   "users": {
     "title": "المستخدمون",
@@ -1948,5 +1975,47 @@
     "satisfied": "راضون (4-5)",
     "maintenanceRecords": "سجلات الصيانة",
     "cartUnit": "العربة"
+  },
+  "statement": {
+    "open": "كشف حساب",
+    "customerTitle": "كشف حساب عميل",
+    "supplierTitle": "كشف حساب مورد",
+    "supplier": "المورد",
+    "period": "الفترة",
+    "fromStart": "من البداية",
+    "document": "المستند",
+    "description": "البيان",
+    "debit": "مدين",
+    "credit": "دائن",
+    "balance": "الرصيد",
+    "opening": "الرصيد الافتتاحي",
+    "totals": "المجموع",
+    "closingCustomer": "الرصيد المستحق على العميل",
+    "closingSupplier": "الرصيد المستحق للمورد",
+    "unappliedDeposits": "عربون غير مخصّص لدى الشركة",
+    "ledgerNote": "مستخرج من الدفتر العام",
+    "source": {
+      "invoice": "فاتورة",
+      "credit_note": "إشعار دائن",
+      "payment_payment": "دفعة",
+      "payment_deposit": "عربون",
+      "payment_refund": "استرداد",
+      "payment_allocation": "تخصيص عربون لفاتورة",
+      "receivable_write_off": "شطب ذمة",
+      "supplier_invoice": "فاتورة مورد",
+      "supplier_payment": "دفعة لمورد",
+      "reversal": "قيد عكسي"
+    }
+  },
+  "receipt": {
+    "open": "سند قبض",
+    "title": "سند قبض",
+    "refundTitle": "سند صرف (استرداد)",
+    "receivedFrom": "استلمنا من",
+    "paidTo": "دفعنا إلى",
+    "amount": "المبلغ",
+    "forInvoice": "عن الفاتورة",
+    "unallocated": "مبلغ غير مخصّص لفاتورة",
+    "receivedBy": "المستلم"
   }
 }

@@ -48,6 +48,16 @@ async function accountTotals(db: Pick<Database, 'select'>, opts: { from?: string
 }
 const line = (x: { account: Acc; dr: Fils; cr: Fils; balance: Fils }) => ({ accountId: x.account.id, code: x.account.code, nameAr: x.account.nameAr, nameEn: x.account.nameEn, accountType: x.account.accountType, debit: s(x.dr), credit: s(x.cr), balance: s(x.balance) });
 
+/** Profit & loss for a date range — the single implementation used by the report AND the dashboard (DJ-AUDIT-0017). */
+export async function profitAndLoss(db: Pick<Database, 'select'>, q: { from?: string; to?: string }) {
+  const t = (await accountTotals(db, q)).filter((x) => x.account.isPostable && (x.account.accountType === 'revenue' || x.account.accountType === 'expense') && (x.dr !== 0n || x.cr !== 0n));
+  const revenue = t.filter((x) => x.account.accountType === 'revenue');
+  const expenses = t.filter((x) => x.account.accountType === 'expense');
+  const rev = revenue.reduce((a, x) => a + x.balance, 0n);
+  const exp = expenses.reduce((a, x) => a + x.balance, 0n);
+  return { revenue, expenses, rev, exp };
+}
+
 export function registerAccountingRoutes(app: Hono<AppEnv>) {
   // ───────────── Chart of accounts ─────────────
   route(app, 'GET', '/api/accounts', perm('accounting.accounts.view'), async (c) => {
@@ -205,11 +215,7 @@ export function registerAccountingRoutes(app: Hono<AppEnv>) {
   });
   route(app, 'GET', '/api/reports/profit-and-loss', perm('reports.financial.pnl'), async (c) => {
     const q = parseValue(dateRangeQuery, c.req.query());
-    const t = (await accountTotals(c.get('db'), q)).filter((x) => x.account.isPostable && (x.account.accountType === 'revenue' || x.account.accountType === 'expense') && (x.dr !== 0n || x.cr !== 0n));
-    const revenue = t.filter((x) => x.account.accountType === 'revenue');
-    const expenses = t.filter((x) => x.account.accountType === 'expense');
-    const rev = revenue.reduce((a, x) => a + x.balance, 0n);
-    const exp = expenses.reduce((a, x) => a + x.balance, 0n);
+    const { revenue, expenses, rev, exp } = await profitAndLoss(c.get('db'), q);
     const csv = await maybeCsv(c, 'profit-and-loss', ['section', 'code', 'name_ar', 'name_en', 'amount'], () => [...revenue.map((x) => ['revenue', x.account.code, x.account.nameAr, x.account.nameEn, s(x.balance)]), ...expenses.map((x) => ['expense', x.account.code, x.account.nameAr, x.account.nameEn, s(x.balance)]), ['net_profit', '', '', '', s(rev - exp)]]);
     if (csv) return csv;
     return c.json({ ...q, revenue: revenue.map(line), expenses: expenses.map(line), totalRevenue: s(rev), totalExpenses: s(exp), netProfit: s(rev - exp) });

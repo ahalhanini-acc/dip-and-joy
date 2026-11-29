@@ -70,6 +70,9 @@ const ProductsPage = lazy(() => import('@/pages/catalog/ProductsPage').then((m) 
 const PackagesPage = lazy(() => import('@/pages/catalog/VersionedCatalog').then((m) => ({ default: m.PackagesPage })));
 const RecipesPage = lazy(() => import('@/pages/catalog/VersionedCatalog').then((m) => ({ default: m.RecipesPage })));
 const PublicQuotationPage = lazy(() => import('@/pages/quotes/PublicQuotationPage').then((m) => ({ default: m.PublicQuotationPage })));
+const CustomerStatementPage = lazy(() => import('@/pages/finance/StatementPages').then((m) => ({ default: m.CustomerStatementPage })));
+const SupplierStatementPage = lazy(() => import('@/pages/finance/StatementPages').then((m) => ({ default: m.SupplierStatementPage })));
+const PaymentReceiptPage = lazy(() => import('@/pages/finance/StatementPages').then((m) => ({ default: m.PaymentReceiptPage })));
 const QuotationPrintPage = lazy(() => import('@/pages/quotes/QuotationPrintPage').then((m) => ({ default: m.QuotationPrintPage })));
 
 function FullScreenLoader() {
@@ -137,6 +140,9 @@ const router = createBrowserRouter([
   },
   { path: '/f/:token', element: <FeedbackPage /> },
   { path: '/quotations/:id/print', element: <RequireAuth><Guard permission="quotations.view"><QuotationPrintPage /></Guard></RequireAuth> },
+  { path: '/customers/:id/statement', element: <RequireAuth><Guard permission="receivables.statements.view"><CustomerStatementPage /></Guard></RequireAuth> },
+  { path: '/suppliers/:id/statement', element: <RequireAuth><Guard permission="payables.statements.view"><SupplierStatementPage /></Guard></RequireAuth> },
+  { path: '/payments/:id/receipt', element: <RequireAuth><Guard permission="payments.receipts.view"><PaymentReceiptPage /></Guard></RequireAuth> },
   {
     path: '/login',
     element: (

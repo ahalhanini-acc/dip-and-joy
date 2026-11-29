@@ -10,7 +10,7 @@
  * - Bump PERMISSION_CATALOG_VERSION whenever keys are added or changed.
  */
 
-export const PERMISSION_CATALOG_VERSION = 7;
+export const PERMISSION_CATALOG_VERSION = 8;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
 export const CURRENT_PHASE = 10;
@@ -270,6 +270,14 @@ export const PERMISSIONS = [
   p('reports.budget.view', 'reports', 9, 'تقرير الموازنة مقابل الفعلي', 'Budget vs actual report', { sensitive: true }),
   p('reports.customer_satisfaction.view', 'reports', 9, 'تقارير رضا العملاء', 'Customer satisfaction reports'),
   p('reports.export', 'reports', 9, 'تصدير التقارير PDF/Excel', 'Export reports (PDF / Excel)', { sensitive: true }),
+
+  // ───────────── Audit repairs (DJ-AUDIT-0017 / 0018) ─────────────
+  // Dashboard figures: each figure ALSO needs the key of its own data (e.g. inventory.view, reports.financial.pnl).
+  p('dashboard.kpis.operations.view', 'dashboard', 10, 'مؤشرات التشغيل في لوحة التحكم', 'Dashboard operations figures'),
+  p('dashboard.kpis.financial.view', 'dashboard', 10, 'المؤشرات المالية في لوحة التحكم', 'Dashboard financial figures', { sensitive: true }),
+  p('receivables.statements.view', 'receivables', 10, 'كشوف حساب العملاء', 'Customer statements', { sensitive: true }),
+  p('payables.statements.view', 'payables', 10, 'كشوف حساب الموردين', 'Supplier statements', { sensitive: true }),
+  p('payments.receipts.view', 'payments', 10, 'سندات قبض الدفعات', 'Payment receipts', { sensitive: true }),
 ] as const satisfies readonly PermissionDef[];
 
 export type PermissionKey = (typeof PERMISSIONS)[number]['key'];

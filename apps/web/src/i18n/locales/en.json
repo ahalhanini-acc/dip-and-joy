@@ -144,9 +144,36 @@
       "activeSessions": "Active sessions",
       "failedLogins24h": "Failed sign-ins (24h)"
     },
-    "emptyTitle": "Your dashboard is ready",
-    "emptyBody": "Booking, event, inventory and financial indicators will appear here as each module is enabled. Only real data is ever shown.",
-    "generatedAt": "Updated: {{time}}"
+    "emptyTitle": "No figures to show",
+    "emptyBody": "Your role has no dashboard figures. Ask an administrator to grant the permissions you need.",
+    "generatedAt": "Updated: {{time}}",
+    "operations": "Operations",
+    "finance": "Finance",
+    "security": "Security & accounts",
+    "financeNote": "Money figures from the general ledger for {{from}} – {{to}} (receivables and cash as at the end of the period).",
+    "ops": {
+      "newInquiries": "New inquiries",
+      "pendingQuotations": "Quotations awaiting the customer",
+      "confirmedBookings": "Upcoming confirmed bookings",
+      "eventsToday": "Events today",
+      "eventsNext7Days": "Events in the next 7 days",
+      "overdueTasks": "Overdue tasks",
+      "pendingApprovals": "Approvals waiting for you",
+      "cartsAvailable": "Carts available",
+      "cartsDeployed": "Carts reserved or out",
+      "cartsUnderMaintenance": "Carts in maintenance / out of service",
+      "lowStock": "Items below minimum stock",
+      "expiringSoon": "Batches expiring soon",
+      "expired": "Expired batches"
+    },
+    "fin": {
+      "revenue": "Revenue",
+      "expenses": "Expenses",
+      "netProfit": "Net profit",
+      "receivables": "Customer receivables",
+      "payables": "Supplier payables",
+      "cashAndBank": "Cash & bank"
+    }
   },
   "users": {
     "title": "Users",
@@ -1948,5 +1975,47 @@
     "satisfied": "Satisfied (4–5)",
     "maintenanceRecords": "Maintenance records",
     "cartUnit": "Cart unit"
+  },
+  "statement": {
+    "open": "Statement",
+    "customerTitle": "Customer statement",
+    "supplierTitle": "Supplier statement",
+    "supplier": "Supplier",
+    "period": "Period",
+    "fromStart": "From the start",
+    "document": "Document",
+    "description": "Description",
+    "debit": "Debit",
+    "credit": "Credit",
+    "balance": "Balance",
+    "opening": "Opening balance",
+    "totals": "Totals",
+    "closingCustomer": "Balance owed by the customer",
+    "closingSupplier": "Balance owed to the supplier",
+    "unappliedDeposits": "Unapplied deposit held",
+    "ledgerNote": "Drawn from the general ledger",
+    "source": {
+      "invoice": "Invoice",
+      "credit_note": "Credit note",
+      "payment_payment": "Payment",
+      "payment_deposit": "Deposit",
+      "payment_refund": "Refund",
+      "payment_allocation": "Deposit applied to invoice",
+      "receivable_write_off": "Write-off",
+      "supplier_invoice": "Supplier invoice",
+      "supplier_payment": "Supplier payment",
+      "reversal": "Reversal"
+    }
+  },
+  "receipt": {
+    "open": "Receipt",
+    "title": "Payment receipt",
+    "refundTitle": "Refund voucher",
+    "receivedFrom": "Received from",
+    "paidTo": "Paid to",
+    "amount": "Amount",
+    "forInvoice": "For invoice",
+    "unallocated": "Amount not applied to an invoice",
+    "receivedBy": "Received by"
   }
 }

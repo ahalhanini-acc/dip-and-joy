@@ -2,7 +2,7 @@
 
 # Role & permission matrix
 
-Catalog version **7** · **172** keys · current phase **10** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
+Catalog version **8** · **177** keys · current phase **10** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
 
 These are the **default templates** seeded on first install. After that, role permissions live in the database and are edited in *Roles & permissions*; per-user grant/deny overrides are also supported. Every change is audited.
 
@@ -11,21 +11,23 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Role | Tier | Wildcard | Keys |
 |---|---|---|---|
 | Owner / Super Admin — المالك / المدير الأعلى | owner | yes | all (implicit) |
-| General Manager — المدير العام | manager | no | 170 |
-| Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 38 |
-| Operations Manager — مدير العمليات | manager | no | 66 |
-| Warehouse Keeper — أمين المستودع | staff | no | 22 |
-| Accountant — المحاسب | staff | no | 52 |
-| HR Officer — مسؤول الموارد البشرية | staff | no | 19 |
-| Event Supervisor — مشرف المناسبة | staff | no | 16 |
-| Event Employee — موظف مناسبات | staff | no | 6 |
-| Driver — السائق | staff | no | 7 |
+| General Manager — المدير العام | manager | no | 175 |
+| Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 39 |
+| Operations Manager — مدير العمليات | manager | no | 67 |
+| Warehouse Keeper — أمين المستودع | staff | no | 23 |
+| Accountant — المحاسب | staff | no | 57 |
+| HR Officer — مسؤول الموارد البشرية | staff | no | 20 |
+| Event Supervisor — مشرف المناسبة | staff | no | 17 |
+| Event Employee — موظف مناسبات | staff | no | 7 |
+| Driver — السائق | staff | no | 8 |
 
 ## Dashboard — لوحة التحكم
 
 | Key | Permission | Phase | OWN | GM | SALES | OPS | WH | ACC | HR | SUP | EMP | DRV |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | `dashboard.view` | View dashboard / عرض لوحة التحكم | 1 | ★ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `dashboard.kpis.operations.view` | Dashboard operations figures / مؤشرات التشغيل في لوحة التحكم | 10 | ★ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `dashboard.kpis.financial.view` 🔒 | Dashboard financial figures / المؤشرات المالية في لوحة التحكم | 10 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 
 ## Users — المستخدمون
 
@@ -260,6 +262,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `payments.view` 🔒 | View payments / عرض المدفوعات | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `payments.record` | Record customer payments and deposits / تسجيل دفعات العملاء والعربون | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `payments.refund` | Record refunds / تسجيل المبالغ المستردة | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
+| `payments.receipts.view` 🔒 | Payment receipts / سندات قبض الدفعات | 10 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 
 ## Receivables — ذمم العملاء
 
@@ -269,6 +272,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `receivables.collect` | Manage collections / متابعة التحصيل | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `receivables.write_off.request` | Request receivable write-off / طلب شطب ذمة | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `receivables.write_off.approve` 🔒 | Approve receivable write-off / اعتماد شطب الذمم | 6 | ★ |  |  |  |  |  |  |  |  |  |
+| `receivables.statements.view` 🔒 | Customer statements / كشوف حساب العملاء | 10 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 
 ## Payables — ذمم الموردين
 
@@ -276,6 +280,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 |---|---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | `payables.view` 🔒 | View supplier payables / عرض ذمم الموردين | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 | `payables.pay` | Record supplier payments / تسجيل دفعات الموردين | 6 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
+| `payables.statements.view` 🔒 | Supplier statements / كشوف حساب الموردين | 10 | ★ | ✅ |  |  |  | ✅ |  |  |  |  |
 
 ## Employees — الموظفون
 

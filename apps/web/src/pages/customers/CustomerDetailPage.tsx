@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Archive, ArchiveRestore, Plus, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, Plus, Trash2, FileText } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -70,6 +70,7 @@ export function CustomerDetailPage() {
           <>
             {c.archived && <Badge tone="danger">{t('customers.archived')}</Badge>}
             {!c.archived && <WhatsAppButton customerId={c.id} />}
+            {can('receivables.statements.view') && <Button variant="outline" asChild><Link to={`/customers/${c.id}/statement`} target="_blank" data-testid="customer-statement"><FileText /> {t('statement.open')}</Link></Button>}
             {canEdit && !editing && (
               <Button variant="outline" onClick={() => setEditing({ customerType: c.customerType as 'individual', fullName: c.fullName, companyName: c.companyName ?? '', phonePrimary: c.phonePrimary ?? '', phoneSecondary: c.phoneSecondary ?? '', whatsapp: c.whatsapp ?? '', whatsappConsent: c.whatsappConsent, email: c.email ?? '', city: c.city ?? '', area: c.area ?? '', address: c.address ?? '', contactSource: c.contactSource, notes: c.notes ?? '' })}>
                 {t('common.edit')}

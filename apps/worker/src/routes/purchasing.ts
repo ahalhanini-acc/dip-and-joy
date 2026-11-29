@@ -47,6 +47,7 @@ import { postSupplierInvoiceJournal } from '../lib/posting';
 import { perm, route } from '../lib/registry';
 import { nextNumber } from '../lib/sequences';
 import { locationByCode, postMovement, type Tx } from '../lib/stock';
+import { productById } from '../lib/lookups';
 
 const s = toDecimalString;
 const RECEIVABLE_PO = ['approved', 'sent', 'partially_received'];
@@ -245,7 +246,7 @@ export function registerPurchasingRoutes(app: Hono<AppEnv>) {
         const number = await nextNumber(tx, { key: 'goods_receipt', prefix: 'GRN', yearly: true });
         const [gr] = await tx.insert(goodsReceipts).values({ number, purchaseOrderId: po?.id ?? null, supplierId: input.supplierId, locationId: main.id, status: 'posted', receivedAt: new Date(input.receivedAt), receivedBy: actorId, notes: input.notes ?? null, postedAt: new Date(), postedBy: actorId }).returning();
         for (const [i, l] of input.lines.entries()) {
-          const [product] = await tx.select().from(products).where(eq(products.id, l.productId));
+          const product = await productById(tx, l.productId);
           if (!product) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: `lines.${i}.productId`, code: 'unknown' }]);
           if (l.purchaseOrderLineId) {
             const [pol] = await tx.select().from(purchaseOrderLines).where(eq(purchaseOrderLines.id, l.purchaseOrderLineId)).for('update');

@@ -1,12 +1,12 @@
 import type { Database } from '@dj/db';
-import { roles, sessions, users } from '@dj/db';
+import { permissions, rolePermissions, roles, sessions, userPermissionOverrides, users } from '@dj/db';
 import { hasPermission, sha256Hex, type PermissionKey } from '@dj/shared';
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNull, sql } from 'drizzle-orm';
 import type { Context, MiddlewareHandler } from 'hono';
 import { getCookie } from 'hono/cookie';
 import type { AppEnv, AuthContext } from '../env';
 import { ApiError, forbidden, unauthenticated } from '../lib/errors';
-import { loadEffectivePermissions } from '../lib/permissions';
+import { combineEffective } from '../lib/permissions';
 import { getSettings } from '../lib/settings';
 import { isPrivilegedTier } from '../lib/mfa';
 
@@ -27,8 +27,18 @@ export async function resolveSession(c: Context<AppEnv>): Promise<AuthContext | 
   const db = c.get('db');
   const tokenHash = await sha256Hex(token);
   const now = new Date();
+  // ONE round trip (Step 2): session + user + role + the role's keys + the user's overrides. Permissions are still
+  // read from the database on every request, so a revocation takes effect immediately.
   const [row] = await db
-    .select({ session: sessions, user: users, role: roles })
+    .select({
+      session: sessions,
+      user: users,
+      role: roles,
+      roleKeys: sql<string[] | null>`case when ${roles.isWildcard}
+        then (select array_agg(p.key) from ${permissions} p where p.deprecated_at is null)
+        else (select array_agg(rp.permission_key) from ${rolePermissions} rp join ${permissions} p on p.key = rp.permission_key and p.deprecated_at is null where rp.role_id = ${roles.id}) end`,
+      overrides: sql<{ key: string; effect: string }[] | null>`(select json_agg(json_build_object('key', o.permission_key, 'effect', o.effect)) from ${userPermissionOverrides} o join ${permissions} p on p.key = o.permission_key and p.deprecated_at is null where o.user_id = ${users.id})`,
+    })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .innerJoin(roles, eq(roles.id, users.roleId))
@@ -54,7 +64,7 @@ export async function resolveSession(c: Context<AppEnv>): Promise<AuthContext | 
       .where(eq(sessions.id, row.session.id));
   }
 
-  const eff = await loadEffectivePermissions(db, row.user.id, row.role.id, row.role.isWildcard);
+  const eff = combineEffective(row.role.isWildcard, row.roleKeys ?? [], row.overrides ?? []);
   return {
     sessionId: row.session.id,
     user: {

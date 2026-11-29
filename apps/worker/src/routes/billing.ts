@@ -50,7 +50,7 @@ import { audit } from '../lib/audit';
 import { ApiError, notFound, parseJson, parseValue, uuidParam } from '../lib/errors';
 import { once } from '../lib/idempotency';
 import { lockOrder } from '../lib/order-workflow';
-import { cashAccountFor, depositBalance, journalFor, outstanding, postJournal, refreshInvoiceStatus, refreshOrderFinancialStatus, reverseJournal } from '../lib/posting';
+import { depositBalance, journalFor, outstanding, postJournal, refreshInvoiceStatus, refreshOrderFinancialStatus, reverseJournal } from '../lib/posting';
 import { perm, route } from '../lib/registry';
 import { nextNumber } from '../lib/sequences';
 import { getSettings } from '../lib/settings';
@@ -96,17 +96,22 @@ async function applyToInvoice(tx: Tx, paymentId: string, invoiceId: string, amou
   if (!['issued', 'partially_paid'].includes(inv.status)) throw new ApiError(409, 'DOCUMENT_NOT_EDITABLE', { status: inv.status });
   if (amount > outstanding(inv)) throw new ApiError(409, 'OVERPAYMENT', { outstanding: s(outstanding(inv)), amount: s(amount) });
   const [a] = await tx.insert(paymentAllocations).values({ paymentId, invoiceId, amount: s(amount), createdBy: actorId }).returning();
-  await tx.update(invoices).set({ amountPaid: s(m(inv.amountPaid) + amount), updatedAt: new Date() }).where(eq(invoices.id, invoiceId));
-  await refreshInvoiceStatus(tx, invoiceId);
-  return a!;
+  const [updated] = await tx.update(invoices).set({ amountPaid: s(m(inv.amountPaid) + amount), updatedAt: new Date() }).where(eq(invoices.id, invoiceId)).returning();
+  const current = await refreshInvoiceStatus(tx, updated!);
+  return Object.assign(a!, { invoice: current });
 }
 
 async function resolveCashBank(tx: Tx, methodId: string, cashBankAccountId?: string) {
-  const [pm] = await tx.select().from(paymentMethods).where(eq(paymentMethods.id, methodId));
-  if (!pm || !pm.isActive) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'paymentMethodId', code: 'invalid' }]);
-  const id = cashBankAccountId ?? pm.defaultCashBankAccountId;
-  if (!id) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'cashBankAccountId', code: 'required' }]);
-  return cashAccountFor(tx, id);
+  // ONE round trip (Step 2): the method and the cash/bank account it resolves to (explicit or the method's default).
+  const [row] = await tx
+    .select({ pm: paymentMethods, cb: cashBankAccounts })
+    .from(paymentMethods)
+    .leftJoin(cashBankAccounts, cashBankAccountId ? eq(cashBankAccounts.id, cashBankAccountId) : eq(cashBankAccounts.id, paymentMethods.defaultCashBankAccountId))
+    .where(eq(paymentMethods.id, methodId));
+  if (!row || !row.pm.isActive) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'paymentMethodId', code: 'invalid' }]);
+  if (!cashBankAccountId && !row.pm.defaultCashBankAccountId) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'cashBankAccountId', code: 'required' }]);
+  if (!row.cb || !row.cb.isActive) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'cashBankAccountId', code: 'invalid' }]);
+  return row.cb;
 }
 
 async function rejectDuplicateReference(tx: Tx, methodId: string, reference: string | undefined, table: 'payments' | 'supplier_payments') {
@@ -272,7 +277,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>) {
         { account: { key: 'event_revenue' }, debit: amount - tax, customerId: inv.customerId, orderId: inv.orderId },
         { account: { key: 'tax_payable' }, debit: tax, customerId: inv.customerId, orderId: inv.orderId },
         { account: { key: 'accounts_receivable' }, credit: amount, customerId: inv.customerId, orderId: inv.orderId },
-      ] });
+      ] }, { knownNew: true });
       await tx.update(invoices).set({ amountCredited: s(m(inv.amountCredited) + amount), updatedAt: new Date() }).where(eq(invoices.id, inv.id));
       await refreshInvoiceStatus(tx, inv.id);
       await audit(c, { action: 'invoice.credit_note', entityType: 'invoice', entityId: inv.id, summary: input.reason, metadata: { creditNote: number, amount: s(amount) } }, tx);
@@ -309,7 +314,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>) {
         await postJournal(tx, { entryDate: businessDate(receivedAt), description: `${input.kind === 'deposit' ? 'Deposit' : 'Receipt'} ${number}`, sourceType: `payment:${input.kind}`, sourceId: p!.id, idempotencyKey: `payment:${p!.id}`, postedBy: actorId, lines: [
           { account: { id: cb.accountId }, debit: amount, customerId: input.customerId, orderId: input.orderId ?? null },
           { account: { key: input.kind === 'deposit' ? 'customer_deposits' : 'accounts_receivable' }, credit: amount, customerId: input.customerId, orderId: input.orderId ?? null },
-        ] });
+        ] }, { knownNew: true });
         for (const a of input.allocations) await applyToInvoice(tx, p!.id, a.invoiceId, m(a.amount), actorId, input.customerId);
         if (input.orderId) await refreshOrderFinancialStatus(tx, input.orderId);
         await audit(c, { action: `payment.${input.kind}_recorded`, entityType: 'payment', entityId: p!.id, metadata: { number, amount: s(amount), method: input.paymentMethodId, allocations: input.allocations.length } }, tx);
@@ -333,11 +338,11 @@ export function registerBillingRoutes(app: Hono<AppEnv>) {
       if (amount <= 0n || amount > free) throw new ApiError(409, 'INSUFFICIENT_DEPOSIT', { available: s(free) });
       if (amount > (await depositBalance(tx, p.customerId))) throw new ApiError(409, 'INSUFFICIENT_DEPOSIT');
       const a = await applyToInvoice(tx, id, input.invoiceId, amount, c.get('auth').user.id, p.customerId);
-      const [inv] = await tx.select().from(invoices).where(eq(invoices.id, input.invoiceId));
+      const inv = a.invoice;
       await postJournal(tx, { description: `Deposit ${p.number} applied to ${inv!.number}`, sourceType: 'payment_allocation', sourceId: a.id, idempotencyKey: `allocation:${a.id}`, postedBy: c.get('auth').user.id, lines: [
         { account: { key: 'customer_deposits' }, debit: amount, customerId: p.customerId, orderId: inv!.orderId },
         { account: { key: 'accounts_receivable' }, credit: amount, customerId: p.customerId, orderId: inv!.orderId },
-      ] });
+      ] }, { knownNew: true });
       await audit(c, { action: 'payment.deposit_applied', entityType: 'payment', entityId: id, metadata: { invoice: inv!.number, amount: s(amount) } }, tx);
     });
     return c.json({ invoice: await invoiceDto(c.get('db'), input.invoiceId) });
@@ -359,7 +364,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>) {
         await postJournal(tx, { description: `Refund ${number}: ${input.reason}`, sourceType: 'payment:refund', sourceId: p!.id, idempotencyKey: `payment:${p!.id}`, postedBy: actorId, lines: [
           { account: { key: 'customer_deposits' }, debit: amount, customerId: input.customerId, orderId: input.orderId ?? null },
           { account: { id: cb.accountId }, credit: amount, customerId: input.customerId, orderId: input.orderId ?? null },
-        ] });
+        ] }, { knownNew: true });
         if (input.orderId) await refreshOrderFinancialStatus(tx, input.orderId);
         await audit(c, { action: 'payment.refunded', entityType: 'payment', entityId: p!.id, summary: input.reason, metadata: { number, amount: s(amount) } }, tx);
         return { paymentId: p!.id, number };
@@ -459,7 +464,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>) {
         await postJournal(tx, { entryDate: paidOn, description: `Supplier payment ${number}`, sourceType: 'supplier_payment', sourceId: p!.id, idempotencyKey: `supplier_payment:${p!.id}`, postedBy: actorId, lines: [
           { account: { key: 'accounts_payable' }, debit: amount, supplierId: input.supplierId },
           { account: { id: cb.accountId }, credit: amount, supplierId: input.supplierId },
-        ] });
+        ] }, { knownNew: true });
         await audit(c, { action: 'supplier_payment.recorded', entityType: 'supplier_payment', entityId: p!.id, metadata: { number, amount: s(amount) } }, tx);
         return { supplierPaymentId: p!.id, number };
       }),

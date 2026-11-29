@@ -41,7 +41,7 @@ import {
   toDecimalString,
   type PricingInput,
 } from '@dj/shared';
-import { and, asc, desc, eq, inArray, max, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { decideApproval } from '../lib/approvals';
@@ -315,12 +315,14 @@ export function registerQuotationRoutes(app: Hono<AppEnv>) {
         throw e;
       }
       // Quotation header + new version (previous open versions are superseded; their links stop working).
-      let [q] = await tx.select().from(quotations).where(eq(quotations.orderId, id));
+      // Header and its latest version number in one round trip (Step 2).
+      const [found] = await tx.select({ q: quotations, n: sql<number | null>`(select max(qv.version) from ${quotationVersions} qv where qv.quotation_id = "quotations"."id")` /* explicit qualifiers: drizzle drops them in single-table selects */ }).from(quotations).where(eq(quotations.orderId, id));
+      let q = found?.q;
+      const n = found?.n ?? null;
       if (!q) {
         const number = await nextNumber(tx, { key: 'quotation', prefix: 'QUO', yearly: true });
         [q] = await tx.insert(quotations).values({ number, orderId: id, createdBy: actor.userId }).returning();
       }
-      const [{ n }] = (await tx.select({ n: max(quotationVersions.version) }).from(quotationVersions).where(eq(quotationVersions.quotationId, q!.id))) as [{ n: number | null }];
       await tx.update(quotationVersions).set({ status: 'superseded', publicTokenHash: null }).where(and(eq(quotationVersions.quotationId, q!.id), inArray(quotationVersions.status, ['draft', 'sent'])));
       const validUntil = new Date(Date.now() + settings['quotation.validity_days'] * 86_400_000);
       const version = (n ?? 0) + 1;
@@ -358,16 +360,18 @@ export function registerQuotationRoutes(app: Hono<AppEnv>) {
       if (percentLessThan(priced.marginPercent, String(settings['pricing.min_margin_percent']))) {
         approvals.push({ type: 'quotation_low_margin', permission: 'pricing.low_margin.approve', reason: `margin ${priced.marginPercent ?? '—'}% < ${settings['pricing.min_margin_percent']}%` });
       }
+      const created: (typeof approvalRequests.$inferSelect)[] = [];
       for (const a of approvals) {
-        await tx.insert(approvalRequests).values({ requestType: a.type, entityType: 'quotation_version', entityId: v!.id, requiredPermission: a.permission, reason: a.reason, requestedBy: actor.userId, payload: { orderId: id, quotationNumber: q!.number, version } });
+        created.push(...(await tx.insert(approvalRequests).values({ requestType: a.type, entityType: 'quotation_version', entityId: v!.id, requiredPermission: a.permission, reason: a.reason, requestedBy: actor.userId, payload: { orderId: id, quotationNumber: q!.number, version } }).returning()));
       }
-      if (order.operationalStatus === 'awaiting_customer_approval') await transitionOrder(c, tx, id, 'quotation_prepared', { system: true, notes: `revised quotation v${version}` });
-      if (order.operationalStatus === 'draft') await transitionOrder(c, tx, id, 'quotation_prepared', { system: true, notes: `quotation v${version}` });
+      // The order row was locked at the start of this transaction and not changed since: no need to lock it again.
+      if (order.operationalStatus === 'awaiting_customer_approval') await transitionOrder(c, tx, id, 'quotation_prepared', { system: true, notes: `revised quotation v${version}`, locked: order });
+      if (order.operationalStatus === 'draft') await transitionOrder(c, tx, id, 'quotation_prepared', { system: true, notes: `quotation v${version}`, locked: order });
       await audit(c, { action: 'quotation.version_created', entityType: 'quotation', entityId: q!.id, metadata: { version, total: s(priced.total), approvals: approvals.map((a) => a.type) } }, tx);
-      return v!.id;
+      return { v: v!, approvals: created };
     });
-    const [v] = await db.select().from(quotationVersions).where(eq(quotationVersions.id, result));
-    return c.json({ version: versionDto(v!, c, await pendingApprovals(db, v!.id)) }, 201);
+    // The new version and its approval requests are exactly what this transaction wrote (no re-read needed).
+    return c.json({ version: versionDto(result.v, c, result.approvals) }, 201);
   });
 
   route(app, 'POST', '/api/quotation-versions/:id/send', perm('quotations.send'), async (c) => {

@@ -59,6 +59,8 @@ import { lockOrder, registerPrerequisite, registerTransitionGuard, registerTrans
 import { perm, route } from '../lib/registry';
 import { nextNumber } from '../lib/sequences';
 import { fefoPlan, locationByCode, postMovement, type Tx } from '../lib/stock';
+import { rememberLocation } from '../lib/lookups';
+import { decodeRow, jsonColumns } from '../lib/json-rows';
 
 const EXECUTION_STATUSES: OperationalStatus[] = ['confirmed', 'scheduled', 'preparing', 'ready_for_departure', 'departed', 'at_venue', 'in_service', 'service_completed', 'returning', 'returned', 'under_reconciliation', 'awaiting_manager_approval'];
 
@@ -116,9 +118,9 @@ registerTransitionHook('returned', (tx, o, a) => setUnitsStatus(tx, o.id, 'clean
 // ───────────── Helpers ─────────────
 async function ensureCustody(tx: Tx, order: typeof orders.$inferSelect) {
   const [l] = await tx.select().from(inventoryLocations).where(eq(inventoryLocations.orderId, order.id));
-  if (l) return l;
+  if (l) return rememberLocation(tx, l);
   const [created] = await tx.insert(inventoryLocations).values({ code: `EVT-${order.reference}`, nameAr: `عهدة ${order.reference}`, nameEn: `Custody ${order.reference}`, locationType: 'event_custody', orderId: order.id }).returning();
-  return created!;
+  return rememberLocation(tx, created!);
 }
 
 /** Allocate a quantity from a location's batches (earliest expiry first). */
@@ -139,12 +141,30 @@ async function allocate(tx: Tx, productId: string, locationId: string, quantity:
 async function eventDto(c: Context<AppEnv>, orderId: string) {
   const db = c.get('db');
   const actor = c.get('auth').actor;
-  const [row] = await db.select({ o: orders, ev: events, cu: customers }).from(orders).innerJoin(events, eq(events.orderId, orders.id)).innerJoin(customers, eq(customers.id, orders.customerId)).where(eq(orders.id, orderId));
+  // ONE round trip (Step 2): order + event + customer, with carts, checklists (+ items) and materials as nested JSON
+  // decoded column by column (same values as the previous separate selects; see test/events-dto.test.ts).
+  const [row] = await db
+    .select({
+      o: orders,
+      ev: events,
+      cu: customers,
+      cartsJson: sql<{ oc: Record<string, unknown>; typeAr: string; typeEn: string; unitCode: string | null }[]>`(select coalesce(json_agg(json_build_object('oc', ${jsonColumns(orderCarts, 'oc')}, 'typeAr', ct.name_ar, 'typeEn', ct.name_en, 'unitCode', cu2.asset_code) order by oc.sort_order, oc.id), '[]'::json)
+        from ${orderCarts} oc join ${cartTypes} ct on ct.id = oc.cart_type_id left join ${cartUnits} cu2 on cu2.id = oc.cart_unit_id where oc.order_id = ${orders.id})`,
+      instJson: sql<Record<string, unknown>[]>`(select coalesce(json_agg(${jsonColumns(checklistInstances, 'ci')} order by ci.created_at), '[]'::json) from ${checklistInstances} ci where ci.order_id = ${orders.id})`,
+      itemsJson: sql<{ i: Record<string, unknown>; completedName: string | null }[]>`(select coalesce(json_agg(json_build_object('i', ${jsonColumns(checklistInstanceItems, 'cii')}, 'completedName', u.full_name) order by cii.sort_order), '[]'::json)
+        from ${checklistInstanceItems} cii join ${checklistInstances} ci2 on ci2.id = cii.instance_id left join ${users} u on u.id = cii.completed_by where ci2.order_id = ${orders.id})`,
+      matsJson: sql<{ m: Record<string, unknown>; sku: string; nameAr: string; nameEn: string; unitCode: string }[]>`(select coalesce(json_agg(json_build_object('m', ${jsonColumns(eventMaterialLines, 'ml')}, 'sku', p.sku, 'nameAr', p.name_ar, 'nameEn', p.name_en, 'unitCode', un.code) order by p.sku), '[]'::json)
+        from ${eventMaterialLines} ml join ${products} p on p.id = ml.product_id join ${units} un on un.id = ml.unit_id where ml.order_id = ${orders.id})`,
+    })
+    .from(orders)
+    .innerJoin(events, eq(events.orderId, orders.id))
+    .innerJoin(customers, eq(customers.id, orders.customerId))
+    .where(eq(orders.id, orderId));
   if (!row) throw notFound();
-  const carts = await db.select({ oc: orderCarts, typeAr: cartTypes.nameAr, typeEn: cartTypes.nameEn, unitCode: cartUnits.assetCode }).from(orderCarts).innerJoin(cartTypes, eq(cartTypes.id, orderCarts.cartTypeId)).leftJoin(cartUnits, eq(cartUnits.id, orderCarts.cartUnitId)).where(eq(orderCarts.orderId, orderId));
-  const inst = await db.select().from(checklistInstances).where(eq(checklistInstances.orderId, orderId)).orderBy(asc(checklistInstances.createdAt));
-  const items = inst.length ? await db.select({ i: checklistInstanceItems, completedName: users.fullName }).from(checklistInstanceItems).leftJoin(users, eq(users.id, checklistInstanceItems.completedBy)).where(inArray(checklistInstanceItems.instanceId, inst.map((x) => x.id))).orderBy(asc(checklistInstanceItems.sortOrder)) : [];
-  const mats = await db.select({ m: eventMaterialLines, sku: products.sku, nameAr: products.nameAr, nameEn: products.nameEn, unitCode: units.code }).from(eventMaterialLines).innerJoin(products, eq(products.id, eventMaterialLines.productId)).innerJoin(units, eq(units.id, eventMaterialLines.unitId)).where(eq(eventMaterialLines.orderId, orderId)).orderBy(asc(products.sku));
+  const carts = row.cartsJson.map((x) => ({ oc: decodeRow(orderCarts, x.oc), typeAr: x.typeAr, typeEn: x.typeEn, unitCode: x.unitCode }));
+  const inst = row.instJson.map((x) => decodeRow(checklistInstances, x));
+  const items = row.itemsJson.map((x) => ({ i: decodeRow(checklistInstanceItems, x.i), completedName: x.completedName }));
+  const mats = row.matsJson.map((x) => ({ m: decodeRow(eventMaterialLines, x.m), sku: x.sku, nameAr: x.nameAr, nameEn: x.nameEn, unitCode: x.unitCode }));
   const showCost = hasPermission(actor, 'pricing.view_costs');
   const fullContact = hasPermission(actor, 'customers.view_contact');
   return {

@@ -3,7 +3,6 @@ import {
   accounts,
   cashBankAccounts,
   customers,
-  inventoryLocations,
   invoices,
   journalEntries,
   journalEntryLines,
@@ -18,8 +17,10 @@ import {
   transportationAssignments,
 } from '@dj/db';
 import { businessDate, mulRatio, parseMoney, toDecimalString, type Fils } from '@dj/shared';
-import { and, eq, inArray, isNull, lte, gte, ne, sql } from 'drizzle-orm';
+import { and, eq, isNull, lte, gte, ne, sql } from 'drizzle-orm';
 import { ApiError } from './errors';
+import { locationById } from './lookups';
+import { memo } from './tx-cache';
 import { nextNumber } from './sequences';
 import type { Tx } from './stock';
 
@@ -50,6 +51,45 @@ export interface PostingInput {
   reversalOfId?: string | null;
 }
 
+type AccountInfo = { id: string; code: string; postable: boolean };
+const accountCaches = new WeakMap<object, Map<string, AccountInfo>>();
+
+/**
+ * Resolves posting-role keys (mapping first, then the account's own system key) and direct account ids to accounts
+ * in ONE statement, with the flags needed to validate a journal. Remembered for the rest of the transaction (Step 2).
+ */
+async function resolveAccounts(tx: Tx, keys: readonly string[], ids: readonly string[]) {
+  let cache = accountCaches.get(tx);
+  if (!cache) accountCaches.set(tx, (cache = new Map()));
+  const toLoad = keys.filter((k) => !cache.has(`k:${k}`));
+  const idsToLoad = ids.filter((id) => !cache.has(`i:${id}`));
+  if (toLoad.length || idsToLoad.length) {
+    const res = await tx.execute(sql`
+      with k(key) as (select unnest(${sql.param(toLoad)}::text[]))
+      select k.key, a.id, a.code, (a.is_postable and a.is_active) as postable
+        from k
+        left join lateral (select coalesce(
+          (select m.account_id from ${postingAccountMappings} m where m.scope = 'global' and m.scope_id is null and m.role = k.key),
+          (select x.id from ${accounts} x where x.system_key = k.key)) as id) r on true
+        left join ${accounts} a on a.id = r.id
+      union all
+      select null, a.id, a.code, (a.is_postable and a.is_active) from ${accounts} a where a.id = any(${sql.param(idsToLoad)}::uuid[])`);
+    for (const r of (res as unknown as { rows: { key: string | null; id: string | null; code: string; postable: boolean }[] }).rows) {
+      if (!r.id) {
+        if (r.key) throw new ApiError(500, 'ACCOUNT_MAPPING_MISSING', { key: r.key });
+        continue;
+      }
+      const a = { id: r.id, code: r.code, postable: r.postable };
+      cache.set(`i:${r.id}`, a);
+      if (r.key) cache.set(`k:${r.key}`, a);
+    }
+  }
+  return {
+    idOf: (key: string) => cache.get(`k:${key}`)!.id,
+    info: (id: string) => cache.get(`i:${id}`),
+  };
+}
+
 export async function accountIdByKey(tx: Pick<Tx, 'select'>, key: string): Promise<string> {
   const [m] = await tx.select({ id: postingAccountMappings.accountId }).from(postingAccountMappings).where(and(eq(postingAccountMappings.scope, 'global'), isNull(postingAccountMappings.scopeId), eq(postingAccountMappings.role, key)));
   if (m) return m.id;
@@ -59,7 +99,7 @@ export async function accountIdByKey(tx: Pick<Tx, 'select'>, key: string): Promi
 }
 
 /** Monthly periods are created on first use; a closed or locked period rejects postings. */
-export async function ensureOpenPeriod(tx: Tx, entryDate: string) {
+export async function ensureOpenPeriod(tx: Tx, entryDate: string): Promise<typeof accountingPeriods.$inferSelect> {
   const [p] = await tx.select().from(accountingPeriods).where(and(lte(accountingPeriods.startDate, entryDate), gte(accountingPeriods.endDate, entryDate)));
   if (p) {
     if (p.status !== 'open') throw new ApiError(409, 'PERIOD_CLOSED', { period: `${p.fiscalYear}-${p.periodNumber}`, status: p.status });
@@ -68,14 +108,18 @@ export async function ensureOpenPeriod(tx: Tx, entryDate: string) {
   const [y, m] = entryDate.split('-').map(Number) as [number, number];
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const mm = String(m).padStart(2, '0');
-  await tx.insert(accountingPeriods).values({ fiscalYear: y, periodNumber: m, startDate: `${y}-${mm}-01`, endDate: `${y}-${mm}-${String(last).padStart(2, '0')}` }).onConflictDoNothing();
-  return ensureOpenPeriod(tx, entryDate);
+  const [created] = await tx.insert(accountingPeriods).values({ fiscalYear: y, periodNumber: m, startDate: `${y}-${mm}-01`, endDate: `${y}-${mm}-${String(last).padStart(2, '0')}` }).onConflictDoNothing().returning();
+  return created ?? ensureOpenPeriod(tx, entryDate); // a new period is open; only a concurrent insert needs the re-read
 }
 
 /** Posts a balanced journal entry. Returns null when every line is zero (nothing to post). */
-export async function postJournal(tx: Tx, input: PostingInput): Promise<{ id: string; entryNumber: string; duplicate: boolean } | null> {
-  const [dupe] = await tx.select().from(journalEntries).where(eq(journalEntries.idempotencyKey, input.idempotencyKey));
-  if (dupe) return { id: dupe.id, entryNumber: dupe.entryNumber, duplicate: true };
+export async function postJournal(tx: Tx, input: PostingInput, opts: { knownNew?: boolean } = {}): Promise<{ id: string; entryNumber: string; duplicate: boolean } | null> {
+  // `knownNew`: the source document was created in this same transaction, so no entry can exist for its key yet
+  // (the unique index on idempotency_key still guarantees it). Saves one round trip per stock movement.
+  if (!opts.knownNew) {
+    const [dupe] = await tx.select().from(journalEntries).where(eq(journalEntries.idempotencyKey, input.idempotencyKey));
+    if (dupe) return { id: dupe.id, entryNumber: dupe.entryNumber, duplicate: true };
+  }
   const lines = input.lines.filter((l) => (l.debit ?? 0n) > 0n || (l.credit ?? 0n) > 0n);
   if (!lines.length) return null;
   for (const l of lines) if ((l.debit ?? 0n) < 0n || (l.credit ?? 0n) < 0n || ((l.debit ?? 0n) > 0n && (l.credit ?? 0n) > 0n)) throw new ApiError(400, 'ENTRY_UNBALANCED', { reason: 'one_sided_lines' });
@@ -83,12 +127,17 @@ export async function postJournal(tx: Tx, input: PostingInput): Promise<{ id: st
   const cr = lines.reduce((a, l) => a + (l.credit ?? 0n), 0n);
   if (dr !== cr || lines.length < 2) throw new ApiError(400, 'ENTRY_UNBALANCED', { debit: toDecimalString(dr), credit: toDecimalString(cr) });
   const entryDate = input.entryDate ?? businessDate(new Date());
-  const period = await ensureOpenPeriod(tx, entryDate);
-  const ids: string[] = [];
-  for (const l of lines) ids.push('id' in l.account ? l.account.id : await accountIdByKey(tx, l.account.key));
-  const accs = await tx.select().from(accounts).where(inArray(accounts.id, [...new Set(ids)]));
-  for (const a of accs) if (!a.isPostable || !a.isActive) throw new ApiError(400, 'ACCOUNT_NOT_POSTABLE', { code: a.code });
-  if (accs.length !== new Set(ids).size) throw new ApiError(400, 'ACCOUNT_NOT_POSTABLE');
+  const period = await memo(tx, `open-period:${entryDate}`, () => ensureOpenPeriod(tx, entryDate));
+  // All accounts of the entry in one statement (was 2 per line + 1).
+  const keys = [...new Set(lines.flatMap((l) => ('key' in l.account ? [l.account.key] : [])))];
+  const directIds = [...new Set(lines.flatMap((l) => ('id' in l.account ? [l.account.id] : [])))];
+  const acc = await resolveAccounts(tx, keys, directIds);
+  const ids = lines.map((l) => ('id' in l.account ? l.account.id : acc.idOf(l.account.key)));
+  for (const id of new Set(ids)) {
+    const a = acc.info(id);
+    if (!a) throw new ApiError(400, 'ACCOUNT_NOT_POSTABLE');
+    if (!a.postable) throw new ApiError(400, 'ACCOUNT_NOT_POSTABLE', { code: a.code });
+  }
   const entryNumber = await nextNumber(tx, { key: 'journal_entry', prefix: 'JE', yearly: true, padding: 6 });
   const [e] = await tx.insert(journalEntries).values({ entryNumber, entryDate, periodId: period.id, description: input.description, status: 'draft', sourceType: input.sourceType, sourceId: input.sourceId ?? null, idempotencyKey: input.idempotencyKey, reversalOfId: input.reversalOfId ?? null, createdBy: input.postedBy }).returning();
   await tx.insert(journalEntryLines).values(lines.map((l, i) => ({ journalEntryId: e!.id, lineNumber: i + 1, accountId: ids[i]!, debit: toDecimalString(l.debit ?? 0n), credit: toDecimalString(l.credit ?? 0n), description: l.description ?? null, customerId: l.customerId ?? null, supplierId: l.supplierId ?? null, orderId: l.orderId ?? null })));
@@ -127,15 +176,14 @@ const locationAccount = (type: string) => (type === 'event_custody' ? 'event_cus
 const INFLOW_CONTRA: Record<string, string> = { purchase_receipt: 'grni', opening_balance: 'opening_balance_equity', stock_adjustment: 'inventory_adjustment', stock_count_correction: 'inventory_adjustment', event_return: 'inventory_adjustment' };
 const OUTFLOW_CONTRA: Record<string, string> = { consumption: 'cogs', waste: 'waste_expense', damage: 'waste_expense', supplier_return: 'grni', stock_adjustment: 'inventory_adjustment', stock_count_correction: 'inventory_adjustment', event_issuance: 'cogs' };
 
-export async function postStockMovementJournal(tx: Tx, movementId: string, postedBy: string, entryDate?: string) {
-  const [m] = await tx.select().from(stockMovements).where(eq(stockMovements.id, movementId));
+export async function postStockMovementJournal(tx: Tx, movement: string | typeof stockMovements.$inferSelect, postedBy: string, entryDate?: string) {
+  const knownNew = typeof movement !== 'string'; // passed in by postMovement right after inserting it
+  const m = typeof movement === 'string' ? (await tx.select().from(stockMovements).where(eq(stockMovements.id, movement)))[0] : movement;
   if (!m) return null;
   const amount = parseMoney(m.totalCost);
   if (amount === 0n) return null;
-  const locIds = [m.fromLocationId, m.toLocationId].filter((x): x is string => !!x);
-  const locs = locIds.length ? await tx.select().from(inventoryLocations).where(inArray(inventoryLocations.id, locIds)) : [];
-  const from = locs.find((l) => l.id === m.fromLocationId);
-  const to = locs.find((l) => l.id === m.toLocationId);
+  const from = m.fromLocationId ? await locationById(tx, m.fromLocationId) : undefined;
+  const to = m.toLocationId ? await locationById(tx, m.toLocationId) : undefined;
   const orderId = to?.orderId ?? from?.orderId ?? null;
   let debit: string;
   let credit: string;
@@ -155,7 +203,7 @@ export async function postStockMovementJournal(tx: Tx, movementId: string, poste
       { account: { key: debit }, debit: amount, orderId },
       { account: { key: credit }, credit: amount, orderId },
     ],
-  });
+  }, { knownNew });
 }
 
 // ───────────── Supplier invoices (credit purchases) ─────────────
@@ -200,14 +248,20 @@ export async function cashAccountFor(tx: Pick<Tx, 'select'>, cashBankAccountId: 
 export const outstanding = (inv: typeof invoices.$inferSelect) => parseMoney(inv.total) - parseMoney(inv.amountPaid) - parseMoney(inv.amountCredited) - parseMoney(inv.amountWrittenOff);
 
 /** Recomputes the invoice status after a settlement change. */
-export async function refreshInvoiceStatus(tx: Tx, invoiceId: string) {
-  const [inv] = await tx.select().from(invoices).where(eq(invoices.id, invoiceId));
-  if (!inv || inv.kind !== 'invoice' || inv.status === 'draft' || inv.status === 'cancelled') return;
+/**
+ * Re-derives an invoice's status from its amounts. Pass the row just returned by an UPDATE … RETURNING to save the
+ * re-read (Step 2). Returns the current row.
+ */
+export async function refreshInvoiceStatus(tx: Tx, invoice: string | typeof invoices.$inferSelect) {
+  const inv = typeof invoice === 'string' ? (await tx.select().from(invoices).where(eq(invoices.id, invoice)))[0] : invoice;
+  if (!inv || inv.kind !== 'invoice' || inv.status === 'draft' || inv.status === 'cancelled') return inv;
   const left = outstanding(inv);
   const paid = parseMoney(inv.amountPaid);
   const status = left === 0n ? (parseMoney(inv.amountWrittenOff) > 0n && paid === 0n ? 'written_off' : 'paid') : paid > 0n || parseMoney(inv.amountCredited) > 0n ? 'partially_paid' : 'issued';
-  if (status !== inv.status) await tx.update(invoices).set({ status, updatedAt: new Date() }).where(eq(invoices.id, invoiceId));
+  let current = inv;
+  if (status !== inv.status) [current] = (await tx.update(invoices).set({ status, updatedAt: new Date() }).where(eq(invoices.id, inv.id)).returning()) as [typeof inv];
   if (inv.orderId) await refreshOrderFinancialStatus(tx, inv.orderId);
+  return current;
 }
 
 /** Unapplied customer advances = deposits − applied − refunded (posted payments only). */

@@ -44,6 +44,7 @@ import { blockedWindow, expireHolds, releaseOrderReservations } from '../lib/res
 import { nextNumber } from '../lib/sequences';
 import { getSettings } from '../lib/settings';
 import { customerDto } from './crm';
+import { decodeRow, jsonColumns } from '../lib/json-rows';
 
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 type CreateOrderInput = z.infer<typeof createOrderSchema>;
@@ -130,28 +131,30 @@ export async function createOrderInTx(c: Context<AppEnv>, tx: Tx, data: CreateOr
 }
 
 export async function orderDto(db: Pick<Database, 'select'>, id: string, actor: Actor) {
+  // ONE round trip (Step 2): the order with its customer and event, plus carts, reservations and status history as
+  // nested JSON decoded column by column (identical values to separate selects; see test/orders-dto.test.ts).
   const [row] = await db
-    .select({ order: orders, customer: customers, event: events, eventTypeAr: eventTypes.nameAr, eventTypeEn: eventTypes.nameEn })
+    .select({
+      order: orders,
+      customer: customers,
+      event: events,
+      eventTypeAr: eventTypes.nameAr,
+      eventTypeEn: eventTypes.nameEn,
+      cartsJson: sql<{ cart: Record<string, unknown>; typeAr: string; typeEn: string; unitCode: string | null }[]>`(select coalesce(json_agg(json_build_object('cart', ${jsonColumns(orderCarts, 'oc')}, 'typeAr', ct.name_ar, 'typeEn', ct.name_en, 'unitCode', cu.asset_code) order by oc.sort_order), '[]'::json)
+        from ${orderCarts} oc join ${cartTypes} ct on ct.id = oc.cart_type_id left join ${cartUnits} cu on cu.id = oc.cart_unit_id where oc.order_id = ${orders.id})`,
+      reservationsJson: sql<Record<string, unknown>[]>`(select coalesce(json_agg(${jsonColumns(resourceReservations, 'rr')} order by rr.created_at desc), '[]'::json) from ${resourceReservations} rr where rr.order_id = ${orders.id})`,
+      historyJson: sql<{ h: Record<string, unknown>; userName: string | null }[]>`(select coalesce(json_agg(json_build_object('h', ${jsonColumns(orderStatusHistory, 'sh')}, 'userName', u.full_name) order by sh.changed_at), '[]'::json)
+        from ${orderStatusHistory} sh left join ${users} u on u.id = sh.changed_by where sh.order_id = ${orders.id})`,
+    })
     .from(orders)
     .innerJoin(customers, eq(customers.id, orders.customerId))
     .innerJoin(events, eq(events.orderId, orders.id))
     .leftJoin(eventTypes, eq(eventTypes.id, orders.eventTypeId))
     .where(eq(orders.id, id));
   if (!row) throw notFound();
-  const carts = await db
-    .select({ cart: orderCarts, typeAr: cartTypes.nameAr, typeEn: cartTypes.nameEn, unitCode: cartUnits.assetCode })
-    .from(orderCarts)
-    .innerJoin(cartTypes, eq(cartTypes.id, orderCarts.cartTypeId))
-    .leftJoin(cartUnits, eq(cartUnits.id, orderCarts.cartUnitId))
-    .where(eq(orderCarts.orderId, id))
-    .orderBy(asc(orderCarts.sortOrder));
-  const reservations = await db.select().from(resourceReservations).where(eq(resourceReservations.orderId, id)).orderBy(desc(resourceReservations.createdAt));
-  const history = await db
-    .select({ h: orderStatusHistory, userName: users.fullName })
-    .from(orderStatusHistory)
-    .leftJoin(users, eq(users.id, orderStatusHistory.changedBy))
-    .where(eq(orderStatusHistory.orderId, id))
-    .orderBy(asc(orderStatusHistory.changedAt));
+  const carts = row.cartsJson.map((c) => ({ cart: decodeRow(orderCarts, c.cart), typeAr: c.typeAr, typeEn: c.typeEn, unitCode: c.unitCode }));
+  const reservations = row.reservationsJson.map((r) => decodeRow(resourceReservations, r));
+  const history = row.historyJson.map((h) => ({ h: decodeRow(orderStatusHistory, h.h), userName: h.userName }));
   const status = row.order.operationalStatus;
   return {
     ...row.order,

@@ -67,9 +67,9 @@ export async function transitionOrder(
   tx: Tx,
   orderId: string,
   to: OperationalStatus,
-  opts: { reason?: string; notes?: string; system?: boolean } = {},
+  opts: { reason?: string; notes?: string; system?: boolean; /** the row this transaction already locked and has not changed */ locked?: Order } = {},
 ): Promise<Order> {
-  const order = await lockOrder(tx, orderId);
+  const order = opts.locked && opts.locked.id === orderId ? opts.locked : await lockOrder(tx, orderId);
   const t = findTransition(order.operationalStatus, to);
   if (!t) throw new ApiError(409, 'INVALID_TRANSITION', { from: order.operationalStatus, to });
   if (t.systemOnly && !opts.system) throw new ApiError(409, 'INVALID_TRANSITION', { from: order.operationalStatus, to, systemOnly: true });

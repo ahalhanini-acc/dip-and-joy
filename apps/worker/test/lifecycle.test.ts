@@ -208,3 +208,73 @@ describe('§38 complete business lifecycle', () => {
     });
   }, 120_000);
 });
+
+describe('event response in one query (Step 2)', () => {
+  it('matches the previous separate selects exactly (carts, checklists with items, materials)', async () => {
+    const { cartTypes, cartUnits, checklistInstanceItems, checklistInstances, eventMaterialLines, orderCarts, products, units, users } = await import('@dj/db');
+    const { asc, inArray } = await import('drizzle-orm');
+    const id = ctx.order!;
+    const db = h.db;
+    const carts = await db.select({ oc: orderCarts, typeAr: cartTypes.nameAr, typeEn: cartTypes.nameEn, unitCode: cartUnits.assetCode }).from(orderCarts).innerJoin(cartTypes, eq(cartTypes.id, orderCarts.cartTypeId)).leftJoin(cartUnits, eq(cartUnits.id, orderCarts.cartUnitId)).where(eq(orderCarts.orderId, id));
+    const inst = await db.select().from(checklistInstances).where(eq(checklistInstances.orderId, id)).orderBy(asc(checklistInstances.createdAt));
+    const items = await db.select({ i: checklistInstanceItems, completedName: users.fullName }).from(checklistInstanceItems).leftJoin(users, eq(users.id, checklistInstanceItems.completedBy)).where(inArray(checklistInstanceItems.instanceId, inst.map((x) => x.id))).orderBy(asc(checklistInstanceItems.sortOrder));
+    const mats = await db.select({ m: eventMaterialLines, sku: products.sku, nameAr: products.nameAr, nameEn: products.nameEn, unitCode: units.code }).from(eventMaterialLines).innerJoin(products, eq(products.id, eventMaterialLines.productId)).innerJoin(units, eq(units.id, eventMaterialLines.unitId)).where(eq(eventMaterialLines.orderId, id)).orderBy(asc(products.sku));
+    const legacy = JSON.parse(JSON.stringify({
+      carts: carts.map((x) => ({ id: x.oc.id, typeAr: x.typeAr, typeEn: x.typeEn, unitCode: x.unitCode, staffCount: x.oc.staffCount })),
+      checklists: inst.map((x) => ({ ...x, items: items.filter((i) => i.i.instanceId === x.id).map((i) => ({ ...i.i, completedByName: i.completedName })) })),
+      materials: mats.map((m) => ({ ...m.m, sku: m.sku, nameAr: m.nameAr, nameEn: m.nameEn, unitCode: m.unitCode })),
+    }));
+    expect(legacy.checklists.length).toBeGreaterThan(0);
+    expect(legacy.checklists.some((c: { items: unknown[] }) => c.items.length > 0)).toBe(true);
+    expect(legacy.materials.length).toBeGreaterThan(0);
+    const res = await gm.call('GET', `/api/events/${id}`);
+    expect(res.status).toBe(200);
+    const byId = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id);
+    expect([...res.json.event.carts].sort(byId)).toEqual([...legacy.carts].sort(byId));
+    expect(res.json.event.checklists).toEqual(legacy.checklists);
+    expect(res.json.event.materials.map((m: Record<string, unknown>) => ({ ...m, unitCost: undefined }))).toEqual(legacy.materials.map((m: Record<string, unknown>) => ({ ...m, unitCost: undefined })));
+  });
+});
+
+describe('database round trips per request (performance budget, Step 2)', () => {
+  /**
+   * On Neon every SQL statement (and BEGIN/COMMIT) is one network round trip, so the statement count of a request is
+   * what decides how slow it feels on a distant database. Measured over the whole §38 lifecycle above (1-line documents).
+   * Budgets = the counts after the Step 2 work (22–35 % fewer than before); lower them when a request gets cheaper, never raise.
+   */
+  const BUDGET: Record<string, number> = {
+    'POST /api/events/:id/materials/return': 70, // was 107
+    'POST /api/events/:id/materials/issue': 33, // was 47
+    'POST /api/goods-receipts': 27, // was 39
+    'POST /api/orders/:id/quotations': 25, // was 33
+    'POST /api/payments/:id/allocate': 24, // was 33
+    'POST /api/payments': 21, // was 28
+    'POST /api/invoices/:id/issue': 21, // was 28
+    'POST /api/orders/:id/hold': 13, // was 19
+    'POST /api/orders': 13, // was 18
+    'POST /api/orders/:id/transition': 13, // was 18
+    'POST /api/inquiries/:id/convert': 18, // was 23
+    'POST /api/events/:id/execution': 17, // was 23
+  };
+  const max = () => {
+    const m = new Map<string, number>();
+    for (const e of h.queryLog) {
+      const k = `${e.method} ${e.path}`;
+      m.set(k, Math.max(m.get(k) ?? 0, e.statements));
+    }
+    return m;
+  };
+
+  it('the heavy write requests stay within their round-trip budget', () => {
+    const m = max();
+    if (process.env.DJ_PRINT_BUDGET) console.log('BUDGETNOW', JSON.stringify(Object.fromEntries(Object.keys(BUDGET).map((k) => [k, m.get(k)]))));
+    const over = Object.entries(BUDGET).filter(([k, b]) => (m.get(k) ?? 0) > b).map(([k, b]) => `${k}: ${m.get(k)} > ${b}`);
+    expect(over).toEqual([]);
+    for (const k of Object.keys(BUDGET)) expect(m.has(k), `${k} was exercised`).toBe(true);
+  });
+
+  it('an authenticated read costs at most the session lookup plus its own queries (no N+1)', () => {
+    const over = [...max()].filter(([k, n]) => k.startsWith('GET /api/') && !k.startsWith('GET /api/public') && n > 6).map(([k, n]) => `${k}: ${n}`);
+    expect(over).toEqual([]);
+  });
+});

@@ -8,6 +8,7 @@ import { audit } from '../lib/audit';
 import { ApiError, parseJson } from '../lib/errors';
 import { perm, route } from '../lib/registry';
 import { getSettings } from '../lib/settings';
+import { forget } from '../lib/tx-cache';
 
 const patchSchema = z.object({ values: z.record(z.string(), z.unknown()), reason: z.string().trim().min(3).max(500) });
 
@@ -53,6 +54,7 @@ export function registerSettingsRoutes(app: Hono<AppEnv>) {
         tx,
       );
     });
+    forget(db, 'settings'); // later reads in this request see the new values
     return c.json({ ok: true, changed: changes.map((x) => x.key) });
   });
 }

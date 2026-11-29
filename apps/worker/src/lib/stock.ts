@@ -1,5 +1,5 @@
 import type { Database } from '@dj/db';
-import { inventoryBatches, inventoryLocations, productValuations, products, stockBalances, stockMovements, stockReservations } from '@dj/db';
+import { inventoryBatches, productValuations, stockBalances, stockMovements, stockReservations } from '@dj/db';
 import { addQty, businessDate, compareQty, formatQty, parseMoney, parseQty, stockValue, subQty, toDecimalString, unitCostFromValue, weightedAverage, type Fils } from '@dj/shared';
 import { and, asc, eq, gt, isNull, ne, sql } from 'drizzle-orm';
 import { ApiError } from './errors';
@@ -12,11 +12,8 @@ type MovementType = (typeof stockMovements.$inferInsert)['movementType'];
 /** Movements that bring stock INTO the company (valued at their own cost; updates the moving average). */
 const INFLOW: ReadonlySet<MovementType> = new Set(['purchase_receipt', 'opening_balance', 'stock_adjustment', 'stock_count_correction']);
 
-export async function locationByCode(tx: Pick<Database, 'select'>, code: string) {
-  const [l] = await tx.select().from(inventoryLocations).where(eq(inventoryLocations.code, code));
-  if (!l) throw new ApiError(500, 'INTERNAL_ERROR', { missingLocation: code });
-  return l;
-}
+export { locationById, locationByCode } from './lookups';
+import { locationById, productById } from './lookups';
 
 export interface MovementInput {
   type: MovementType;
@@ -47,12 +44,16 @@ export async function postMovement(tx: Tx, m: MovementInput): Promise<{ id: stri
   const [dupe] = await tx.select().from(stockMovements).where(eq(stockMovements.idempotencyKey, m.idempotencyKey));
   if (dupe) return { id: dupe.id, duplicate: true, unitCost: dupe.unitCost, totalCost: dupe.totalCost };
   if (compareQty(m.quantity, '0') <= 0) throw new ApiError(400, 'INVALID_QUANTITY');
-  const [product] = await tx.select().from(products).where(eq(products.id, m.productId));
+  const product = await productById(tx, m.productId);
   if (!product || !product.isStockTracked) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'productId', code: 'not_stock_tracked' }]);
 
   // Valuation row (locked) — one per product, company-wide.
-  await tx.insert(productValuations).values({ productId: m.productId }).onConflictDoNothing();
-  const [val] = await tx.select().from(productValuations).where(eq(productValuations.productId, m.productId)).for('update');
+  // One statement: create the row if missing, and lock + return it either way (an upsert locks the row it touches).
+  const [val] = await tx
+    .insert(productValuations)
+    .values({ productId: m.productId })
+    .onConflictDoUpdate({ target: productValuations.productId, set: { productId: sql`excluded.product_id` } })
+    .returning();
   const qty = formatQty(parseQty(m.quantity));
 
   const isInflowToCompany = m.fromLocationId === null;
@@ -65,8 +66,8 @@ export async function postMovement(tx: Tx, m: MovementInput): Promise<{ id: stri
   // not at today's company average. The last unit out takes the exact remaining value, so custody clears to 0.000.
   let fromCustody = false;
   if (m.fromLocationId) {
-    const [loc] = await tx.select({ type: inventoryLocations.locationType }).from(inventoryLocations).where(eq(inventoryLocations.id, m.fromLocationId));
-    if (loc?.type === 'event_custody') {
+    const loc = await locationById(tx, m.fromLocationId);
+    if (loc.locationType === 'event_custody') {
       fromCustody = true;
       const pos = await custodyPosition(tx, m.productId, m.fromLocationId);
       if (compareQty(pos.quantity, '0') > 0 && pos.value >= 0n) {
@@ -115,9 +116,9 @@ export async function postMovement(tx: Tx, m: MovementInput): Promise<{ id: stri
   const [row] = await tx
     .insert(stockMovements)
     .values({ movementNumber: number, movementType: m.type, productId: m.productId, batchId: m.batchId, fromLocationId: m.fromLocationId, toLocationId: m.toLocationId, quantity: qty, unitCost, totalCost, sourceType: m.sourceType, sourceId: m.sourceId ?? null, sourceLineId: m.sourceLineId ?? null, idempotencyKey: m.idempotencyKey, reason: m.reason ?? null, reversalOfId: m.reversalOfId ?? null, postedBy: m.postedBy })
-    .returning({ id: stockMovements.id });
+    .returning();
   // Same transaction: the stock ledger and the general ledger can never disagree.
-  await postStockMovementJournal(tx, row!.id, m.postedBy);
+  await postStockMovementJournal(tx, row!, m.postedBy);
   return { id: row!.id, duplicate: false, unitCost, totalCost };
 }
 

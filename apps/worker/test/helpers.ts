@@ -13,6 +13,31 @@ const BASE = 'http://localhost';
 
 export async function setup(opts: { whatsapp?: WhatsAppProvider | null; production?: boolean } = {}) {
   const t = await createTestDatabase();
+  /**
+   * Database round-trip counter (Step 2 performance work): every SQL statement the app sends is counted, and a
+   * transaction counts BEGIN and COMMIT as two more — on Neon each of these is one network round trip.
+   */
+  const queryLog: { method: string; path: string; status: number; statements: number }[] = [];
+  let statements = 0;
+  const sqlTrace: string[] = [];
+  {
+    const client = t.client as unknown as { query: (...a: unknown[]) => Promise<unknown>; exec: (...a: unknown[]) => Promise<unknown>; transaction: (cb: (tx: { query: (...a: unknown[]) => Promise<unknown>; exec: (...a: unknown[]) => Promise<unknown> }) => Promise<unknown>) => Promise<unknown> };
+    const q = client.query.bind(client);
+    client.query = (...a) => { statements++; if (process.env.DJ_SQL_TRACE) sqlTrace.push(String(a[0]).slice(0, 110)); return q(...a); };
+    const ex = client.exec.bind(client);
+    client.exec = (...a) => { statements++; return ex(...a); };
+    const tr = client.transaction.bind(client);
+    client.transaction = (cb) => {
+      statements += 2;
+      return tr((tx) => {
+        const tq = tx.query.bind(tx);
+        tx.query = (...a) => { statements++; if (process.env.DJ_SQL_TRACE) sqlTrace.push(String(a[0]).slice(0, 110)); return tq(...a); };
+        const te = tx.exec.bind(tx);
+        tx.exec = (...a) => { statements++; return te(...a); };
+        return cb(tx);
+      });
+    };
+  }
   const files = { store: memoryStore(), signingKey: 'test-only-signing-key' };
   /** Mutable so a test can simulate a deployment whose MFA secret is missing (DJ-AUDIT-0015). */
   const mfa = { key: MFA_KEY as string | null };
@@ -65,7 +90,11 @@ export async function setup(opts: { whatsapp?: WhatsAppProvider | null; producti
       body = JSON.stringify(opts.body);
       headers['content-type'] = 'application/json';
     }
+    const before = statements;
+    if (process.env.DJ_SQL_TRACE && path.includes(process.env.DJ_SQL_TRACE)) sqlTrace.length = 0;
     const res = await app.request(`${BASE}${path}`, { method, headers, body });
+    if (process.env.DJ_SQL_TRACE && path.includes(process.env.DJ_SQL_TRACE)) console.log('SQLTRACE', method, path, JSON.stringify(sqlTrace));
+    queryLog.push({ method, path: path.split('?')[0]!.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, ':id'), status: res.status, statements: statements - before });
     const text = await res.text();
     let json: any;
     try {
@@ -98,7 +127,7 @@ export async function setup(opts: { whatsapp?: WhatsAppProvider | null; producti
     await t.db.update(users).set({ isActive }).where(eq(users.id, id));
   }
 
-  return { ...t, db: t.db as Database, app, mfa, roleIds, totpSecrets, createUser, createEmptyRole, request, login, as, setActive };
+  return { ...t, db: t.db as Database, app, mfa, queryLog, roleIds, totpSecrets, createUser, createEmptyRole, request, login, as, setActive };
 }
 
 export type Harness = Awaited<ReturnType<typeof setup>>;

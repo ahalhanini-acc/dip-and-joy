@@ -26,7 +26,8 @@ export interface RoleTemplate {
   readonly exclude?: readonly string[];
 }
 
-const SELF_SERVICE = ['dashboard.view', 'tasks.view_own', 'attendance.record_own', 'leave.request'];
+// The operations-figures key only unlocks figures whose own data key the role also holds (no data is widened).
+const SELF_SERVICE = ['dashboard.view', 'dashboard.kpis.operations.view', 'tasks.view_own', 'attendance.record_own', 'leave.request'];
 
 /**
  * DEFAULT role templates. These seed the database the FIRST time a role is created.
@@ -207,6 +208,7 @@ export const ROLE_TEMPLATES: readonly RoleTemplate[] = [
       'assets.view',
       'assets.depreciation.run',
       'reports.financial.*',
+      'dashboard.kpis.financial.view',
       'reports.sales.view',
       'reports.event_profitability.view',
       'reports.assets.view',

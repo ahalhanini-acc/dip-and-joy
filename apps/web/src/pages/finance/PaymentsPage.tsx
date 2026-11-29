@@ -19,6 +19,7 @@ import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import type { Paged } from '@/lib/types';
 import { PaymentDialog, newKey, usePaymentMethods } from './InvoicesPage';
+import { Link } from 'react-router';
 
 interface Payment { id: string; number: string; kind: string; status: string; customerId: string; customerName: string; methodAr: string; methodEn: string; amount: string; receivedAt: string; reference: string | null; createdByName: string | null }
 
@@ -48,7 +49,7 @@ export function PaymentsPage() {
                     <TD className="ltr-data">{p.number}</TD><TD>{t(`finance.kinds.${p.kind}`)}</TD><TD>{p.customerName}</TD><TD>{localized({ nameAr: p.methodAr, nameEn: p.methodEn })}{p.reference && <span className="ltr-data block text-xs text-muted-foreground">{p.reference}</span>}</TD>
                     <TD className="whitespace-nowrap text-xs">{dateTime(p.receivedAt)}</TD><TD className="tabular-nums">{money(parseMoney(p.amount))}</TD>
                     <TD>{p.status === 'reversed' ? <Badge tone="danger">{t('finance.reversed')}</Badge> : <Badge tone="success">{t('finance.posted')}</Badge>}</TD>
-                    <TD>{p.status === 'posted' && p.kind !== 'refund' && can('accounting.journal.reverse') && <Button size="sm" variant="ghost" onClick={() => setReversing(p.id)}>{t('finance.reverse')}</Button>}</TD>
+                    <TD className="flex gap-1">{can('payments.receipts.view') && <Button size="sm" variant="ghost" asChild><Link to={`/payments/${p.id}/receipt`} target="_blank" data-testid="payment-receipt">{t('receipt.open')}</Link></Button>}{p.status === 'posted' && p.kind !== 'refund' && can('accounting.journal.reverse') && <Button size="sm" variant="ghost" onClick={() => setReversing(p.id)}>{t('finance.reverse')}</Button>}</TD>
                   </TR>
                 ))}
               </TBody>

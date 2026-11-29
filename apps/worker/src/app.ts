@@ -16,6 +16,7 @@ import { registerInventoryRoutes } from './routes/inventory';
 import { registerEventRoutes } from './routes/events';
 import { registerAccountingRoutes } from './routes/accounting';
 import { registerBillingRoutes } from './routes/billing';
+import { registerStatementRoutes } from './routes/statements';
 import { registerEngagementRoutes } from './routes/engagement';
 import { registerHrRoutes } from './routes/hr';
 import { registerPublicRoutes } from './routes/public';
@@ -93,6 +94,7 @@ export function createApp(deps: AppDeps) {
   registerEventRoutes(app);
   registerBillingRoutes(app);
   registerAccountingRoutes(app);
+  registerStatementRoutes(app);
   registerHrRoutes(app);
   registerOperationsRoutes(app);
   registerPublicRoutes(app);

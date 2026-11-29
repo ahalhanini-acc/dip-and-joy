@@ -1,3 +1,4 @@
+import type { Database } from '@dj/db';
 import {
   inventoryBatches,
   inventoryLocations,
@@ -141,26 +142,7 @@ export function registerInventoryRoutes(app: Hono<AppEnv>) {
     });
   });
 
-  route(app, 'GET', '/api/inventory/alerts', perm('inventory.view'), async (c) => {
-    const db = c.get('db');
-    const settings = await getSettings(db);
-    const today = businessDate(new Date());
-    const until = businessDate(new Date(Date.now() + settings['inventory.expiry_alert_days'] * 86_400_000));
-    const main = await locationByCode(db, 'MAIN');
-    const expiring = await db
-      .select({ productId: inventoryBatches.productId, sku: products.sku, nameAr: products.nameAr, nameEn: products.nameEn, batchId: inventoryBatches.id, batchNumber: inventoryBatches.batchNumber, expiryDate: inventoryBatches.expiryDate, onHand: stockBalances.onHand })
-      .from(stockBalances)
-      .innerJoin(inventoryBatches, eq(inventoryBatches.id, stockBalances.batchId))
-      .innerJoin(products, eq(products.id, inventoryBatches.productId))
-      .where(and(eq(stockBalances.locationId, main.id), gt(stockBalances.onHand, '0'), lte(inventoryBatches.expiryDate, until)))
-      .orderBy(asc(inventoryBatches.expiryDate));
-    const balances = await db.select({ productId: stockBalances.productId, qty: sql<string>`sum(${stockBalances.onHand})` }).from(stockBalances).where(eq(stockBalances.locationId, main.id)).groupBy(stockBalances.productId);
-    const prods = await db.select().from(products).where(and(isNull(products.deletedAt), eq(products.isStockTracked, true), eq(products.isActive, true)));
-    const low = prods
-      .map((p) => ({ productId: p.id, sku: p.sku, nameAr: p.nameAr, nameEn: p.nameEn, onHand: formatQty(parseQty(String(balances.find((b) => b.productId === p.id)?.qty ?? '0'))), minStock: p.minStock }))
-      .filter((p) => compareQty(p.onHand, p.minStock) < 0);
-    return c.json({ lowStock: low, expiring: expiring.filter((e) => e.expiryDate! >= today), expired: expiring.filter((e) => e.expiryDate! < today) });
-  });
+  route(app, 'GET', '/api/inventory/alerts', perm('inventory.view'), async (c) => c.json(await stockAlerts(c.get('db'))));
 
   route(app, 'GET', '/api/inventory/fefo', perm('inventory.view'), async (c) => {
     const q = parseValue(z.object({ productId: z.uuid(), quantity: z.string().regex(/^\d{1,10}(\.\d{1,4})?$/) }), c.req.query());
@@ -365,3 +347,23 @@ export function registerInventoryRoutes(app: Hono<AppEnv>) {
   });
 }
 
+/** Low stock / expiring / expired batches in the main warehouse — used by the alerts screen AND the dashboard. */
+export async function stockAlerts(db: Database) {
+  const settings = await getSettings(db);
+  const today = businessDate(new Date());
+  const until = businessDate(new Date(Date.now() + settings['inventory.expiry_alert_days'] * 86_400_000));
+  const main = await locationByCode(db, 'MAIN');
+  const expiring = await db
+    .select({ productId: inventoryBatches.productId, sku: products.sku, nameAr: products.nameAr, nameEn: products.nameEn, batchId: inventoryBatches.id, batchNumber: inventoryBatches.batchNumber, expiryDate: inventoryBatches.expiryDate, onHand: stockBalances.onHand })
+    .from(stockBalances)
+    .innerJoin(inventoryBatches, eq(inventoryBatches.id, stockBalances.batchId))
+    .innerJoin(products, eq(products.id, inventoryBatches.productId))
+    .where(and(eq(stockBalances.locationId, main.id), gt(stockBalances.onHand, '0'), lte(inventoryBatches.expiryDate, until)))
+    .orderBy(asc(inventoryBatches.expiryDate));
+  const balances = await db.select({ productId: stockBalances.productId, qty: sql<string>`sum(${stockBalances.onHand})` }).from(stockBalances).where(eq(stockBalances.locationId, main.id)).groupBy(stockBalances.productId);
+  const prods = await db.select().from(products).where(and(isNull(products.deletedAt), eq(products.isStockTracked, true), eq(products.isActive, true)));
+  const low = prods
+    .map((p) => ({ productId: p.id, sku: p.sku, nameAr: p.nameAr, nameEn: p.nameEn, onHand: formatQty(parseQty(String(balances.find((b) => b.productId === p.id)?.qty ?? '0'))), minStock: p.minStock }))
+    .filter((p) => compareQty(p.onHand, p.minStock) < 0);
+  return { lowStock: low, expiring: expiring.filter((e) => e.expiryDate! >= today), expired: expiring.filter((e) => e.expiryDate! < today) };
+}

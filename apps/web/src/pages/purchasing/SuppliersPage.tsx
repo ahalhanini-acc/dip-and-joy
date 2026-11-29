@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/ui/page-header';
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { Link } from 'react-router';
 
 export interface Supplier { id: string; code: string; name: string; contactPerson: string | null; phone: string | null; email: string | null; address: string | null; taxNumber: string | null; paymentTermsDays: number; notes: string | null; isActive: boolean }
 export const useSuppliers = () => useQuery({ queryKey: ['suppliers'], queryFn: () => api<{ items: Supplier[] }>('/api/suppliers') });
@@ -33,7 +34,7 @@ export function SuppliersPage() {
                 <TR key={x.id}>
                   <TD className="ltr-data text-muted-foreground">{x.code}</TD><TD className="font-medium">{x.name}</TD><TD>{x.contactPerson ?? '—'}</TD><TD className="ltr-data">{x.phone ?? '—'}</TD><TD>{x.paymentTermsDays}</TD>
                   <TD>{x.isActive ? <Badge tone="success">{t('carts.active')}</Badge> : <Badge tone="outline">{t('users.status.inactive')}</Badge>}</TD>
-                  <TD>{can('suppliers.manage') && <Button size="sm" variant="ghost" onClick={() => setEditing(x)}>{t('common.edit')}</Button>}</TD>
+                  <TD className="flex gap-1">{can('payables.statements.view') && <Button size="sm" variant="ghost" asChild><Link to={`/suppliers/${x.id}/statement`} target="_blank">{t('statement.open')}</Link></Button>}{can('suppliers.manage') && <Button size="sm" variant="ghost" onClick={() => setEditing(x)}>{t('common.edit')}</Button>}</TD>
                 </TR>
               ))}
             </TBody>

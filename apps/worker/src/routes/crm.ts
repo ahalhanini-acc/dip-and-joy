@@ -187,7 +187,7 @@ export function registerCrmRoutes(app: Hono<AppEnv>) {
       customer: customerDto(cu, actor),
       contacts: contacts.map((k) => ({ ...k, phone: full ? k.phone : maskPhone(k.phone), email: full ? k.email : k.email ? '•••' : null, phoneNormalized: undefined })),
       inquiries: inqs,
-      orders: ords,
+      orders: hasPermission(actor, 'orders.view_financials') ? ords : ords.map(({ financialStatus: _hidden, ...o }) => o), // DJ-AUDIT-0009
     });
   });
 

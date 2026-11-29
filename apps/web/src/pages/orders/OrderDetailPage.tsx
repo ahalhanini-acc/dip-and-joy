@@ -27,7 +27,7 @@ import { FeedbackLinkButton } from '../engagement/EngagementPages';
 import { AsyncButton } from '@/components/ui/async-button';
 
 export interface OrderDetail {
-  id: string; reference: string; operationalStatus: string; financialStatus: string; rowVersion: number; inquiryId: string | null; customerId: string;
+  id: string; reference: string; operationalStatus: string; financialStatus?: string; rowVersion: number; inquiryId: string | null; customerId: string;
   guestCount: number | null; adultsCount: number | null; childrenCount: number | null; city: string | null; area: string | null; address: string | null;
   venueName: string | null; venueContactName: string | null; venueContactPhone: string | null; specialInstructions: string | null; allergyNotes: string | null;
   cancelReason: string | null; editable: boolean;
@@ -84,7 +84,7 @@ export function OrderDetailPage() {
         actions={
           <>
             <StatusBadge kind="order" status={o.operationalStatus} />
-            <StatusBadge kind="financial" status={o.financialStatus} />
+            {o.financialStatus && <StatusBadge kind="financial" status={o.financialStatus} />}
             <FeedbackLinkButton orderId={o.id} status={o.operationalStatus} />
             {can('orders.reschedule') && !terminal && <Button variant="outline" onClick={() => setDialog('reschedule')}><CalendarClock /> {t('orders.reschedule')}</Button>}
             {cancel?.allowed && <Button variant="outline" className="text-danger" onClick={() => setDialog('cancel')} data-testid="cancel-order"><XCircle /> {t('orders.cancel')}</Button>}

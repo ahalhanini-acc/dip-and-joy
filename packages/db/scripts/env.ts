@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isDeniedEndpoint, neonEndpointId } from '../src/guards';
+import { endpointOverride, isDeniedEndpoint, neonEndpointId } from '../src/guards';
 
 export const REPO_ROOT = join(import.meta.dirname, '..', '..', '..');
 
@@ -50,6 +50,10 @@ export function requireDevDatabase(): { url: string; vars: Record<string, string
     fp = fingerprint(url);
   } catch {
     throw new Error('DATABASE_URL in .dev.vars is not a valid URL.');
+  }
+  const override = endpointOverride(url);
+  if (override) {
+    throw new Error(`REFUSING TO RUN: DATABASE_URL in .dev.vars overrides the endpoint (${override}) inside the connection string. Remove the endpoint option.`);
   }
   if (isDeniedEndpoint(url)) {
     throw new Error(`REFUSING TO RUN: endpoint ${neonEndpointId(url)} is a PRODUCTION endpoint (denylist in packages/db/src/guards.ts). Fix DATABASE_URL in .dev.vars.`);

@@ -156,8 +156,11 @@ export async function orderDto(db: Pick<Database, 'select'>, id: string, actor: 
   const reservations = row.reservationsJson.map((r) => decodeRow(resourceReservations, r));
   const history = row.historyJson.map((h) => ({ h: decodeRow(orderStatusHistory, h.h), userName: h.userName }));
   const status = row.order.operationalStatus;
+  // DJ-AUDIT-0009: the financial status is shown only to roles holding orders.view_financials.
+  const { financialStatus, ...orderFields } = row.order;
   return {
-    ...row.order,
+    ...orderFields,
+    ...(hasPermission(actor, 'orders.view_financials') ? { financialStatus } : {}),
     customer: customerDto(row.customer, actor),
     eventType: row.order.eventTypeId ? { nameAr: row.eventTypeAr, nameEn: row.eventTypeEn } : null,
     event: row.event,
@@ -323,7 +326,10 @@ export function registerOrderRoutes(app: Hono<AppEnv>) {
       .orderBy(asc(events.plannedServiceStartAt))
       .limit(q.pageSize)
       .offset((q.page - 1) * q.pageSize);
-    return c.json({ items: rows, page: q.page, pageSize: q.pageSize, total });
+    // DJ-AUDIT-0009: financial status only with orders.view_financials.
+    const showFinancials = hasPermission(c.get('auth').actor, 'orders.view_financials');
+    const items = showFinancials ? rows : rows.map(({ financialStatus: _hidden, ...o }) => o);
+    return c.json({ items, page: q.page, pageSize: q.pageSize, total });
   });
 
   route(app, 'GET', '/api/orders/:id', perm('orders.view'), async (c) => {

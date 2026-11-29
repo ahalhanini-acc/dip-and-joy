@@ -17,7 +17,7 @@ import { useFormat } from '@/lib/format';
 import type { Paged } from '@/lib/types';
 import { OPERATIONAL_STATUSES } from '@dj/shared';
 
-interface Row { id: string; reference: string; operationalStatus: string; financialStatus: string; guestCount: number | null; venueName: string | null; city: string | null; customerName: string; eventDate: string; plannedServiceStartAt: string; plannedServiceEndAt: string }
+interface Row { id: string; reference: string; operationalStatus: string; financialStatus?: string; guestCount: number | null; venueName: string | null; city: string | null; customerName: string; eventDate: string; plannedServiceStartAt: string; plannedServiceEndAt: string }
 
 const VIEW_KEY = 'dj.orders.view';
 const BOARD_COLUMNS = ['new_request', 'draft', 'quotation_prepared', 'awaiting_customer_approval', 'confirmed', 'scheduled', 'preparing', 'ready_for_departure', 'departed', 'in_service', 'returned', 'under_reconciliation', 'awaiting_manager_approval'];
@@ -25,6 +25,7 @@ const BOARD_COLUMNS = ['new_request', 'draft', 'quotation_prepared', 'awaiting_c
 export function OrdersListPage() {
   const { t } = useTranslation();
   const { can } = useAuth();
+  const showFin = can('orders.view_financials'); // DJ-AUDIT-0009: the server sends the status only with this key
   const { date, dateTime } = useFormat();
   const [view, setView] = useState<'table' | 'board'>(() => { try { return localStorage.getItem(VIEW_KEY) === 'board' ? 'board' : 'table'; } catch { return 'table'; } });
   const [status, setStatus] = useState('active');
@@ -72,7 +73,7 @@ export function OrdersListPage() {
       {q.isPending ? <TableSkeleton /> : q.data && q.data.items.length === 0 ? <Card><EmptyState title={t('orders.empty')} /></Card> : q.data && (view === 'table' ? (
         <Card>
           <Table data-testid="orders-table">
-            <THead><TR><TH>{t('orders.reference')}</TH><TH>{t('orders.customer')}</TH><TH>{t('orders.eventDate')}</TH><TH>{t('orders.venue')}</TH><TH>{t('orders.status')}</TH><TH>{t('orders.financialStatus')}</TH></TR></THead>
+            <THead><TR><TH>{t('orders.reference')}</TH><TH>{t('orders.customer')}</TH><TH>{t('orders.eventDate')}</TH><TH>{t('orders.venue')}</TH><TH>{t('orders.status')}</TH>{showFin && <TH>{t('orders.financialStatus')}</TH>}</TR></THead>
             <TBody>
               {q.data.items.map((o) => (
                 <TR key={o.id}>
@@ -81,7 +82,7 @@ export function OrdersListPage() {
                   <TD className="whitespace-nowrap">{dateTime(o.plannedServiceStartAt)}</TD>
                   <TD className="text-muted-foreground">{[o.venueName, o.city].filter(Boolean).join(' · ') || '—'}</TD>
                   <TD><StatusBadge kind="order" status={o.operationalStatus} /></TD>
-                  <TD><StatusBadge kind="financial" status={o.financialStatus} /></TD>
+                  {showFin && <TD>{o.financialStatus && <StatusBadge kind="financial" status={o.financialStatus} />}</TD>}
                 </TR>
               ))}
             </TBody>

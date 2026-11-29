@@ -2,7 +2,7 @@
  * AUDIT Section 20 / 0.3 A+B / addenda I+J — authorization tested by DIRECT API calls against the real Hono app
  * on PGlite (real Postgres 17, in memory). Expected results are written from the spec, not from the code.
  */
-import { PERMISSION_KEYS } from '@dj/shared';
+import { PERMISSION_KEYS, PERMISSIONS } from '@dj/shared';
 import { auditLogs, roles, sessions } from '@dj/db';
 import { eq } from 'drizzle-orm';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -210,9 +210,12 @@ describe('A6 catalog integrity', () => {
     };
     walk(dir);
     const all = src.join('\n');
-    const never = PERMISSION_KEYS.filter((k) => !all.includes(`'${k}'`));
-    expect(PERMISSION_KEYS.length).toBe(172);
-    expect(never.sort()).toEqual(['customers.merge', 'orders.view_financials', 'reports.budget.view']);
+    // DJ-AUDIT-0009 fixed: orders.view_financials is enforced; customers.merge and reports.budget.view are deprecated.
+    const deprecated = new Set(PERMISSIONS.filter((p) => 'deprecated' in p && p.deprecated).map((p) => p.key));
+    const never = PERMISSION_KEYS.filter((k) => !deprecated.has(k) && !all.includes(`'${k}'`));
+    expect(PERMISSION_KEYS.length).toBe(178);
+    expect([...deprecated].sort()).toEqual(['customers.merge', 'reports.budget.view']);
+    expect(never).toEqual([]);
     // roles table holds the templates
     expect((await h.db.select().from(roles)).length).toBeGreaterThanOrEqual(10);
   });

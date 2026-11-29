@@ -26,7 +26,7 @@ interface Detail {
   customer: CustomerRow;
   contacts: { id: string; name: string; position: string | null; phone: string | null; email: string | null; isPrimary: boolean }[];
   inquiries: { id: string; reference: string; status: string; kind: string; createdAt: string; eventDate: string | null }[];
-  orders: { id: string; reference: string; operationalStatus: string; financialStatus: string; createdAt: string }[];
+  orders: { id: string; reference: string; operationalStatus: string; financialStatus?: string; createdAt: string }[];
 }
 
 export function CustomerDetailPage() {

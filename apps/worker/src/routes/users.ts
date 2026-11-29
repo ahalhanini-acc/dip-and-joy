@@ -284,14 +284,16 @@ export function registerUserRoutes(app: Hono<AppEnv>) {
     const { overrides } = await parseJson(c, setUserOverridesSchema);
     const keys = [...new Set(overrides.map((o) => o.permissionKey))];
     if (keys.length !== overrides.length) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'overrides', code: 'duplicate_key' }]);
+    const existing = await db.select().from(userPermissionOverrides).where(eq(userPermissionOverrides.userId, target.user.id));
     if (keys.length) {
       const known = await db.select().from(permissions).where(inArray(permissions.key, keys));
       const unknown = keys.filter((k) => !known.some((p) => p.key === k));
       if (unknown.length) throw new ApiError(400, 'UNKNOWN_PERMISSION_KEY', { keys: unknown });
-      const deprecated = known.filter((p) => p.deprecatedAt).map((p) => p.key);
+      // A deprecated key may only stay as an EXISTING, unchanged override (it grants nothing); never a new one.
+      const kept = new Set(existing.map((o) => `${o.permissionKey}:${o.effect}`));
+      const deprecated = known.filter((p) => p.deprecatedAt).map((p) => p.key).filter((k) => !overrides.some((o) => o.permissionKey === k && kept.has(`${k}:${o.effect}`)));
       if (deprecated.length) throw new ApiError(400, 'DEPRECATED_PERMISSION_KEY', { keys: deprecated });
     }
-    const existing = await db.select().from(userPermissionOverrides).where(eq(userPermissionOverrides.userId, target.user.id));
     const sig = (o: { permissionKey: string; effect: string }) => `${o.permissionKey}:${o.effect}`;
     const before = new Set(existing.map(sig));
     const after = new Set(overrides.map(sig));

@@ -95,13 +95,12 @@ describe('F1 requireDevDatabase rejects unsafe configs before any connection', (
     expect(requireDevDatabase().url).toBe(url(DEV_HOST));
   });
 
-  it('RISK: a Neon `options=endpoint=` override on the dev host is NOT detected (fingerprint ignores the query string)', async () => {
+  it('a Neon `options=endpoint=` override on the dev host is refused (DJ-AUDIT-0012 fixed)', async () => {
     const u = url(DEV_HOST, '&options=endpoint%3Dep-cool-shape-bh5vvjzf');
     vars({ DB_TARGET: 'dev', DATABASE_URL: u, DEV_DB_FINGERPRINT: fp(u) });
     const { requireDevDatabase } = await import('../../packages/db/scripts/env');
-    // Documented (not asserted as safe): the guard accepts this URL. Whether Neon would route it to the
-    // production endpoint was NOT tested (that would require a real connection) — see ENVIRONMENT_SAFETY_REPORT.
-    expect(requireDevDatabase().url).toBe(u);
+    expect(() => requireDevDatabase()).toThrow(/overrides the endpoint/);
+    expect(poolCalls).toEqual([]);
   });
 });
 

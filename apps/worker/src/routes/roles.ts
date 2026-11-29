@@ -77,14 +77,16 @@ export function registerRoleRoutes(app: Hono<AppEnv>) {
     if (!edit.ok) throw forbidden(edit.code);
     const { permissionKeys, reason } = await parseJson(c, setRolePermissionsSchema);
     const wanted = [...new Set(permissionKeys)].sort();
+    const current = (await db.select({ key: rolePermissions.permissionKey }).from(rolePermissions).where(eq(rolePermissions.roleId, r.id))).map((x) => x.key);
     if (wanted.length) {
       const known = await db.select().from(permissions).where(inArray(permissions.key, wanted));
       const unknown = wanted.filter((k) => !known.some((p) => p.key === k));
       if (unknown.length) throw new ApiError(400, 'UNKNOWN_PERMISSION_KEY', { keys: unknown });
-      const deprecated = known.filter((p) => p.deprecatedAt).map((p) => p.key);
+      // A deprecated key can never be newly ADDED. A role may keep one it already holds (it grants nothing), so
+      // saving a role's existing list still works after a key is deprecated (DJ-AUDIT-0009).
+      const deprecated = known.filter((p) => p.deprecatedAt && !current.includes(p.key)).map((p) => p.key);
       if (deprecated.length) throw new ApiError(400, 'DEPRECATED_PERMISSION_KEY', { keys: deprecated });
     }
-    const current = (await db.select({ key: rolePermissions.permissionKey }).from(rolePermissions).where(eq(rolePermissions.roleId, r.id))).map((x) => x.key);
     const added = wanted.filter((k) => !current.includes(k));
     const removed = current.filter((k) => !wanted.includes(k));
     const decision = canChangePermissionKeys(actor, [...added, ...removed]);

@@ -20,18 +20,48 @@
   "observability": { "enabled": true },
   // Scheduled jobs: hold expiry, recurring tasks, reminders (idempotent; see apps/worker/src/lib/jobs.ts).
   "triggers": { "crons": ["*/15 * * * *"] },
+  // WhatsApp retries (DJ-AUDIT-0016): a failed send is re-attempted through this queue with backoff (1 min, 5 min,
+  // 25 min, ~2 h); messages the consumer cannot process at all go to the dead-letter queue. Queues are NOT inherited:
+  // each environment names its own, and they must exist (`wrangler queues create <name>`) before that env is deployed.
+  "queues": {
+    "producers": [{ "binding": "WHATSAPP_QUEUE", "queue": "dj-whatsapp-dev" }],
+    "consumers": [
+      { "queue": "dj-whatsapp-dev", "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "dj-whatsapp-dlq-dev" },
+      { "queue": "dj-whatsapp-dlq-dev", "max_batch_size": 10, "max_retries": 3 }
+    ]
+  },
   "env": {
     "staging": {
       "name": "dip-and-joy-staging",
       "vars": { "APP_ENV": "staging" },
+      // Error monitoring: structured `dj.error` log lines are stored by Workers Observability (see lib/error-reporter.ts).
+      "observability": { "enabled": true },
+      "triggers": { "crons": ["*/15 * * * *"] },
       "define": { "__DJ_DEPLOY_ENV__": "\"staging\"" },
-      "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-staging" }]
+      "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-staging" }],
+      "queues": {
+        "producers": [{ "binding": "WHATSAPP_QUEUE", "queue": "dj-whatsapp-staging" }],
+        "consumers": [
+          { "queue": "dj-whatsapp-staging", "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "dj-whatsapp-dlq-staging" },
+          { "queue": "dj-whatsapp-dlq-staging", "max_batch_size": 10, "max_retries": 3 }
+        ]
+      }
     },
     "production": {
       "name": "dip-and-joy-production",
       "vars": { "APP_ENV": "production" },
+      // Error monitoring: structured `dj.error` log lines are stored by Workers Observability (see lib/error-reporter.ts).
+      "observability": { "enabled": true },
+      "triggers": { "crons": ["*/15 * * * *"] },
       "define": { "__DJ_DEPLOY_ENV__": "\"production\"" },
-      "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-production" }]
+      "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-production" }],
+      "queues": {
+        "producers": [{ "binding": "WHATSAPP_QUEUE", "queue": "dj-whatsapp-production" }],
+        "consumers": [
+          { "queue": "dj-whatsapp-production", "max_batch_size": 10, "max_retries": 3, "dead_letter_queue": "dj-whatsapp-dlq-production" },
+          { "queue": "dj-whatsapp-dlq-production", "max_batch_size": 10, "max_retries": 3 }
+        ]
+      }
     }
   }
 }

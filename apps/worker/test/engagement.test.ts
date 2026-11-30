@@ -28,7 +28,7 @@ beforeAll(async () => {
   gm = await h.as('general_manager');
   sales = await h.as('sales_cs');
   ops = await h.as('operations_manager');
-  customerId = (await sales.call('POST', '/api/customers', { fullName: 'Lina Customer Haddad', phonePrimary: '0790007777' })).json.customer.id;
+  customerId = (await sales.call('POST', '/api/customers', { fullName: 'Lina Customer Haddad', phonePrimary: '0790007777', whatsappConsent: true })).json.customer.id;
   cartTypeId = (await gm.call('POST', '/api/cart-types', { code: 'pub-cart', nameAr: 'عربة الشوكولاتة', nameEn: 'Chocolate cart', basePrice: '150.000' })).json.item.id;
 });
 afterAll(async () => h.close());
@@ -133,8 +133,8 @@ describe('notifications & WhatsApp', () => {
     const h2 = await setup({ whatsapp: fake });
     const s2 = await h2.as('sales_cs');
     const g2 = await h2.as('general_manager');
-    const cust = (await s2.call('POST', '/api/customers', { fullName: 'Omar', phonePrimary: '0790001111' })).json.customer.id;
-    const bad = (await s2.call('POST', '/api/customers', { fullName: 'Bad Number', phonePrimary: '0790008888' })).json.customer.id;
+    const cust = (await s2.call('POST', '/api/customers', { fullName: 'Omar', phonePrimary: '0790001111', whatsappConsent: true })).json.customer.id;
+    const bad = (await s2.call('POST', '/api/customers', { fullName: 'Bad Number', phonePrimary: '0790008888', whatsappConsent: true })).json.customer.id;
     const tpl = await g2.call('POST', '/api/whatsapp/templates', { name: 'event_reminder', language: 'en', category: 'utility', body: 'Hi {{customer_name}}, see you at {{time}}', variables: ['time'] });
     expect((await s2.call('POST', '/api/whatsapp/templates', { name: 'x_y', language: 'en', category: 'utility', body: 'x' })).status).toBe(403);
     const ok = await s2.call('POST', '/api/whatsapp/messages', { idempotencyKey: 'wa-ok-000001', customerId: cust, templateId: tpl.json.item.id, variables: { time: '6 pm' } });

@@ -15,7 +15,7 @@ import { Field, Input, NativeSelect, Textarea } from '@/components/ui/input';
 import { PageHeader } from '@/components/ui/page-header';
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { api } from '@/lib/api';
+import { api, ApiClientError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import { newKey } from '../finance/InvoicesPage';
@@ -247,7 +247,7 @@ export function MessagingPage() {
   const qc = useQueryClient();
   const status = useQuery({ queryKey: ['wa-status'], queryFn: () => api<{ configured: boolean; provider: string | null }>('/api/whatsapp/status'), enabled: can('notifications.whatsapp.send') });
   const templates = useQuery({ queryKey: ['wa-templates'], queryFn: () => api<{ items: { id: string; name: string; language: string; category: string; body: string; isActive: boolean }[] }>('/api/whatsapp/templates'), enabled: can('notifications.whatsapp.send') });
-  const log = useQuery({ queryKey: ['wa-log'], queryFn: () => api<{ items: { id: string; customerName: string | null; recipient: string; status: string; lastError: string | null; createdAt: string }[] }>('/api/notification-deliveries'), enabled: can('notifications.delivery_logs.view') });
+  const log = useQuery({ queryKey: ['wa-log'], queryFn: () => api<{ items: { id: string; customerName: string | null; recipient: string; status: string; attempts: number; nextAttemptAt: string | null; lastError: string | null; createdAt: string }[] }>('/api/notification-deliveries'), enabled: can('notifications.delivery_logs.view') });
   const recurring = useQuery({ queryKey: ['recurring'], queryFn: () => api<{ items: { id: string; title: string; rrule: string; nextRunAt: string | null; isActive: boolean }[] }>('/api/recurring-tasks'), enabled: can('tasks.templates.manage') });
   const [tpl, setTpl] = useState({ name: '', language: 'ar', category: 'utility', body: '' });
   const [rec, setRec] = useState({ title: '', freq: 'DAILY' });
@@ -278,7 +278,7 @@ export function MessagingPage() {
       {can('notifications.delivery_logs.view') && (
         <Card>
           <CardHeader><CardTitle>{t('eng.deliveries')}</CardTitle></CardHeader>
-          <CardContent>{log.isError ? <ErrorAlert error={log.error} onRetry={() => void log.refetch()} /> : !log.data?.items.length ? <EmptyState title={t('common.none')} /> : <Table><THead><TR><TH>{t('audit.time')}</TH><TH>{t('eng.recipient')}</TH><TH>{t('common.status')}</TH></TR></THead><TBody>{log.data.items.map((d) => <TR key={d.id}><TD className="text-xs">{dateTime(d.createdAt)}</TD><TD>{d.customerName} <span className="ltr-data text-xs text-muted-foreground">{d.recipient}</span></TD><TD><Badge tone={d.status === 'submitted' || d.status === 'delivered' || d.status === 'read' ? 'success' : d.status === 'failed' ? 'danger' : 'outline'}>{t(`eng.deliveryStatus.${d.status}`)}</Badge></TD></TR>)}</TBody></Table>}</CardContent>
+          <CardContent>{log.isError ? <ErrorAlert error={log.error} onRetry={() => void log.refetch()} /> : !log.data?.items.length ? <EmptyState title={t('common.none')} /> : <Table><THead><TR><TH>{t('audit.time')}</TH><TH>{t('eng.recipient')}</TH><TH>{t('common.status')}</TH><TH>{t('eng.attempts')}</TH></TR></THead><TBody>{log.data.items.map((d) => { const dead = d.status === 'failed' && !d.nextAttemptAt; return <TR key={d.id} data-testid="delivery-row"><TD className="text-xs">{dateTime(d.createdAt)}</TD><TD>{d.customerName} <span className="ltr-data text-xs text-muted-foreground">{d.recipient}</span></TD><TD><Badge tone={d.status === 'submitted' || d.status === 'delivered' || d.status === 'read' ? 'success' : d.status === 'failed' ? 'danger' : 'outline'}>{dead ? t('eng.deadLettered') : t(`eng.deliveryStatus.${d.status}`)}</Badge>{d.status === 'failed' && d.nextAttemptAt && <span className="block text-xs text-muted-foreground">{t('eng.nextAttempt', { time: dateTime(d.nextAttemptAt) })}</span>}{d.lastError && d.status !== 'submitted' && <span className="ltr-data block text-xs text-muted-foreground">{d.lastError}</span>}</TD><TD className="tabular-nums">{d.attempts}</TD></TR>; })}</TBody></Table>}</CardContent>
         </Card>
       )}
       {can('tasks.templates.manage') && (
@@ -307,6 +307,7 @@ export function WhatsAppButton({ customerId }: { customerId: string }) {
   const [templateId, setTemplateId] = useState('');
   const [key, setKey] = useState(newKey);
   const [result, setResult] = useState<{ sent: boolean; manualLink?: string } | null>(null);
+  const [fallbackLink, setFallbackLink] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const templates = useQuery({ queryKey: ['wa-templates'], queryFn: () => api<{ items: { id: string; name: string; language: string; isActive: boolean }[] }>('/api/whatsapp/templates'), enabled: open });
   if (!can('notifications.whatsapp.send')) return null;
@@ -316,10 +317,11 @@ export function WhatsAppButton({ customerId }: { customerId: string }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title={t('eng.sendWhatsApp')}>
           {result ? (result.sent ? <p className="text-success">{t('eng.sentOk')}</p> : <div className="flex flex-col gap-3"><Alert tone="warning">{t('eng.notConfigured')}</Alert>{result.manualLink && <Button asChild><a href={result.manualLink} target="_blank" rel="noopener noreferrer" data-testid="wa-manual-link">{t('eng.openWhatsApp')}</a></Button>}</div>) : (
-            <form className="flex flex-col gap-3" onSubmit={async (e) => { e.preventDefault(); setError(null); try { setResult(await api('/api/whatsapp/messages', { method: 'POST', body: { idempotencyKey: key, customerId, templateId: templateId || undefined, text: templateId ? undefined : text } })); } catch (err) { setError(err); } }}>
+            <form className="flex flex-col gap-3" onSubmit={async (e) => { e.preventDefault(); setError(null); setFallbackLink(null); try { setResult(await api('/api/whatsapp/messages', { method: 'POST', body: { idempotencyKey: key, customerId, templateId: templateId || undefined, text: templateId ? undefined : text } })); } catch (err) { setError(err); const link = err instanceof ApiClientError ? (err.details as { manualLink?: string } | undefined)?.manualLink : undefined; setFallbackLink(link ?? null); } }}>
               <Field id="wa-t" label={t('eng.templates')}><NativeSelect id="wa-t" value={templateId} onChange={(e) => setTemplateId(e.target.value)}><option value="">—</option>{templates.data?.items.filter((x) => x.isActive).map((x) => <option key={x.id} value={x.id}>{x.name} ({x.language})</option>)}</NativeSelect></Field>
               {!templateId && <Field id="wa-m" label={t('eng.message')}><Textarea id="wa-m" value={text} onChange={(e) => setText(e.target.value)} required /></Field>}
               {error !== null && <ErrorAlert error={error} />}
+              {error !== null && fallbackLink && <Button asChild variant="outline"><a href={fallbackLink} target="_blank" rel="noopener noreferrer" data-testid="wa-manual-link">{t('eng.openWhatsApp')}</a></Button>}
               <DialogFooter><Button type="submit">{t('common.confirm')}</Button></DialogFooter>
             </form>
           )}

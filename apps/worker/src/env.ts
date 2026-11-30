@@ -2,6 +2,7 @@ import type { Database } from '@dj/db';
 import type { Actor, RoleTier } from '@dj/shared';
 import type { FilesDeps } from './lib/files';
 import type { WhatsAppProvider } from './lib/whatsapp';
+import type { DeliveryMessage, RetryQueue } from './lib/whatsapp-delivery';
 
 /** Worker bindings. Secrets (DATABASE_URL) come from .dev.vars locally and Cloudflare secrets in production. */
 export interface Env {
@@ -19,8 +20,12 @@ export interface Env {
   /** WhatsApp Cloud API credentials (optional; integration shows as unconfigured without them). */
   WHATSAPP_TOKEN?: string;
   WHATSAPP_PHONE_NUMBER_ID?: string;
+  /** Retry queue for failed WhatsApp sends (Cloudflare Queues; DJ-AUDIT-0016). Optional: without it the scheduled job retries. */
+  WHATSAPP_QUEUE?: Queue<DeliveryMessage>;
   /** Encrypts TOTP secrets and signs MFA challenges. Required for two-step verification. */
   MFA_ENCRYPTION_KEY?: string;
+  /** Optional HTTPS webhook for error alerts (Slack/Discord/Teams/any). Secret; see lib/error-reporter.ts. */
+  ALERT_WEBHOOK_URL?: string;
 }
 
 export interface AuthUser {
@@ -51,6 +56,7 @@ export interface Vars {
   userAgent: string | null;
   files: FilesDeps | null;
   whatsapp: WhatsAppProvider | null;
+  whatsappQueue: RetryQueue | null;
   mfaKey: string | null;
   /** DJ-AUDIT-0015: production build without MFA secret → privileged (Owner/Manager) access is refused. */
   mfaFailClosed: boolean;

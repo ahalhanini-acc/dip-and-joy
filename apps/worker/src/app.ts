@@ -3,7 +3,9 @@ import { Hono } from 'hono';
 import type { AppEnv, Env } from './env';
 import type { FilesDeps } from './lib/files';
 import type { WhatsAppProvider } from './lib/whatsapp';
-import { ApiError, redact } from './lib/errors';
+import type { RetryQueue } from './lib/whatsapp-delivery';
+import { ApiError } from './lib/errors';
+import { newRef, reporterFor } from './lib/error-reporter';
 import { csrfGuard, requestMeta, securityHeaders } from './middleware/security';
 import { registerAuditRoutes } from './routes/audit';
 import { registerAuthRoutes } from './routes/auth';
@@ -34,6 +36,8 @@ export interface AppDeps {
   getFiles?: (env: Env) => FilesDeps | null;
   /** Messaging provider; null = unconfigured (never claims a message was sent). */
   getWhatsApp?: (env: Env) => WhatsAppProvider | null;
+  /** Retry queue for failed WhatsApp sends; null = the scheduled job retries instead. */
+  getWhatsAppQueue?: (env: Env) => RetryQueue | null;
   /** Server secret for two-step verification; null = MFA unavailable. */
   getMfaKey?: (env: Env) => string | null;
   /** True only for a production BUILD (compile-time, not APP_ENV). Missing MFA secret then fails closed. */
@@ -65,6 +69,7 @@ export function createApp(deps: AppDeps) {
     c.set('db', db);
     c.set('files', deps.getFiles?.(c.env) ?? null);
     c.set('whatsapp', deps.getWhatsApp?.(c.env) ?? null);
+    c.set('whatsappQueue', deps.getWhatsAppQueue?.(c.env) ?? null);
     c.set('mfaKey', deps.getMfaKey?.(c.env) ?? null);
     c.set('mfaFailClosed', !c.get('mfaKey') && (deps.isProductionBuild?.(c.env) ?? false));
     try {
@@ -108,9 +113,16 @@ export function createApp(deps: AppDeps) {
     if (apiErr) {
       return c.json({ error: { code: apiErr.code, ...(apiErr.details !== undefined ? { details: apiErr.details } : {}) } }, apiErr.status);
     }
-    // Log only a redacted message — never request bodies, passwords, tokens or connection strings.
-    console.error('Unhandled error:', redact(err instanceof Error ? `${err.name}: ${err.message}` : String(err)));
-    return c.json({ error: { code: 'INTERNAL_ERROR' } }, 500);
+    // Error monitoring: one scrubbed JSON log line (+ optional alert webhook). Never request bodies, passwords,
+    // tokens or connection strings. The client gets only a reference id to quote to support.
+    const ref = newRef();
+    const p = reporterFor(c.env ?? {}).report({ source: 'http', error: err, method: c.req.method, path: c.req.path, ref });
+    try {
+      c.executionCtx.waitUntil(p);
+    } catch {
+      void p;
+    }
+    return c.json({ error: { code: 'INTERNAL_ERROR', ref } }, 500);
   });
 
   return app;

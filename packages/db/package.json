@@ -20,7 +20,8 @@
     "drift": "tsx scripts/drift.ts",
     "rollback-last": "tsx scripts/migrate.ts rollback-last",
     "prod-cleanup": "tsx scripts/prod-cleanup.ts",
-    "sync-role": "tsx scripts/sync-role.ts"
+    "sync-role": "tsx scripts/sync-role.ts",
+    "restore-drill": "tsx scripts/restore-drill.ts"
   },
   "dependencies": {
     "@dj/shared": "*",

@@ -52,7 +52,7 @@ test.describe('§38 full lifecycle (browser)', () => {
 
     // 2–9. inquiry → customer → order → quotation → acceptance → deposit → scheduled
     const inquiry = ((await ok('GET', '/api/website/submissions')).items as { id: string; reference: string }[]).find((x) => x.reference === reference)!;
-    const customer = (await ok('POST', '/api/customers', { fullName: `Lifecycle ${run}`, phonePrimary: `077${run}` })).customer.id;
+    const customer = (await ok('POST', '/api/customers', { fullName: `Lifecycle ${run}`, phonePrimary: `077${run}`, whatsappConsent: true })).customer.id;
     await ok('PATCH', `/api/inquiries/${inquiry.id}`, { customerId: customer });
     const order = (await ok('POST', `/api/inquiries/${inquiry.id}/convert`, { guestCount: 20, event: { eventDate: day, plannedServiceStartAt: `${day}T16:00:00+03:00`, plannedServiceEndAt: `${day}T18:00:00+03:00` }, carts: [{ cartTypeId: cartType, cartUnitId: unit }] })).order;
     const detail = (await ok('GET', `/api/orders/${order.id}`)).order;

@@ -4,6 +4,7 @@ import { DEPLOY_ENV } from './build-env';
 import { r2Store } from './lib/files';
 import { runScheduledJobs } from './lib/jobs';
 import { cloudApiProvider } from './lib/whatsapp';
+import { handleDeliveryBatch } from './lib/whatsapp-delivery';
 import type { Env } from './env';
 
 /**
@@ -23,10 +24,13 @@ function targetDecision(env: Env) {
 
 const refused = () => new Response(JSON.stringify({ error: { code: 'DATABASE_TARGET_REFUSED' } }), { status: 503, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
+const whatsApp = (env: Env) => (env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID ? cloudApiProvider(env.WHATSAPP_TOKEN, env.WHATSAPP_PHONE_NUMBER_ID) : null);
+
 const app = createApp({
   // Only reachable after targetDecision() allowed this env (see fetch/scheduled below).
   getDb: (env: Env) => createNeonDatabase(env.DATABASE_URL),
-  getWhatsApp: (env: Env) => (env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_NUMBER_ID ? cloudApiProvider(env.WHATSAPP_TOKEN, env.WHATSAPP_PHONE_NUMBER_ID) : null),
+  getWhatsApp: whatsApp,
+  getWhatsAppQueue: (env: Env) => env.WHATSAPP_QUEUE ?? null,
   getMfaKey: (env: Env) => env.MFA_ENCRYPTION_KEY ?? null,
   isProductionBuild: () => DEPLOY_ENV === 'production',
   getFiles: (env: Env) => (env.SENSITIVE_FILES && env.FILE_SIGNING_KEY ? { store: r2Store(env.SENSITIVE_FILES), signingKey: env.FILE_SIGNING_KEY } : null),
@@ -46,6 +50,20 @@ export default {
     const d = await targetDecision(env);
     if (!d.ok) throw new Error(`DATABASE_TARGET_REFUSED: ${d.reason}`);
     const { db, close } = createNeonDatabase(env.DATABASE_URL);
-    ctx.waitUntil(runScheduledJobs(db).finally(close));
+    ctx.waitUntil(runScheduledJobs(db, new Date(), { whatsapp: whatsApp(env), queue: env.WHATSAPP_QUEUE ?? null }).finally(close));
+  },
+  /**
+   * WhatsApp retry queue and its dead-letter queue (DJ-AUDIT-0016). Same database guard as every request. An exception
+   * leaves the message to the queue's own retries; after max_retries it moves to the dead-letter queue.
+   */
+  queue: async (batch: MessageBatch, env: Env) => {
+    const d = await targetDecision(env);
+    if (!d.ok) throw new Error(`DATABASE_TARGET_REFUSED: ${d.reason}`);
+    const { db, close } = createNeonDatabase(env.DATABASE_URL);
+    try {
+      await handleDeliveryBatch(db, whatsApp(env), batch, { queue: env.WHATSAPP_QUEUE ?? null });
+    } finally {
+      await close();
+    }
   },
 } satisfies ExportedHandler<Env>;

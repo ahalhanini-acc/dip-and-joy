@@ -523,7 +523,12 @@
       "user.mfa_enabled": "Two-step verification enabled",
       "user.mfa_disabled": "Two-step verification disabled",
       "user.mfa_reset": "Two-step verification reset",
-      "report.exported": "Report exported"
+      "report.exported": "Report exported",
+      "customer.whatsapp_consent_granted": "WhatsApp consent recorded",
+      "customer.whatsapp_consent_withdrawn": "WhatsApp consent withdrawn",
+      "whatsapp.retry_scheduled": "WhatsApp retry scheduled",
+      "whatsapp.dead_lettered": "WhatsApp message failed permanently",
+      "whatsapp.cancelled_no_consent": "WhatsApp message cancelled (no consent)"
     }
   },
   "loginHistory": {
@@ -734,7 +739,10 @@
     "MFA_CODE_INVALID": "The verification code is wrong or expired.",
     "MFA_NOT_CONFIGURED": "Two-step verification isn't configured on the server.",
     "MFA_ALREADY_ENABLED": "Two-step verification is already enabled.",
-    "MFA_REQUIRED_FOR_ROLE": "Two-step verification is required for this role."
+    "MFA_REQUIRED_FOR_ROLE": "Two-step verification is required for this role.",
+    "WHATSAPP_CONSENT_REQUIRED": "The customer's WhatsApp consent isn't recorded. Record it on their profile first.",
+    "WHATSAPP_RETRY_SCHEDULED": "Not sent yet: the WhatsApp provider returned an error. It will be retried automatically; you can also send it manually now.",
+    "WHATSAPP_SEND_FAILED": "The WhatsApp message wasn't sent. You can send it manually."
   },
   "status": {
     "order": {
@@ -1913,7 +1921,10 @@
     "weekly": "Weekly",
     "monthly": "Monthly",
     "nextRun": "Next run",
-    "linkCreatedCopyManually": "Link created. Copy it from the field below."
+    "linkCreatedCopyManually": "Link created. Copy it from the field below.",
+    "deadLettered": "Failed permanently",
+    "nextAttempt": "Next attempt: {{time}}",
+    "attempts": "Attempts"
   },
   "notif": {
     "title": "Notifications",

@@ -6,12 +6,13 @@ import { eq } from 'drizzle-orm';
 import { createApp } from '../src/app';
 import { memoryStore } from '../src/lib/files';
 import type { WhatsAppProvider } from '../src/lib/whatsapp';
+import type { RetryQueue } from '../src/lib/whatsapp-delivery';
 
 export const PASSWORD = 'Test-password-123';
 export const MFA_KEY = 'test-only-mfa-key';
 const BASE = 'http://localhost';
 
-export async function setup(opts: { whatsapp?: WhatsAppProvider | null; production?: boolean } = {}) {
+export async function setup(opts: { whatsapp?: WhatsAppProvider | null; whatsappQueue?: RetryQueue | null; production?: boolean } = {}) {
   const t = await createTestDatabase();
   /**
    * Database round-trip counter (Step 2 performance work): every SQL statement the app sends is counted, and a
@@ -41,7 +42,7 @@ export async function setup(opts: { whatsapp?: WhatsAppProvider | null; producti
   const files = { store: memoryStore(), signingKey: 'test-only-signing-key' };
   /** Mutable so a test can simulate a deployment whose MFA secret is missing (DJ-AUDIT-0015). */
   const mfa = { key: MFA_KEY as string | null };
-  const app = createApp({ getDb: () => ({ db: t.db, close: async () => {} }), getFiles: () => files, getWhatsApp: () => opts.whatsapp ?? null, getMfaKey: () => mfa.key, isProductionBuild: () => opts.production ?? false });
+  const app = createApp({ getDb: () => ({ db: t.db, close: async () => {} }), getFiles: () => files, getWhatsApp: () => opts.whatsapp ?? null, getWhatsAppQueue: () => opts.whatsappQueue ?? null, getMfaKey: () => mfa.key, isProductionBuild: () => opts.production ?? false });
   /** TOTP secrets of test users with two-step verification (by e-mail). */
   const totpSecrets = new Map<string, string>();
   // One hash reused for every test user (PBKDF2 is intentionally slow).

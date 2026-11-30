@@ -523,7 +523,12 @@
       "user.mfa_enabled": "تفعيل التحقق بخطوتين",
       "user.mfa_disabled": "إيقاف التحقق بخطوتين",
       "user.mfa_reset": "إعادة تعيين التحقق بخطوتين",
-      "report.exported": "تصدير تقرير"
+      "report.exported": "تصدير تقرير",
+      "customer.whatsapp_consent_granted": "تسجيل موافقة واتساب",
+      "customer.whatsapp_consent_withdrawn": "سحب موافقة واتساب",
+      "whatsapp.retry_scheduled": "جدولة إعادة إرسال واتساب",
+      "whatsapp.dead_lettered": "فشل نهائي لرسالة واتساب",
+      "whatsapp.cancelled_no_consent": "إلغاء رسالة واتساب (لا موافقة)"
     }
   },
   "loginHistory": {
@@ -734,7 +739,10 @@
     "MFA_CODE_INVALID": "رمز التحقق غير صحيح أو منتهي.",
     "MFA_NOT_CONFIGURED": "التحقق بخطوتين غير مُعد على الخادم.",
     "MFA_ALREADY_ENABLED": "التحقق بخطوتين مفعّل مسبقاً.",
-    "MFA_REQUIRED_FOR_ROLE": "التحقق بخطوتين إلزامي لهذا الدور ولا يمكن إيقافه."
+    "MFA_REQUIRED_FOR_ROLE": "التحقق بخطوتين إلزامي لهذا الدور ولا يمكن إيقافه.",
+    "WHATSAPP_CONSENT_REQUIRED": "لم تُسجَّل موافقة العميل على رسائل واتساب. سجّل موافقته في ملفه أولاً.",
+    "WHATSAPP_RETRY_SCHEDULED": "لم تُرسل الرسالة الآن بسبب خطأ لدى مزود واتساب. ستُعاد المحاولة تلقائياً، ويمكنك إرسالها يدوياً الآن.",
+    "WHATSAPP_SEND_FAILED": "لم تُرسل رسالة واتساب. يمكنك إرسالها يدوياً."
   },
   "status": {
     "order": {
@@ -1913,7 +1921,10 @@
     "weekly": "أسبوعياً",
     "monthly": "شهرياً",
     "nextRun": "التشغيل القادم",
-    "linkCreatedCopyManually": "تم إنشاء الرابط. انسخه من الحقل أدناه."
+    "linkCreatedCopyManually": "تم إنشاء الرابط. انسخه من الحقل أدناه.",
+    "deadLettered": "فشلت نهائياً",
+    "nextAttempt": "المحاولة التالية: {{time}}",
+    "attempts": "المحاولات"
   },
   "notif": {
     "title": "الإشعارات",

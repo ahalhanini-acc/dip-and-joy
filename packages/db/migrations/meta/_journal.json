@@ -71,6 +71,13 @@
       "when": 1795865673935,
       "tag": "0009_invoice_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796076963663,
+      "tag": "0010_supply_rules",
+      "breakpoints": true
     }
   ]
 }

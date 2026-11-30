@@ -109,7 +109,8 @@
     "publicSite": "الموقع العام",
     "reports": "التقارير الإدارية",
     "logoutFailed": "تعذّر تسجيل الخروج، وما زالت الجلسة مفتوحة. حاول مرة أخرى.",
-    "languageNotSaved": "تم تغيير اللغة على هذا الجهاز فقط؛ تعذّر حفظها في ملفك."
+    "languageNotSaved": "تم تغيير اللغة على هذا الجهاز فقط؛ تعذّر حفظها في ملفك.",
+    "supplyRules": "قواعد المستلزمات"
   },
   "connection": {
     "online": "متصل",
@@ -528,7 +529,15 @@
       "customer.whatsapp_consent_withdrawn": "سحب موافقة واتساب",
       "whatsapp.retry_scheduled": "جدولة إعادة إرسال واتساب",
       "whatsapp.dead_lettered": "فشل نهائي لرسالة واتساب",
-      "whatsapp.cancelled_no_consent": "إلغاء رسالة واتساب (لا موافقة)"
+      "whatsapp.cancelled_no_consent": "إلغاء رسالة واتساب (لا موافقة)",
+      "supply_rule.created": "إنشاء قاعدة مستلزمات",
+      "supply_rule.updated": "تعديل قاعدة مستلزمات",
+      "supply_rule.deleted": "حذف قاعدة مستلزمات",
+      "event.supplies_checklist_created": "إضافة المستلزمات لقائمة التحقق",
+      "event.supplies_checklist_refreshed": "تحديث قائمة المستلزمات",
+      "whatsapp.resend_requested": "طلب إعادة إرسال رسالة واتساب",
+      "whatsapp.auto_reminder_queued": "تذكير تلقائي قبل المناسبة",
+      "whatsapp.auto_feedback_queued": "طلب تقييم تلقائي"
     }
   },
   "loginHistory": {
@@ -599,12 +608,20 @@
       "engagement.feedback_link_days": "صلاحية رابط التقييم (أيام)",
       "engagement.public_quote_requests_per_hour": "حد طلبات الموقع لكل عنوان بالساعة",
       "engagement.reminder_hours_before_event": "التذكير قبل المناسبة (ساعات)",
-      "security.mfa_required_for_managers": "التحقق بخطوتين إلزامي للمالك والمديرين"
+      "security.mfa_required_for_managers": "التحقق بخطوتين إلزامي للمالك والمديرين",
+      "engagement.auto_reminder_enabled": "تذكير تلقائي للعميل قبل المناسبة بيوم (واتساب)",
+      "engagement.auto_reminder_text": "نص رسالة التذكير ({{customer_name}} {{event_date}} {{event_time}})",
+      "engagement.auto_feedback_enabled": "طلب تقييم تلقائي بعد المناسبة (واتساب)",
+      "engagement.auto_feedback_hours_after": "إرسال طلب التقييم بعد انتهاء المناسبة بـ (ساعات)",
+      "engagement.auto_feedback_text": "نص رسالة طلب التقييم (يجب أن يحتوي {{feedback_link}})",
+      "engagement.auto_messages_send_hour": "أبكر ساعة لإرسال الرسائل التلقائية (توقيت عمّان)",
+      "engagement.public_app_url": "رابط التطبيق العام (لروابط التقييم)، مثال https://app.example.com"
     },
     "readOnly": "ثابت في النظام",
     "saveTitle": "حفظ الإعدادات",
     "saved": "تم حفظ الإعدادات.",
-    "noPermission": "لديك صلاحية العرض فقط."
+    "noPermission": "لديك صلاحية العرض فقط.",
+    "needsPermission": "تحتاج صلاحية إضافية لتعديل هذا الإعداد."
   },
   "account": {
     "title": "حسابي",
@@ -741,6 +758,12 @@
     "MFA_ALREADY_ENABLED": "التحقق بخطوتين مفعّل مسبقاً.",
     "MFA_REQUIRED_FOR_ROLE": "التحقق بخطوتين إلزامي لهذا الدور ولا يمكن إيقافه.",
     "WHATSAPP_CONSENT_REQUIRED": "لم تُسجَّل موافقة العميل على رسائل واتساب. سجّل موافقته في ملفه أولاً.",
+    "GUEST_COUNT_REQUIRED": "أدخل عدد الضيوف في الطلب أولاً.",
+    "NO_SUPPLY_RULES": "لا توجد قواعد مستلزمات مفعّلة لهذه المناسبة. أضفها من صفحة قواعد المستلزمات.",
+    "SUPPLIES_CHECKLIST_STARTED": "بدأ الفريق بتعبئة قائمة المستلزمات، لذلك لا يمكن استبدالها.",
+    "DELIVERY_NOT_DEAD_LETTERED": "يمكن إعادة إرسال الرسائل التي توقفت محاولاتها فقط.",
+    "ALREADY_RESENT": "أُعيد إرسال هذه الرسالة مسبقاً وما زالت قيد الإرسال أو أُرسلت.",
+    "WHATSAPP_NOT_CONFIGURED": "واتساب غير مُعدّ بعد، لذلك لا يمكن الإرسال الآن.",
     "WHATSAPP_RETRY_SCHEDULED": "لم تُرسل الرسالة الآن بسبب خطأ لدى مزود واتساب. ستُعاد المحاولة تلقائياً، ويمكنك إرسالها يدوياً الآن.",
     "WHATSAPP_SEND_FAILED": "لم تُرسل رسالة واتساب. يمكنك إرسالها يدوياً."
   },
@@ -1034,7 +1057,10 @@
     "events": "المناسبات",
     "blocks": "الحجوزات والصيانة",
     "noItems": "لا شيء في هذا اليوم.",
-    "more": "+{{n}} أخرى"
+    "more": "+{{n}} أخرى",
+    "freeCarts": "متاح {{free}} من {{total}}",
+    "availability": "توفر العربات",
+    "fullyBooked": "محجوزة بالكامل"
   },
   "carts": {
     "title": "العربات",
@@ -1924,7 +1950,12 @@
     "linkCreatedCopyManually": "تم إنشاء الرابط. انسخه من الحقل أدناه.",
     "deadLettered": "فشلت نهائياً",
     "nextAttempt": "المحاولة التالية: {{time}}",
-    "attempts": "المحاولات"
+    "attempts": "المحاولات",
+    "resend": "إعادة الإرسال",
+    "resendTitle": "إعادة إرسال رسالة واتساب",
+    "resendBody": "سيتم إرسال نفس الرسالة مرة أخرى إلى {{name}} بعد التأكد من موافقته الحالية على واتساب.",
+    "resendSent": "أُعيد إرسال الرسالة.",
+    "resendQueued": "لم تُرسل الآن، وستتم إعادة المحاولة تلقائياً."
   },
   "notif": {
     "title": "الإشعارات",
@@ -2059,5 +2090,36 @@
     "qr": "رمز QR",
     "pendingAccountant": "بانتظار تحديده من المحاسب",
     "notConnected": "غير مربوط بعد"
+  },
+  "supplies": {
+    "title": "المستلزمات",
+    "forGuests": "لـ {{n}} ضيف",
+    "print": "طباعة",
+    "addToChecklist": "إضافة لقائمة التحقق",
+    "refreshChecklist": "تحديث قائمة التحقق",
+    "noGuestCount": "أدخل عدد الضيوف في الطلب لحساب المستلزمات.",
+    "noRulesYet": "لا توجد قواعد مستلزمات بعد.",
+    "rulesTitle": "قواعد المستلزمات",
+    "rulesSubtitle": "كم نحتاج من كل غرض حسب عدد الضيوف. تُحسب القائمة لكل مناسبة تلقائياً.",
+    "newRule": "قاعدة جديدة",
+    "editRule": "تعديل القاعدة",
+    "deleteRule": "حذف القاعدة",
+    "noRules": "لا توجد قواعد بعد. أضف أول قاعدة، مثلاً كاسة لكل ضيف.",
+    "item": "الغرض",
+    "rule": "القاعدة",
+    "extra": "زيادة احتياط",
+    "minimum": "الحد الأدنى",
+    "inactive": "غير مفعّلة",
+    "ruleText": "{{qty}} {{unit}} لكل {{guests}} ضيف",
+    "example": "مثال: {{qty}} {{unit}} لكل {{guests}} ضيف، وتُقرّب النتيجة للأعلى.",
+    "nameAr": "الاسم بالعربية",
+    "nameEn": "الاسم بالإنجليزية",
+    "unitAr": "الوحدة بالعربية",
+    "unitEn": "الوحدة بالإنجليزية",
+    "quantity": "الكمية",
+    "perGuests": "لكل كم ضيف",
+    "extraPercent": "زيادة احتياط (%)",
+    "sortOrder": "الترتيب",
+    "active": "مفعّلة"
   }
 }

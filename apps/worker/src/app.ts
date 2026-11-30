@@ -9,6 +9,7 @@ import { csrfGuard, requestMeta, securityHeaders } from './middleware/security';
 import { registerAuditRoutes } from './routes/audit';
 import { registerAuthRoutes } from './routes/auth';
 import { registerCrmRoutes } from './routes/crm';
+import { registerDailyOpsRoutes } from './routes/daily-ops';
 import { registerOrderRoutes } from './routes/orders';
 import { registerCatalogRoutes } from './routes/catalog';
 import { registerQuotationRoutes } from './routes/quotations';
@@ -91,6 +92,7 @@ export function createApp(deps: AppDeps) {
   registerSettingsRoutes(app);
   registerCrmRoutes(app);
   registerOrderRoutes(app);
+  registerDailyOpsRoutes(app);
   registerCatalogRoutes(app);
   registerQuotationRoutes(app);
   registerPurchasingRoutes(app);

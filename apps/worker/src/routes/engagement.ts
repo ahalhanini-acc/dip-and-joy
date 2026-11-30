@@ -191,7 +191,7 @@ export function registerEngagementRoutes(app: Hono<AppEnv>) {
   });
   route(app, 'GET', '/api/notification-deliveries', perm('notifications.delivery_logs.view'), async (c) => {
     const rows = await c.get('db').select({ d: notificationDeliveries, customer: customers.fullName }).from(notificationDeliveries).leftJoin(customers, eq(customers.id, notificationDeliveries.customerId)).orderBy(desc(notificationDeliveries.createdAt)).limit(200);
-    return c.json({ items: rows.map((r) => ({ ...r.d, recipient: maskPhone(r.d.recipient), customerName: r.customer })) });
+    return c.json({ items: rows.map((r) => ({ ...r.d, recipient: maskPhone(r.d.recipient), customerName: r.customer, deadLettered: r.d.channel === 'whatsapp' && r.d.status === 'failed' && r.d.nextAttemptAt === null, resendOf: ((r.d.payload as { resendOf?: string } | null)?.resendOf) ?? null })) });
   });
 
   // ───────────── Recurring tasks & scheduled jobs ─────────────

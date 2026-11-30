@@ -1,8 +1,18 @@
 # PROJECT_STATUS — DIP & JOY
 
-_Last updated: 2026-11-28 · **Audit repairs in progress (see below); the Phase 1–10 history follows**_
+_Last updated: 2026-12-01 · **Protection + daily operations (below); audit repairs and the Phase 1–10 history follow**_
 
 Legend: ✅ implemented & tested · ⏳ pending · ⛔ externally blocked · 📋 later phase
+
+## Protection & daily operations (2026-12-01)
+
+| Group | Branch / PR | What | Status |
+|---|---|---|---|
+| Batch G | `fix/batch-g` · PR #10 | WhatsApp consent/retries, A4 print, Amman-day and running-balance tests | CI green; waits for merge |
+| A — Protection | `feat/protection` · PR #11 | CI E2E job (skips cleanly without the Neon key), `dj.error` error monitoring + optional alert webhook, restore drill (`db:restore-drill`, self-check ✓ on DEV), staging env tested (not deployed) | ✅ tests; PR open |
+| B — Daily ops | `feat/daily-ops` · PR #12 | Calendar cart availability per day; supplies from guest count (migration **0010_supply_rules**, applied to **DEV** only) + checklist; WhatsApp "send again" for dead-lettered messages; automatic day-before reminder + feedback request (OFF by default, consent only). Catalog v11: 184 keys (+6) | ✅ tests; PR open |
+| Waits for the owner | — | Merge PRs #10 → #11 → #12; Neon API key (CI E2E + full restore drill); migration 0010 on production (owner-run, after approval); WhatsApp provider secrets; switch on automatic messages and set the public app address | ⛔ |
+| Skipped (needs the accountant) | — | tax/JoFotara, payroll, credit notes, landed cost | ⛔ |
 
 ## Audit repair status (2026-11-28)
 

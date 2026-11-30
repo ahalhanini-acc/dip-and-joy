@@ -2,7 +2,7 @@
 
 # Role & permission matrix
 
-Catalog version **10** · **178** keys · current phase **10** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
+Catalog version **11** · **184** keys · current phase **10** (keys of later phases are catalogued and assignable, but guard nothing until their module ships).
 
 These are the **default templates** seeded on first install. After that, role permissions live in the database and are edited in *Roles & permissions*; per-user grant/deny overrides are also supported. Every change is audited.
 
@@ -11,13 +11,13 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | Role | Tier | Wildcard | Keys |
 |---|---|---|---|
 | Owner / Super Admin — المالك / المدير الأعلى | owner | yes | all (implicit) |
-| General Manager — المدير العام | manager | no | 176 |
-| Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 39 |
-| Operations Manager — مدير العمليات | manager | no | 67 |
-| Warehouse Keeper — أمين المستودع | staff | no | 23 |
+| General Manager — المدير العام | manager | no | 182 |
+| Sales & Customer Service — المبيعات وخدمة العملاء | staff | no | 41 |
+| Operations Manager — مدير العمليات | manager | no | 71 |
+| Warehouse Keeper — أمين المستودع | staff | no | 24 |
 | Accountant — المحاسب | staff | no | 58 |
 | HR Officer — مسؤول الموارد البشرية | staff | no | 20 |
-| Event Supervisor — مشرف المناسبة | staff | no | 17 |
+| Event Supervisor — مشرف المناسبة | staff | no | 19 |
 | Event Employee — موظف مناسبات | staff | no | 7 |
 | Driver — السائق | staff | no | 8 |
 
@@ -117,6 +117,7 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `reservations.view` | View reservations / عرض الحجوزات | 2 | ★ | ✅ | ✅ | ✅ |  |  |  |  |  |  |
 | `reservations.create` | Create reservations and holds / إنشاء حجوزات وحجوزات مؤقتة | 2 | ★ | ✅ | ✅ | ✅ |  |  |  |  |  |  |
 | `reservations.release` | Release / cancel reservations / إلغاء وتحرير الحجوزات | 2 | ★ | ✅ |  | ✅ |  |  |  |  |  |  |
+| `calendar.availability.view` | View cart availability in the calendar / عرض توفر العربات في التقويم | 10 | ★ | ✅ | ✅ | ✅ | ✅ |  |  | ✅ |  |  |
 
 ## Orders & events — الطلبات والمناسبات
 
@@ -225,6 +226,9 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `events.execution.record` | Record event execution / تسجيل أوقات وأحداث التنفيذ | 5 | ★ | ✅ |  | ✅ |  |  |  | ✅ |  |  |
 | `events.reconcile` | Perform event reconciliation / إجراء تسوية المناسبة | 5 | ★ | ✅ |  | ✅ |  |  |  |  |  |  |
 | `events.approve` | Manager approval of reconciliation / اعتماد المدير للتسوية والإغلاق | 5 | ★ | ✅ |  | ✅ |  |  |  |  |  |  |
+| `events.supplies.view` | View an event supplies list / عرض قائمة مستلزمات المناسبة | 10 | ★ | ✅ |  | ✅ |  |  |  | ✅ |  |  |
+| `events.supplies.generate` | Add supplies to the event checklist / إضافة المستلزمات إلى قائمة تحقق المناسبة | 10 | ★ | ✅ |  | ✅ |  |  |  |  |  |  |
+| `events.supplies.rules.manage` | Manage supplies calculation rules / إدارة قواعد حساب المستلزمات | 10 | ★ | ✅ |  | ✅ |  |  |  |  |  |  |
 
 ## Checklists — قوائم التحقق
 
@@ -378,6 +382,8 @@ Legend: ✅ granted · ★ implicit (Owner wildcard) · blank = not granted · �
 | `notifications.whatsapp.send` | Send WhatsApp messages / إرسال رسائل واتساب | 8 | ★ | ✅ | ✅ |  |  |  |  |  |  |  |
 | `system.jobs.run` 🔒 | Run scheduled jobs manually / تشغيل المهام المجدولة يدوياً | 8 | ★ | ✅ |  |  |  |  |  |  |  |  |
 | `notifications.delivery_logs.view` | View notification delivery logs / عرض سجل إرسال الإشعارات | 8 | ★ | ✅ |  |  |  |  |  |  |  |  |
+| `notifications.whatsapp.resend` | Send failed WhatsApp messages again / إعادة إرسال رسائل واتساب المتعثرة | 10 | ★ | ✅ | ✅ |  |  |  |  |  |  |  |
+| `notifications.auto_messages.configure` 🔒 | Configure automatic customer messages / إعداد الرسائل التلقائية للعملاء | 10 | ★ | ✅ |  |  |  |  |  |  |  |  |
 
 ## Reports — التقارير
 

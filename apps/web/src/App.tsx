@@ -61,6 +61,7 @@ const InvoiceDetailPage = lazy(() => import('@/pages/finance/InvoicesPage').then
 const InvoicesPage = lazy(() => import('@/pages/finance/InvoicesPage').then((m) => ({ default: m.InvoicesPage })));
 const PaymentsPage = lazy(() => import('@/pages/finance/PaymentsPage').then((m) => ({ default: m.PaymentsPage })));
 const ReceivablesPage = lazy(() => import('@/pages/finance/ReceivablesPage').then((m) => ({ default: m.ReceivablesPage })));
+const SupplyRulesPage = lazy(() => import('@/pages/events/SupplyRulesPage').then((m) => ({ default: m.SupplyRulesPage })));
 const ChecklistTemplatesPage = lazy(() => import('@/pages/events/ChecklistTemplatesPage').then((m) => ({ default: m.ChecklistTemplatesPage })));
 const EventDetailPage = lazy(() => import('@/pages/events/EventsPage').then((m) => ({ default: m.EventDetailPage })));
 const EventsPage = lazy(() => import('@/pages/events/EventsPage').then((m) => ({ default: m.EventsPage })));
@@ -215,6 +216,7 @@ const router = createBrowserRouter([
       { path: 'events', handle: { crumb: 'nav.events' }, element: <Guard permission="events.view"><EventsPage /></Guard> },
       { path: 'events/:id', handle: { crumb: 'nav.events' }, element: <Guard permission="events.view"><EventDetailPage /></Guard> },
       { path: 'checklist-templates', handle: { crumb: 'nav.checklists' }, element: <Guard permission="checklists.templates.manage"><ChecklistTemplatesPage /></Guard> },
+      { path: 'supply-rules', handle: { crumb: 'nav.supplyRules' }, element: <Guard permission="events.supplies.rules.manage"><SupplyRulesPage /></Guard> },
       { path: 'website', handle: { crumb: 'nav.website' }, element: <Guard permission="website.content.manage|website.submissions.view"><WebsiteAdminPage /></Guard> },
       { path: 'feedback', handle: { crumb: 'nav.feedback' }, element: <Guard permission="feedback.view|complaints.view"><FeedbackAdminPage /></Guard> },
       { path: 'messaging', handle: { crumb: 'nav.messaging' }, element: <Guard permission="notifications.whatsapp.send|notifications.delivery_logs.view|system.jobs.run"><MessagingPage /></Guard> },

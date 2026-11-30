@@ -10,10 +10,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorAlert, Skeleton } from '@/components/ui/feedback';
 import { PageHeader } from '@/components/ui/page-header';
 import { api, qs } from '@/lib/api';
-import { useFormat } from '@/lib/format';
+import { useAuth } from '@/lib/auth';
+import { useFormat, useLocalized } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 interface CalEvent { orderId: string; reference: string; status: string; customerName: string; venueName: string | null; city: string | null; start: string; end: string; eventDate: string }
+interface Avail { cartTypes: { id: string; nameAr: string; nameEn: string }[]; days: Record<string, Record<string, { total: number; booked: number; free: number }>> }
 interface CalRes { id: string; status: string; purpose: string; startsAt: string; endsAt: string; resourceLabel: string | null; orderId: string | null }
 
 /** Week starts on Saturday (common in Jordan) — see DECISIONS-FOR-REVIEW. */
@@ -43,6 +45,18 @@ export function CalendarPage() {
   const from = zonedLocalToIso(`${grid[0]}T00:00`, timeZone);
   const to = zonedLocalToIso(`${addDays(grid[41]!, 1)}T00:00`, timeZone);
   const q = useQuery({ queryKey: ['calendar', from, to], queryFn: () => api<{ events: CalEvent[]; reservations: CalRes[] }>(`/api/calendar${qs({ from, to })}`) });
+  const { can } = useAuth();
+  const localized = useLocalized();
+  const showAvail = can('calendar.availability.view');
+  const avail = useQuery({ queryKey: ['calendar-availability', from, to], queryFn: () => api<Avail>(`/api/calendar/cart-availability${qs({ from, to })}`), enabled: showAvail });
+  /** Free units that day across all cart types, and whether any type is fully booked. */
+  const freeOn = (d: string) => {
+    const row = avail.data?.days[d];
+    if (!row) return null;
+    const vals = Object.values(row);
+    if (!vals.length) return null;
+    return { free: vals.reduce((n, v) => n + v.free, 0), total: vals.reduce((n, v) => n + v.total, 0), anyFull: vals.some((v) => v.free === 0) };
+  };
 
   const byDay = useMemo(() => {
     const map = new Map<string, { events: CalEvent[]; blocks: CalRes[] }>();
@@ -99,10 +113,38 @@ export function CalendarPage() {
                   {info?.events.slice(0, 2).map((e) => <span key={e.orderId} className="truncate rounded bg-rose/70 px-1 text-[11px] text-berry-dark">{time(e.start)} {e.customerName}</span>)}
                   {info && info.events.length > 2 && <span className="text-[11px] text-muted-foreground">{t('calendar.more', { n: info.events.length - 2 })}</span>}
                   {info?.blocks.some((b) => b.purpose !== 'event') && <span className="truncate rounded bg-warning-soft px-1 text-[11px] text-wood-dark">{t('purpose.maintenance')}</span>}
+                  {(() => {
+                    const a = freeOn(d);
+                    if (!a) return null;
+                    return (
+                      <span data-testid="cart-availability" className={cn('mt-auto truncate rounded px-1 text-[11px] tabular-nums', a.free === 0 ? 'bg-danger-soft text-danger' : a.anyFull ? 'bg-warning-soft text-wood-dark' : 'bg-pistachio/30 text-ink')}>
+                        {t('calendar.freeCarts', { free: a.free, total: a.total })}
+                      </span>
+                    );
+                  })()}
                 </button>
               );
             })}
           </div>
+        </Card>
+      )}
+      {showAvail && !!avail.data?.cartTypes.length && (
+        <Card>
+          <CardHeader><CardTitle>{t('calendar.availability')} · <span className="ltr-data">{selected}</span></CardTitle></CardHeader>
+          <CardContent>
+            <ul className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              {avail.data.cartTypes.map((ct) => {
+                const v = avail.data.days[selected]?.[ct.id];
+                if (!v) return null;
+                return (
+                  <li key={ct.id} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
+                    <span className="font-medium">{localized(ct)}</span>
+                    <span className={cn('tabular-nums', v.free === 0 ? 'font-semibold text-danger' : 'text-muted-foreground')}>{v.free === 0 ? t('calendar.fullyBooked') : t('calendar.freeCarts', { free: v.free, total: v.total })}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
         </Card>
       )}
       <div className="grid gap-6 lg:grid-cols-2">

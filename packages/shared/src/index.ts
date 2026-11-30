@@ -20,3 +20,4 @@ export * from './api/phase7-schemas';
 export * from './api/phase8-schemas';
 export * from './tasks/recurrence';
 export * from './crypto/totp';
+export * from './operations/daily-ops';

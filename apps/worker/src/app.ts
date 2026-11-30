@@ -3,11 +3,13 @@ import { Hono } from 'hono';
 import type { AppEnv, Env } from './env';
 import type { FilesDeps } from './lib/files';
 import type { WhatsAppProvider } from './lib/whatsapp';
+import type { RetryQueue } from './lib/whatsapp-delivery';
 import { ApiError, redact } from './lib/errors';
 import { csrfGuard, requestMeta, securityHeaders } from './middleware/security';
 import { registerAuditRoutes } from './routes/audit';
 import { registerAuthRoutes } from './routes/auth';
 import { registerCrmRoutes } from './routes/crm';
+import { registerDailyOpsRoutes } from './routes/daily-ops';
 import { registerOrderRoutes } from './routes/orders';
 import { registerCatalogRoutes } from './routes/catalog';
 import { registerQuotationRoutes } from './routes/quotations';
@@ -34,6 +36,8 @@ export interface AppDeps {
   getFiles?: (env: Env) => FilesDeps | null;
   /** Messaging provider; null = unconfigured (never claims a message was sent). */
   getWhatsApp?: (env: Env) => WhatsAppProvider | null;
+  /** Retry queue for failed WhatsApp sends; null = the scheduled job retries instead. */
+  getWhatsAppQueue?: (env: Env) => RetryQueue | null;
   /** Server secret for two-step verification; null = MFA unavailable. */
   getMfaKey?: (env: Env) => string | null;
   /** True only for a production BUILD (compile-time, not APP_ENV). Missing MFA secret then fails closed. */
@@ -65,6 +69,7 @@ export function createApp(deps: AppDeps) {
     c.set('db', db);
     c.set('files', deps.getFiles?.(c.env) ?? null);
     c.set('whatsapp', deps.getWhatsApp?.(c.env) ?? null);
+    c.set('whatsappQueue', deps.getWhatsAppQueue?.(c.env) ?? null);
     c.set('mfaKey', deps.getMfaKey?.(c.env) ?? null);
     c.set('mfaFailClosed', !c.get('mfaKey') && (deps.isProductionBuild?.(c.env) ?? false));
     try {
@@ -87,6 +92,7 @@ export function createApp(deps: AppDeps) {
   registerSettingsRoutes(app);
   registerCrmRoutes(app);
   registerOrderRoutes(app);
+  registerDailyOpsRoutes(app);
   registerCatalogRoutes(app);
   registerQuotationRoutes(app);
   registerPurchasingRoutes(app);

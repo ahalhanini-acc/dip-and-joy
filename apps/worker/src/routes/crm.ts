@@ -225,6 +225,8 @@ export function registerCrmRoutes(app: Hono<AppEnv>) {
         })
         .returning();
       await audit(c, { action: 'customer.created', entityType: 'customer', entityId: cu!.id, after: { code, fullName: cu!.fullName }, metadata: dupes.length ? { duplicateOverride: dupes.map((d) => d.code) } : undefined }, tx);
+      // DJ-AUDIT-0016: who recorded the customer's WhatsApp consent, and when.
+      if (cu!.whatsappConsent) await audit(c, { action: 'customer.whatsapp_consent_granted', entityType: 'customer', entityId: cu!.id, metadata: { at: cu!.whatsappConsentAt } }, tx);
       return cu!;
     });
     return c.json({ customer: customerDto(created, c.get('auth').actor), duplicates: dupes }, 201);
@@ -247,6 +249,7 @@ export function registerCrmRoutes(app: Hono<AppEnv>) {
       const [u] = await tx.update(customers).set(patch).where(eq(customers.id, cu.id)).returning();
       const changed = Object.keys(input).filter((k) => JSON.stringify((cu as Record<string, unknown>)[k] ?? null) !== JSON.stringify((u as Record<string, unknown>)[k] ?? null));
       await audit(c, { action: 'customer.updated', entityType: 'customer', entityId: cu.id, metadata: { changed } }, tx);
+      if (u!.whatsappConsent !== cu.whatsappConsent) await audit(c, { action: u!.whatsappConsent ? 'customer.whatsapp_consent_granted' : 'customer.whatsapp_consent_withdrawn', entityType: 'customer', entityId: cu.id, metadata: { at: u!.whatsappConsentAt ?? new Date() } }, tx);
       return u!;
     });
     return c.json({ customer: customerDto(updated, c.get('auth').actor) });

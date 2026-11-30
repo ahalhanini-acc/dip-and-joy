@@ -3,6 +3,7 @@
  * receipts). Every money figure is checked against an independent source: the financial reports for the dashboard,
  * the receivable / payable subledgers for statements, and the payment itself for receipts.
  */
+import { businessDate } from '@dj/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { setup, type Harness } from './helpers';
 
@@ -18,7 +19,8 @@ let supplierId: string;
 let cash: string;
 let n = 0;
 const key = () => `stmt-${Date.now()}-${n++}`;
-const today = new Date().toISOString().slice(0, 10);
+// The business day in Asia/Amman (what the server books on) — not the UTC date, which differs from 00:00 to 03:00.
+const today = businessDate(new Date());
 let paymentId: string;
 let invoiceA: { id: string; number: string };
 let invoiceB: { id: string; number: string };
@@ -83,7 +85,7 @@ describe('customer statement (DJ-AUDIT-0018)', () => {
   });
 
   it('a date range gives an opening balance and only the movements inside it', async () => {
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const tomorrow = new Date(Date.parse(`${today}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
     const s = (await acct.call('GET', `/api/customers/${customerId}/statement?from=${tomorrow}`)).json.statement;
     expect(s.opening).toBe('50.000');
     expect(s.lines).toEqual([]);

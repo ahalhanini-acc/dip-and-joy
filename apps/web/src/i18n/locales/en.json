@@ -109,7 +109,8 @@
     "publicSite": "Public website",
     "reports": "Management reports",
     "logoutFailed": "Could not log out — your session is still open. Try again.",
-    "languageNotSaved": "Language changed on this device only; it could not be saved to your profile."
+    "languageNotSaved": "Language changed on this device only; it could not be saved to your profile.",
+    "supplyRules": "Supplies rules"
   },
   "connection": {
     "online": "Online",
@@ -523,7 +524,20 @@
       "user.mfa_enabled": "Two-step verification enabled",
       "user.mfa_disabled": "Two-step verification disabled",
       "user.mfa_reset": "Two-step verification reset",
-      "report.exported": "Report exported"
+      "report.exported": "Report exported",
+      "customer.whatsapp_consent_granted": "WhatsApp consent recorded",
+      "customer.whatsapp_consent_withdrawn": "WhatsApp consent withdrawn",
+      "whatsapp.retry_scheduled": "WhatsApp retry scheduled",
+      "whatsapp.dead_lettered": "WhatsApp message failed permanently",
+      "whatsapp.cancelled_no_consent": "WhatsApp message cancelled (no consent)",
+      "supply_rule.created": "Supplies rule created",
+      "supply_rule.updated": "Supplies rule updated",
+      "supply_rule.deleted": "Supplies rule deleted",
+      "event.supplies_checklist_created": "Supplies added to checklist",
+      "event.supplies_checklist_refreshed": "Supplies checklist refreshed",
+      "whatsapp.resend_requested": "WhatsApp message sent again",
+      "whatsapp.auto_reminder_queued": "Automatic day-before reminder",
+      "whatsapp.auto_feedback_queued": "Automatic feedback request"
     }
   },
   "loginHistory": {
@@ -594,12 +608,20 @@
       "engagement.feedback_link_days": "Feedback link valid for (days)",
       "engagement.public_quote_requests_per_hour": "Website requests per IP per hour",
       "engagement.reminder_hours_before_event": "Event reminder (hours before)",
-      "security.mfa_required_for_managers": "Require two-step verification for Owner and Managers"
+      "security.mfa_required_for_managers": "Require two-step verification for Owner and Managers",
+      "engagement.auto_reminder_enabled": "Automatic customer reminder the day before (WhatsApp)",
+      "engagement.auto_reminder_text": "Reminder text ({{customer_name}} {{event_date}} {{event_time}})",
+      "engagement.auto_feedback_enabled": "Automatic feedback request after the event (WhatsApp)",
+      "engagement.auto_feedback_hours_after": "Send the feedback request this many hours after the event ends",
+      "engagement.auto_feedback_text": "Feedback request text (must contain {{feedback_link}})",
+      "engagement.auto_messages_send_hour": "Earliest hour for automatic messages (Amman time)",
+      "engagement.public_app_url": "Public app address (for feedback links), e.g. https://app.example.com"
     },
     "readOnly": "Fixed by the system",
     "saveTitle": "Save settings",
     "saved": "Settings saved.",
-    "noPermission": "You have view-only access."
+    "noPermission": "You have view-only access.",
+    "needsPermission": "You need an extra permission to change this setting."
   },
   "account": {
     "title": "My account",
@@ -734,7 +756,16 @@
     "MFA_CODE_INVALID": "The verification code is wrong or expired.",
     "MFA_NOT_CONFIGURED": "Two-step verification isn't configured on the server.",
     "MFA_ALREADY_ENABLED": "Two-step verification is already enabled.",
-    "MFA_REQUIRED_FOR_ROLE": "Two-step verification is required for this role."
+    "MFA_REQUIRED_FOR_ROLE": "Two-step verification is required for this role.",
+    "WHATSAPP_CONSENT_REQUIRED": "The customer's WhatsApp consent isn't recorded. Record it on their profile first.",
+    "GUEST_COUNT_REQUIRED": "Enter the guest count on the order first.",
+    "NO_SUPPLY_RULES": "No active supplies rules apply to this event. Add them on the supplies rules page.",
+    "SUPPLIES_CHECKLIST_STARTED": "The team has started ticking the supplies checklist, so it can no longer be replaced.",
+    "DELIVERY_NOT_DEAD_LETTERED": "Only messages whose retries have stopped can be sent again.",
+    "ALREADY_RESENT": "This message was already sent again and is still sending or was sent.",
+    "WHATSAPP_NOT_CONFIGURED": "WhatsApp is not set up yet, so nothing can be sent now.",
+    "WHATSAPP_RETRY_SCHEDULED": "Not sent yet: the WhatsApp provider returned an error. It will be retried automatically; you can also send it manually now.",
+    "WHATSAPP_SEND_FAILED": "The WhatsApp message wasn't sent. You can send it manually."
   },
   "status": {
     "order": {
@@ -1026,7 +1057,10 @@
     "events": "Events",
     "blocks": "Reservations & blocks",
     "noItems": "Nothing on this day.",
-    "more": "+{{n}} more"
+    "more": "+{{n}} more",
+    "freeCarts": "{{free}} of {{total}} free",
+    "availability": "Cart availability",
+    "fullyBooked": "Fully booked"
   },
   "carts": {
     "title": "Carts",
@@ -1913,7 +1947,15 @@
     "weekly": "Weekly",
     "monthly": "Monthly",
     "nextRun": "Next run",
-    "linkCreatedCopyManually": "Link created. Copy it from the field below."
+    "linkCreatedCopyManually": "Link created. Copy it from the field below.",
+    "deadLettered": "Failed permanently",
+    "nextAttempt": "Next attempt: {{time}}",
+    "attempts": "Attempts",
+    "resend": "Send again",
+    "resendTitle": "Send the WhatsApp message again",
+    "resendBody": "The same message will be sent again to {{name}}, after checking their current WhatsApp consent.",
+    "resendSent": "Message sent again.",
+    "resendQueued": "Not sent yet; it will be retried automatically."
   },
   "notif": {
     "title": "Notifications",
@@ -2048,5 +2090,36 @@
     "qr": "QR code",
     "pendingAccountant": "To be specified by the accountant",
     "notConnected": "Not connected yet"
+  },
+  "supplies": {
+    "title": "Supplies",
+    "forGuests": "for {{n}} guests",
+    "print": "Print",
+    "addToChecklist": "Add to checklist",
+    "refreshChecklist": "Refresh checklist",
+    "noGuestCount": "Enter the guest count on the order to calculate supplies.",
+    "noRulesYet": "No supplies rules yet.",
+    "rulesTitle": "Supplies rules",
+    "rulesSubtitle": "How much of each item is needed per number of guests. Every event gets its list automatically.",
+    "newRule": "New rule",
+    "editRule": "Edit rule",
+    "deleteRule": "Delete rule",
+    "noRules": "No rules yet. Add the first one, e.g. one cup per guest.",
+    "item": "Item",
+    "rule": "Rule",
+    "extra": "Safety margin",
+    "minimum": "Minimum",
+    "inactive": "Inactive",
+    "ruleText": "{{qty}} {{unit}} per {{guests}} guests",
+    "example": "Example: {{qty}} {{unit}} per {{guests}} guests, rounded up.",
+    "nameAr": "Name (Arabic)",
+    "nameEn": "Name (English)",
+    "unitAr": "Unit (Arabic)",
+    "unitEn": "Unit (English)",
+    "quantity": "Quantity",
+    "perGuests": "Per how many guests",
+    "extraPercent": "Safety margin (%)",
+    "sortOrder": "Order",
+    "active": "Active"
   }
 }

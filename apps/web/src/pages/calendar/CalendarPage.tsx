@@ -20,6 +20,8 @@ interface CalRes { id: string; status: string; purpose: string; startsAt: string
 
 /** Week starts on Saturday (common in Jordan) — see DECISIONS-FOR-REVIEW. */
 const WEEK_START = 6;
+/** Cart types listed in the day panel before "show all". */
+const TYPES_SHOWN = 6;
 
 function addDays(ymd: string, n: number) {
   const d = new Date(`${ymd}T12:00:00Z`);
@@ -48,6 +50,7 @@ export function CalendarPage() {
   const { can } = useAuth();
   const localized = useLocalized();
   const showAvail = can('calendar.availability.view');
+  const [allTypes, setAllTypes] = useState(false);
   const avail = useQuery({ queryKey: ['calendar-availability', from, to], queryFn: () => api<Avail>(`/api/calendar/cart-availability${qs({ from, to })}`), enabled: showAvail });
   /** Free units that day across all cart types, and whether any type is fully booked. */
   const freeOn = (d: string) => {
@@ -75,6 +78,11 @@ export function CalendarPage() {
   const weekdays = grid.slice(0, 7).map((d) => new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)));
   const shift = (n: number) => { const d = new Date(`${month}-15T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); setMonth(d.toISOString().slice(0, 7)); };
   const day = byDay.get(selected) ?? { events: [], blocks: [] };
+  /** Cart types for the selected day, busiest first (fully booked on top), so the important ones are never folded away. */
+  const dayTypes = (avail.data?.cartTypes ?? [])
+    .map((ct) => ({ ct, v: avail.data?.days[selected]?.[ct.id] }))
+    .filter((x): x is { ct: Avail['cartTypes'][number]; v: { total: number; booked: number; free: number } } => !!x.v)
+    .sort((a, b) => Number(a.v.free > 0) - Number(b.v.free > 0) || b.v.booked - a.v.booked || localized(a.ct).localeCompare(localized(b.ct)));
   const rtl = i18n.dir() === 'rtl';
 
   return (
@@ -128,14 +136,12 @@ export function CalendarPage() {
           </div>
         </Card>
       )}
-      {showAvail && !!avail.data?.cartTypes.length && (
+      {showAvail && dayTypes.length > 0 && (
         <Card>
           <CardHeader><CardTitle>{t('calendar.availability')} · <span className="ltr-data">{selected}</span></CardTitle></CardHeader>
           <CardContent>
             <ul className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
-              {avail.data.cartTypes.map((ct) => {
-                const v = avail.data.days[selected]?.[ct.id];
-                if (!v) return null;
+              {dayTypes.slice(0, allTypes ? undefined : TYPES_SHOWN).map(({ ct, v }) => {
                 return (
                   <li key={ct.id} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
                     <span className="font-medium">{localized(ct)}</span>
@@ -144,6 +150,11 @@ export function CalendarPage() {
                 );
               })}
             </ul>
+            {dayTypes.length > TYPES_SHOWN && (
+              <Button size="sm" variant="ghost" className="mt-2" onClick={() => setAllTypes(!allTypes)}>
+                {allTypes ? t('calendar.fewerTypes') : t('calendar.allTypes', { n: dayTypes.length })}
+              </Button>
+            )}
           </CardContent>
         </Card>
       )}

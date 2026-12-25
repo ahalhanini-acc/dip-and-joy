@@ -1060,7 +1060,9 @@
     "more": "+{{n}} more",
     "freeCarts": "{{free}} of {{total}} free",
     "availability": "Cart availability",
-    "fullyBooked": "Fully booked"
+    "fullyBooked": "Fully booked",
+    "allTypes": "Show all types ({{n}})",
+    "fewerTypes": "Show fewer"
   },
   "carts": {
     "title": "Carts",

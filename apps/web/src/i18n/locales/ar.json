@@ -1060,7 +1060,9 @@
     "more": "+{{n}} أخرى",
     "freeCarts": "متاح {{free}} من {{total}}",
     "availability": "توفر العربات",
-    "fullyBooked": "محجوزة بالكامل"
+    "fullyBooked": "محجوزة بالكامل",
+    "allTypes": "عرض كل الأنواع ({{n}})",
+    "fewerTypes": "عرض أقل"
   },
   "carts": {
     "title": "العربات",

@@ -27,3 +27,9 @@ FILE_SIGNING_KEY="<random-secret>"
 MFA_ENCRYPTION_KEY="<random-secret>"
 # DEV only: base32 TOTP secret used by the E2E Owner/Manager accounts.
 E2E_TOTP_SECRET="<base32-secret>"
+# OPTIONAL: HTTPS webhook that receives error alerts (Slack / Discord / Teams / any). Leave empty to only log.
+ALERT_WEBHOOK_URL=""
+# OPTIONAL, only for the full restore drill (npm run db:restore-drill -- neon). See docs/backup-and-recovery.md.
+NEON_API_KEY=""
+NEON_PROJECT_ID=""
+DEV_NEON_BRANCH_ID=""

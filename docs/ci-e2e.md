@@ -1,9 +1,10 @@
 # Running the Playwright E2E suite in CI (temporary Neon branch)
 
-**Status: documented, not enabled.** CI today runs typecheck, lint, catalog guard, all Vitest tests, the PWA build and a
-Worker dry-run — nothing that needs a database or a secret. Browser E2E needs a real Postgres, and creating a
-temporary Neon branch from GitHub needs a **Neon API key**, which only the owner can create. Per the repair
-instruction ("only if it needs no new secrets, otherwise document the steps"), the job is described here and left off.
+**Status (2026-12-01): the `e2e` job is in `.github/workflows/ci.yml` and SKIPS CLEANLY** (shown as "skipped") until the
+owner adds the variable and secrets below. The `verify` job (typecheck, lint, catalog guard, all Vitest tests, PWA build,
+Worker dry-run) runs on every pull request and needs no secret. Creating a temporary Neon branch from GitHub needs a
+**Neon API key**, which only the owner can create. The CI-only `.dev.vars` is written by
+`scripts/ci-write-dev-vars.ts` (tested in `packages/db/test/protection.test.ts`).
 
 ## What the owner does (once, ~10 minutes)
 
@@ -16,7 +17,7 @@ instruction ("only if it needs no new secrets, otherwise document the steps"), t
    - Secret `CI_MFA_ENCRYPTION_KEY` — any long random string (CI only).
    - Variable `NEON_PROJECT_ID` — the project id shown in Neon → Project settings.
    - Variable `NEON_CI_PARENT_BRANCH` — **`dev`** (the parent must be the DEV branch, never production).
-3. Tell Claude "enable E2E in CI" — the job below is then added to `.github/workflows/ci.yml` and tested on a PR.
+3. Nothing else: the next pull request runs the E2E job automatically.
 
 ## How the job works (safe by design)
 
@@ -54,7 +55,7 @@ instruction ("only if it needs no new secrets, otherwise document the steps"), t
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
           E2E_TOTP_SECRET: ${{ secrets.E2E_TOTP_SECRET }}
           MFA_KEY: ${{ secrets.CI_MFA_ENCRYPTION_KEY }}
-        run: node scripts/ci-write-dev-vars.mjs   # to be added with the job; computes DEV_DB_FINGERPRINT
+        run: npx tsx scripts/ci-write-dev-vars.ts   # refuses production / non-dev parent; computes DEV_DB_FINGERPRINT
       - run: npm run db:migrate -- --confirm && npm run db:seed
       - run: npx playwright install --with-deps chrome
       - run: npm run test:e2e

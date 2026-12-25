@@ -34,6 +34,9 @@
     "staging": {
       "name": "dip-and-joy-staging",
       "vars": { "APP_ENV": "staging" },
+      // Error monitoring: structured `dj.error` log lines are stored by Workers Observability (see lib/error-reporter.ts).
+      "observability": { "enabled": true },
+      "triggers": { "crons": ["*/15 * * * *"] },
       "define": { "__DJ_DEPLOY_ENV__": "\"staging\"" },
       "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-staging" }],
       "queues": {
@@ -47,6 +50,9 @@
     "production": {
       "name": "dip-and-joy-production",
       "vars": { "APP_ENV": "production" },
+      // Error monitoring: structured `dj.error` log lines are stored by Workers Observability (see lib/error-reporter.ts).
+      "observability": { "enabled": true },
+      "triggers": { "crons": ["*/15 * * * *"] },
       "define": { "__DJ_DEPLOY_ENV__": "\"production\"" },
       "r2_buckets": [{ "binding": "SENSITIVE_FILES", "bucket_name": "dip-and-joy-sensitive-production" }],
       "queues": {

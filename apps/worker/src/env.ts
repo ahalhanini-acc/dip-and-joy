@@ -24,6 +24,8 @@ export interface Env {
   WHATSAPP_QUEUE?: Queue<DeliveryMessage>;
   /** Encrypts TOTP secrets and signs MFA challenges. Required for two-step verification. */
   MFA_ENCRYPTION_KEY?: string;
+  /** Optional HTTPS webhook for error alerts (Slack/Discord/Teams/any). Secret; see lib/error-reporter.ts. */
+  ALERT_WEBHOOK_URL?: string;
 }
 
 export interface AuthUser {

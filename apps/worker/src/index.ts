@@ -1,5 +1,6 @@
 import { checkWorkerDatabaseTarget, createNeonDatabase } from '@dj/db';
 import { createApp } from './app';
+import { reporterFor } from './lib/error-reporter';
 import { DEPLOY_ENV } from './build-env';
 import { r2Store } from './lib/files';
 import { runScheduledJobs } from './lib/jobs';
@@ -40,7 +41,8 @@ export default {
   fetch: async (request: Request, env: Env, ctx: ExecutionContext) => {
     const d = await targetDecision(env);
     if (!d.ok) {
-      console.error(`DATABASE_TARGET_REFUSED: ${d.reason}`); // reason never contains the URL
+      // reason never contains the URL; reported (and alerted) because it means a misconfigured deployment.
+      ctx.waitUntil(reporterFor(env).report({ source: 'guard', error: new Error(`DATABASE_TARGET_REFUSED: ${d.reason}`) }));
       return refused();
     }
     return app.fetch(request, env, ctx);
@@ -48,9 +50,19 @@ export default {
   /** Cron trigger: hold expiry, recurring tasks, reminders (idempotent). */
   scheduled: async (_event: ScheduledController, env: Env, ctx: ExecutionContext) => {
     const d = await targetDecision(env);
-    if (!d.ok) throw new Error(`DATABASE_TARGET_REFUSED: ${d.reason}`);
+    if (!d.ok) {
+      await reporterFor(env).report({ source: 'guard', error: new Error(`DATABASE_TARGET_REFUSED: ${d.reason}`) });
+      throw new Error(`DATABASE_TARGET_REFUSED: ${d.reason}`);
+    }
     const { db, close } = createNeonDatabase(env.DATABASE_URL);
-    ctx.waitUntil(runScheduledJobs(db, new Date(), { whatsapp: whatsApp(env), queue: env.WHATSAPP_QUEUE ?? null }).finally(close));
+    ctx.waitUntil(
+      runScheduledJobs(db, new Date(), { whatsapp: whatsApp(env), queue: env.WHATSAPP_QUEUE ?? null })
+        .catch(async (err) => {
+          await reporterFor(env).report({ source: 'cron', error: err });
+          throw err; // still marks the cron run as failed in Cloudflare
+        })
+        .finally(close),
+    );
   },
   /**
    * WhatsApp retry queue and its dead-letter queue (DJ-AUDIT-0016). Same database guard as every request. An exception
@@ -58,10 +70,16 @@ export default {
    */
   queue: async (batch: MessageBatch, env: Env) => {
     const d = await targetDecision(env);
-    if (!d.ok) throw new Error(`DATABASE_TARGET_REFUSED: ${d.reason}`);
+    if (!d.ok) {
+      await reporterFor(env).report({ source: 'guard', error: new Error(`DATABASE_TARGET_REFUSED: ${d.reason}`) });
+      throw new Error(`DATABASE_TARGET_REFUSED: ${d.reason}`);
+    }
     const { db, close } = createNeonDatabase(env.DATABASE_URL);
     try {
       await handleDeliveryBatch(db, whatsApp(env), batch, { queue: env.WHATSAPP_QUEUE ?? null });
+    } catch (err) {
+      await reporterFor(env).report({ source: 'queue', error: err });
+      throw err; // the queue redelivers and finally dead-letters
     } finally {
       await close();
     }

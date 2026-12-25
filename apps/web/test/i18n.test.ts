@@ -48,7 +48,9 @@ describe('translations', () => {
   it('every audit action written by the API has a label', () => {
     const dir = join(import.meta.dirname, '..', '..', 'worker', 'src', 'routes');
     const src = readdirSync(dir).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
-    const actions = new Set([...src.matchAll(/action: '([a-z_.]+)'/g)].map((m) => m[1]!));
+    // also actions chosen by a condition (`action: x ? 'a' : 'b'`) and those written by background jobs (lib/)
+    const lib = readdirSync(join(dir, '..', 'lib')).map((f) => readFileSync(join(dir, '..', 'lib', f), 'utf8')).join('\n');
+    const actions = new Set([...src.matchAll(/action: '([a-z_.]+)'/g), ...src.matchAll(/action: [^,]*? \? '([a-z_]+\.[a-z_.]+)' : '([a-z_]+\.[a-z_.]+)'/g), ...lib.matchAll(/record\(db, '([a-z_.]+)'/g)].flatMap((m) => m.slice(1).filter(Boolean) as string[]));
     actions.add('user.bootstrap_owner');
     for (const a of actions) expect(AR[`audit.actions.${a}`], a).toBeTruthy();
   });

@@ -7,12 +7,14 @@ import { refreshOrderFinancialStatus } from './posting';
 import { expireHolds } from './reservations';
 import { getSettings } from './settings';
 import type { Tx } from './stock';
+import type { WhatsAppProvider } from './whatsapp';
+import { retryOverdueDeliveries, type RetryQueue } from './whatsapp-delivery';
 
 /**
  * Scheduled maintenance (Cron trigger, every 15 minutes; also runnable by `system.jobs.run`).
  * Every step is idempotent: re-running never duplicates tasks or notifications (dedupe keys).
  */
-export async function runScheduledJobs(db: Database, now = new Date()) {
+export async function runScheduledJobs(db: Database, now = new Date(), deps: { whatsapp?: WhatsAppProvider | null; queue?: RetryQueue | null } = {}) {
   const settings = await getSettings(db);
   const out: Record<string, number> = {};
 
@@ -64,6 +66,9 @@ export async function runScheduledJobs(db: Database, now = new Date()) {
     for (const { p } of low) n += await notifyPermission(tx, 'inventory.view', { type: 'inventory.low_stock', titleAr: `مخزون منخفض: ${p.nameAr}`, titleEn: `Low stock: ${p.nameEn}`, entityType: 'product', entityId: p.id, dedupeKey: `low-stock:${p.id}:${today}` });
     return n;
   });
+
+  // WhatsApp safety net (DJ-AUDIT-0016): deliveries whose queued retry never arrived.
+  out.whatsappRetried = await retryOverdueDeliveries(db, deps.whatsapp ?? null, deps.queue ?? null, now);
 
   // Housekeeping: rate-limit windows older than a day (technical data, not business records).
   await db.delete(rateLimitBuckets).where(lt(rateLimitBuckets.windowStart, new Date(now.getTime() - 86_400_000)));

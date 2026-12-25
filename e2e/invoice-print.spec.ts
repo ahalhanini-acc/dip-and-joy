@@ -30,6 +30,26 @@ test('invoice and credit note print views (Arabic)', async ({ page }) => {
   await expect(doc.getByTestId('tax-placeholders')).toContainText('بانتظار تحديده من المحاسب');
   expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
 
+  // Clean A4 print layout: brand colour and font survive printing, screen chrome is hidden, rows never split.
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByTestId('print')).toBeHidden();
+  const look = await doc.evaluate((el) => {
+    const h1 = el.querySelector('h1')!;
+    const cs = getComputedStyle(h1);
+    const row = el.querySelector('[data-testid="invoice-lines"] tbody tr')!;
+    return { color: cs.color, font: cs.fontFamily, adjust: getComputedStyle(el).getPropertyValue('print-color-adjust'), rowBreak: getComputedStyle(row).breakInside, head: getComputedStyle(el.querySelector('thead')!).display };
+  });
+  expect(look.color).toBe('rgb(142, 44, 72)'); // Berry #8E2C48
+  expect(look.font).toContain('El Messiri');
+  expect(look.adjust).toBe('exact');
+  expect(look.rowBreak).toBe('avoid');
+  expect(look.head).toBe('table-header-group'); // the column headers repeat on every printed page
+  const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1');
+  const boxes = [...pdf.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map((m) => [Math.round(Number(m[1])), Math.round(Number(m[2]))]);
+  expect(boxes.length).toBeGreaterThan(0);
+  for (const b of boxes) expect(b).toEqual([595, 842]); // every page is A4 (210 × 297 mm = 595 × 842 pt), not US Letter (612 × 792)
+  await page.emulateMedia({ media: 'screen' });
+
   // Credit note: names the invoice it corrects.
   const cn = (await apiFromPage(page, 'POST', `/api/invoices/${inv.id}/credit-note`, { amount: '24.250', reason: 'E2E credit' })).json.creditNote;
   await page.goto(`/invoices/${cn.id}/print`);

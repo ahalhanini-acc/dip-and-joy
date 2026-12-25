@@ -87,12 +87,40 @@
   font-optical-sizing: auto;
 }
 
+/* Printed documents (invoice, credit note, quotation, statements, receipts): A4 with even margins. */
+@page {
+  size: A4;
+  margin: 14mm 12mm;
+}
+
 @media print {
   .no-print {
     display: none !important;
   }
+  html,
   body {
     background: #fff;
+    /* keep the brand colours (Berry headings, rose surfaces) instead of the browser's economy greys */
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  /* long documents: column headers repeat on every page and a line item is never cut in half */
+  thead {
+    display: table-header-group;
+  }
+  tr,
+  img,
+  footer {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
   }
 }
 

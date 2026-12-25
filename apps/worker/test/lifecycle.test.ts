@@ -61,7 +61,7 @@ describe('§38 complete business lifecycle', () => {
       ctx.inquiry = sub.id;
     });
     await step('3. customer record is created or matched', async () => {
-      const created = await sales.call('POST', '/api/customers', { fullName: 'Hala Visitor', phonePrimary: '0795550001' });
+      const created = await sales.call('POST', '/api/customers', { fullName: 'Hala Visitor', phonePrimary: '0795550001', whatsappConsent: true });
       expect(created.status).toBe(201);
       ctx.customer = created.json.customer.id;
       // the same phone is matched instead of creating a duplicate

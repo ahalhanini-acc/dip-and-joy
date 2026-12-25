@@ -36,6 +36,7 @@ import { notifyUsers } from '../lib/notify';
 import { AUTHENTICATED, perm, route } from '../lib/registry';
 import { nextNumber } from '../lib/sequences';
 import { manualShareLink, renderTemplate, toWhatsAppNumber } from '../lib/whatsapp';
+import { attemptDelivery, scheduleRetry } from '../lib/whatsapp-delivery';
 
 export function registerEngagementRoutes(app: Hono<AppEnv>) {
   // ───────────── Website content ─────────────
@@ -158,6 +159,8 @@ export function registerEngagementRoutes(app: Hono<AppEnv>) {
     if (dupe) return c.json({ delivery: dupe, replay: true });
     const [cust] = await db.select().from(customers).where(eq(customers.id, input.customerId));
     if (!cust) throw notFound();
+    // DJ-AUDIT-0016: nothing is sent (nor a manual link offered) to a customer without recorded WhatsApp consent.
+    if (!cust.whatsappConsent) throw new ApiError(409, 'WHATSAPP_CONSENT_REQUIRED');
     const to = toWhatsAppNumber(cust.phonePrimary ?? '');
     if (!to) throw new ApiError(400, 'NO_PHONE');
     let body = input.text ?? '';
@@ -168,23 +171,23 @@ export function registerEngagementRoutes(app: Hono<AppEnv>) {
     }
     if (!body) throw new ApiError(400, 'VALIDATION_FAILED', [{ path: 'text', code: 'required' }]);
     const provider = c.get('whatsapp');
-    const base = { channel: 'whatsapp' as const, customerId: cust.id, recipient: to, templateId: input.templateId ?? null, payload: { body }, idempotencyKey: `wa:${input.idempotencyKey}`, createdBy: c.get('auth').user.id };
+    const actorUserId = c.get('auth').user.id;
+    const base = { channel: 'whatsapp' as const, customerId: cust.id, recipient: to, templateId: input.templateId ?? null, payload: { body }, idempotencyKey: `wa:${input.idempotencyKey}`, createdBy: actorUserId };
     if (!provider) {
       // Unconfigured: record honestly as NOT sent; staff can share manually from their own WhatsApp.
       const [d] = await db.insert(notificationDeliveries).values({ ...base, status: 'cancelled', lastError: 'provider_not_configured' }).returning();
       await audit(c, { action: 'whatsapp.manual_link', entityType: 'customer', entityId: cust.id });
       return c.json({ delivery: d, sent: false, configured: false, manualLink: manualShareLink(to, body) });
     }
-    const [d] = await db.insert(notificationDeliveries).values({ ...base, status: 'queued', attempts: 1 }).returning();
-    try {
-      const r = await provider.sendText(to, body);
-      const [u] = await db.update(notificationDeliveries).set({ status: 'submitted', providerMessageId: r.providerMessageId, updatedAt: new Date() }).where(eq(notificationDeliveries.id, d!.id)).returning();
-      await audit(c, { action: 'whatsapp.sent', entityType: 'customer', entityId: cust.id, metadata: { deliveryId: d!.id } });
-      return c.json({ delivery: u, sent: true, configured: true });
-    } catch (e) {
-      const [u] = await db.update(notificationDeliveries).set({ status: 'failed', lastError: String((e as Error).message).slice(0, 200), nextAttemptAt: new Date(Date.now() + 10 * 60_000), updatedAt: new Date() }).where(eq(notificationDeliveries.id, d!.id)).returning();
-      return c.json({ delivery: u, sent: false, configured: true, manualLink: manualShareLink(to, body) }, 502);
-    }
+    // Recorded first (due now), then attempted through the same path the retries use (consent, claim, audit).
+    const now = new Date();
+    const [d] = await db.insert(notificationDeliveries).values({ ...base, status: 'queued', attempts: 0, nextAttemptAt: now }).returning();
+    const r = await attemptDelivery(db, provider, d!.id, now, { actorUserId });
+    const [u] = await db.select().from(notificationDeliveries).where(eq(notificationDeliveries.id, d!.id));
+    if (r.outcome === 'submitted') return c.json({ delivery: u, sent: true, configured: true });
+    if (r.outcome === 'retry') await scheduleRetry(c.get('whatsappQueue'), d!.id, r.delaySeconds);
+    // Not sent now: say so (with when it will be retried) and still offer the manual link.
+    return c.json({ error: { code: r.outcome === 'retry' ? 'WHATSAPP_RETRY_SCHEDULED' : 'WHATSAPP_SEND_FAILED', details: { nextAttemptAt: u?.nextAttemptAt ?? null, manualLink: manualShareLink(to, body) } }, delivery: u, sent: false, configured: true, manualLink: manualShareLink(to, body) }, 502);
   });
   route(app, 'GET', '/api/notification-deliveries', perm('notifications.delivery_logs.view'), async (c) => {
     const rows = await c.get('db').select({ d: notificationDeliveries, customer: customers.fullName }).from(notificationDeliveries).leftJoin(customers, eq(customers.id, notificationDeliveries.customerId)).orderBy(desc(notificationDeliveries.createdAt)).limit(200);
@@ -208,7 +211,7 @@ export function registerEngagementRoutes(app: Hono<AppEnv>) {
     return c.json({ item: row });
   });
   route(app, 'POST', '/api/system/jobs/run', perm('system.jobs.run'), async (c) => {
-    const out = await runScheduledJobs(c.get('db'));
+    const out = await runScheduledJobs(c.get('db'), new Date(), { whatsapp: c.get('whatsapp'), queue: c.get('whatsappQueue') });
     await audit(c, { action: 'system.jobs_run', entityType: 'system', metadata: out });
     return c.json(out);
   });

@@ -11,6 +11,8 @@ interface SettingDef<T extends z.ZodType> {
   readonly default: z.infer<T>;
   readonly readOnly?: boolean;
   readonly group: 'company' | 'localization' | 'security' | 'booking' | 'pricing' | 'inventory' | 'finance' | 'engagement';
+  /** Changing this setting ALSO needs this permission key (checked server-side, on top of settings.edit). */
+  readonly requires?: string;
 }
 
 const def = <T extends z.ZodType>(d: SettingDef<T>) => d;
@@ -49,6 +51,15 @@ export const SETTINGS = {
   'engagement.feedback_link_days': def({ group: 'engagement', schema: z.number().int().min(1).max(90), default: 14 }),
   'engagement.public_quote_requests_per_hour': def({ group: 'engagement', schema: z.number().int().min(1).max(100), default: 5 }),
   'engagement.reminder_hours_before_event': def({ group: 'engagement', schema: z.number().int().min(1).max(168), default: 24 }),
+  // Automatic customer WhatsApp messages (daily operations). OFF by default: the owner switches them on. Only customers
+  // with recorded WhatsApp consent ever receive them, and only when a WhatsApp provider is configured.
+  'engagement.auto_reminder_enabled': def({ group: 'engagement', schema: z.boolean(), default: false, requires: 'notifications.auto_messages.configure' }),
+  'engagement.auto_reminder_text': def({ group: 'engagement', schema: z.string().trim().min(1).max(1000), default: 'مرحبا {{customer_name}} 🌸 بنذكّرك إنو مناسبتك مع DIP & JOY بكرة {{event_date}} الساعة {{event_time}}. لأي استفسار ردّ على هالرسالة.', requires: 'notifications.auto_messages.configure' }),
+  'engagement.auto_feedback_enabled': def({ group: 'engagement', schema: z.boolean(), default: false, requires: 'notifications.auto_messages.configure' }),
+  'engagement.auto_feedback_hours_after': def({ group: 'engagement', schema: z.number().int().min(1).max(72), default: 3, requires: 'notifications.auto_messages.configure' }),
+  'engagement.auto_feedback_text': def({ group: 'engagement', schema: z.string().trim().min(1).max(1000).refine((v) => v.includes('{{feedback_link}}')), default: 'شكراً {{customer_name}} إنك اخترت DIP & JOY 💕 رأيك بهمّنا كثير، قيّم تجربتك من هون: {{feedback_link}}', requires: 'notifications.auto_messages.configure' }),
+  'engagement.auto_messages_send_hour': def({ group: 'engagement', schema: z.number().int().min(7).max(20), default: 10, requires: 'notifications.auto_messages.configure' }),
+  'engagement.public_app_url': def({ group: 'engagement', schema: z.union([z.literal(''), z.url({ protocol: /^https$/ })]), default: '', requires: 'notifications.auto_messages.configure' }),
   'security.mfa_required_for_managers': def({ group: 'security', schema: z.boolean(), default: true }),
   'security.session_idle_minutes': def({ group: 'security', schema: z.number().int().min(15).max(60 * 24 * 7), default: 720 }),
   'security.session_absolute_hours': def({ group: 'security', schema: z.number().int().min(1).max(24 * 30), default: 168 }),

@@ -17,6 +17,7 @@ import { api } from '@/lib/api';
 import { useDraft } from '@/lib/drafts';
 import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
+import { SuppliesCard } from './SuppliesCard';
 import { AsyncButton } from '@/components/ui/async-button';
 
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
@@ -109,6 +110,8 @@ export function EventDetailPage() {
         {s === 'under_reconciliation' && can('events.reconcile') && <Button loading={busy} onClick={() => act(`/api/events/${id}/reconcile`)}>{t('events.submitReconciliation')}</Button>}
         {s === 'awaiting_manager_approval' && can('events.approve') && <><Button loading={busy} onClick={() => act(`/api/events/${id}/approve`)}><CheckCircle2 /> {t('events.approveClose')}</Button><Button variant="outline" onClick={() => setSendBack(true)}>{t('events.sendBack')}</Button></>}
       </div>
+
+      {can('events.supplies.view') && <SuppliesCard orderId={id} status={s} />}
 
       <Card>
         <CardHeader><CardTitle>{t('events.checklists')}</CardTitle></CardHeader>

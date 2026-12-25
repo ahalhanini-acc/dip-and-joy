@@ -10,7 +10,7 @@
  * - Bump PERMISSION_CATALOG_VERSION whenever keys are added or changed.
  */
 
-export const PERMISSION_CATALOG_VERSION = 10;
+export const PERMISSION_CATALOG_VERSION = 11;
 
 /** The phase currently implemented. Keys with phase <= this are "active". */
 export const CURRENT_PHASE = 10;
@@ -281,6 +281,14 @@ export const PERMISSIONS = [
   p('payables.statements.view', 'payables', 10, 'كشوف حساب الموردين', 'Supplier statements', { sensitive: true }),
   p('payments.receipts.view', 'payments', 10, 'سندات قبض الدفعات', 'Payment receipts', { sensitive: true }),
   p('invoices.print', 'invoices', 10, 'طباعة الفواتير والإشعارات الدائنة', 'Print invoices and credit notes', { sensitive: true }),
+
+  // ───────────── Daily operations (catalog v11) ─────────────
+  p('calendar.availability.view', 'calendar', 10, 'عرض توفر العربات في التقويم', 'View cart availability in the calendar'),
+  p('events.supplies.view', 'events', 10, 'عرض قائمة مستلزمات المناسبة', 'View an event supplies list'),
+  p('events.supplies.generate', 'events', 10, 'إضافة المستلزمات إلى قائمة تحقق المناسبة', 'Add supplies to the event checklist'),
+  p('events.supplies.rules.manage', 'events', 10, 'إدارة قواعد حساب المستلزمات', 'Manage supplies calculation rules'),
+  p('notifications.whatsapp.resend', 'notifications', 10, 'إعادة إرسال رسائل واتساب المتعثرة', 'Send failed WhatsApp messages again'),
+  p('notifications.auto_messages.configure', 'notifications', 10, 'إعداد الرسائل التلقائية للعملاء', 'Configure automatic customer messages', { sensitive: true }),
 ] as const satisfies readonly PermissionDef[];
 
 export type PermissionKey = (typeof PERMISSIONS)[number]['key'];

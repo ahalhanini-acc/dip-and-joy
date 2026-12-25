@@ -10,14 +10,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorAlert, Skeleton } from '@/components/ui/feedback';
 import { PageHeader } from '@/components/ui/page-header';
 import { api, qs } from '@/lib/api';
-import { useFormat } from '@/lib/format';
+import { useAuth } from '@/lib/auth';
+import { useFormat, useLocalized } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 interface CalEvent { orderId: string; reference: string; status: string; customerName: string; venueName: string | null; city: string | null; start: string; end: string; eventDate: string }
+interface Avail { cartTypes: { id: string; nameAr: string; nameEn: string }[]; days: Record<string, Record<string, { total: number; booked: number; free: number }>> }
 interface CalRes { id: string; status: string; purpose: string; startsAt: string; endsAt: string; resourceLabel: string | null; orderId: string | null }
 
 /** Week starts on Saturday (common in Jordan) — see DECISIONS-FOR-REVIEW. */
 const WEEK_START = 6;
+/** Cart types listed in the day panel before "show all". */
+const TYPES_SHOWN = 6;
 
 function addDays(ymd: string, n: number) {
   const d = new Date(`${ymd}T12:00:00Z`);
@@ -43,6 +47,19 @@ export function CalendarPage() {
   const from = zonedLocalToIso(`${grid[0]}T00:00`, timeZone);
   const to = zonedLocalToIso(`${addDays(grid[41]!, 1)}T00:00`, timeZone);
   const q = useQuery({ queryKey: ['calendar', from, to], queryFn: () => api<{ events: CalEvent[]; reservations: CalRes[] }>(`/api/calendar${qs({ from, to })}`) });
+  const { can } = useAuth();
+  const localized = useLocalized();
+  const showAvail = can('calendar.availability.view');
+  const [allTypes, setAllTypes] = useState(false);
+  const avail = useQuery({ queryKey: ['calendar-availability', from, to], queryFn: () => api<Avail>(`/api/calendar/cart-availability${qs({ from, to })}`), enabled: showAvail });
+  /** Free units that day across all cart types, and whether any type is fully booked. */
+  const freeOn = (d: string) => {
+    const row = avail.data?.days[d];
+    if (!row) return null;
+    const vals = Object.values(row);
+    if (!vals.length) return null;
+    return { free: vals.reduce((n, v) => n + v.free, 0), total: vals.reduce((n, v) => n + v.total, 0), anyFull: vals.some((v) => v.free === 0) };
+  };
 
   const byDay = useMemo(() => {
     const map = new Map<string, { events: CalEvent[]; blocks: CalRes[] }>();
@@ -61,6 +78,11 @@ export function CalendarPage() {
   const weekdays = grid.slice(0, 7).map((d) => new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`)));
   const shift = (n: number) => { const d = new Date(`${month}-15T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() + n); setMonth(d.toISOString().slice(0, 7)); };
   const day = byDay.get(selected) ?? { events: [], blocks: [] };
+  /** Cart types for the selected day, busiest first (fully booked on top), so the important ones are never folded away. */
+  const dayTypes = (avail.data?.cartTypes ?? [])
+    .map((ct) => ({ ct, v: avail.data?.days[selected]?.[ct.id] }))
+    .filter((x): x is { ct: Avail['cartTypes'][number]; v: { total: number; booked: number; free: number } } => !!x.v)
+    .sort((a, b) => Number(a.v.free > 0) - Number(b.v.free > 0) || b.v.booked - a.v.booked || localized(a.ct).localeCompare(localized(b.ct)));
   const rtl = i18n.dir() === 'rtl';
 
   return (
@@ -99,10 +121,41 @@ export function CalendarPage() {
                   {info?.events.slice(0, 2).map((e) => <span key={e.orderId} className="truncate rounded bg-rose/70 px-1 text-[11px] text-berry-dark">{time(e.start)} {e.customerName}</span>)}
                   {info && info.events.length > 2 && <span className="text-[11px] text-muted-foreground">{t('calendar.more', { n: info.events.length - 2 })}</span>}
                   {info?.blocks.some((b) => b.purpose !== 'event') && <span className="truncate rounded bg-warning-soft px-1 text-[11px] text-wood-dark">{t('purpose.maintenance')}</span>}
+                  {(() => {
+                    const a = freeOn(d);
+                    if (!a) return null;
+                    return (
+                      <span data-testid="cart-availability" className={cn('mt-auto truncate rounded px-1 text-[11px] tabular-nums', a.free === 0 ? 'bg-danger-soft text-danger' : a.anyFull ? 'bg-warning-soft text-wood-dark' : 'bg-pistachio/30 text-ink')}>
+                        {t('calendar.freeCarts', { free: a.free, total: a.total })}
+                      </span>
+                    );
+                  })()}
                 </button>
               );
             })}
           </div>
+        </Card>
+      )}
+      {showAvail && dayTypes.length > 0 && (
+        <Card>
+          <CardHeader><CardTitle>{t('calendar.availability')} · <span className="ltr-data">{selected}</span></CardTitle></CardHeader>
+          <CardContent>
+            <ul className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              {dayTypes.slice(0, allTypes ? undefined : TYPES_SHOWN).map(({ ct, v }) => {
+                return (
+                  <li key={ct.id} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
+                    <span className="font-medium">{localized(ct)}</span>
+                    <span className={cn('tabular-nums', v.free === 0 ? 'font-semibold text-danger' : 'text-muted-foreground')}>{v.free === 0 ? t('calendar.fullyBooked') : t('calendar.freeCarts', { free: v.free, total: v.total })}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            {dayTypes.length > TYPES_SHOWN && (
+              <Button size="sm" variant="ghost" className="mt-2" onClick={() => setAllTypes(!allTypes)}>
+                {allTypes ? t('calendar.fewerTypes') : t('calendar.allTypes', { n: dayTypes.length })}
+              </Button>
+            )}
+          </CardContent>
         </Card>
       )}
       <div className="grid gap-6 lg:grid-cols-2">

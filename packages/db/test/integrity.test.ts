@@ -28,9 +28,9 @@ beforeAll(async () => {
 afterAll(async () => close());
 
 describe('migrations', () => {
-  it('create all 133 domain tables', async () => {
+  it('create all 134 domain tables (0010 adds supply_rules)', async () => {
     const r = await one<{ n: number }>(`SELECT count(*)::int n FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE'`);
-    expect(r.n).toBe(133);
+    expect(r.n).toBe(134);
   });
 
   it('use numeric (never float) for every money/quantity column', async () => {

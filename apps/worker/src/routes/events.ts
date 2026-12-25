@@ -48,7 +48,7 @@ import {
   toDecimalString,
   type OperationalStatus,
 } from '@dj/shared';
-import { and, asc, desc, eq, gt, inArray, isNull, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
 import type { Context, Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { audit } from '../lib/audit';
@@ -206,7 +206,7 @@ export function registerEventRoutes(app: Hono<AppEnv>) {
   // ───────────── Checklist templates (versioned) ─────────────
   route(app, 'GET', '/api/checklist-templates', perm('checklists.templates.manage'), async (c) => {
     const db = c.get('db');
-    const ts = await db.select({ t: checklistTemplates, typeAr: cartTypes.nameAr, typeEn: cartTypes.nameEn }).from(checklistTemplates).leftJoin(cartTypes, eq(cartTypes.id, checklistTemplates.cartTypeId)).orderBy(asc(checklistTemplates.stage), asc(checklistTemplates.code));
+    const ts = await db.select({ t: checklistTemplates, typeAr: cartTypes.nameAr, typeEn: cartTypes.nameEn }).from(checklistTemplates).leftJoin(cartTypes, eq(cartTypes.id, checklistTemplates.cartTypeId)).where(ne(checklistTemplates.code, 'SYS_SUPPLIES')).orderBy(asc(checklistTemplates.stage), asc(checklistTemplates.code));
     const vs = await db.select().from(checklistTemplateVersions).where(eq(checklistTemplateVersions.isActive, true));
     const items = vs.length ? await db.select().from(checklistTemplateItems).where(inArray(checklistTemplateItems.templateVersionId, vs.map((v) => v.id))).orderBy(asc(checklistTemplateItems.sortOrder)) : [];
     return c.json({ items: ts.map((r) => { const v = vs.find((x) => x.templateId === r.t.id); return { ...r.t, cartType: r.t.cartTypeId ? { nameAr: r.typeAr, nameEn: r.typeEn } : null, activeVersion: v ? { ...v, items: items.filter((i) => i.templateVersionId === v.id) } : null }; }) });

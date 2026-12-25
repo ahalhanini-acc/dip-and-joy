@@ -16,6 +16,8 @@ interface SettingItem {
   key: string;
   group: 'company' | 'localization' | 'security' | 'booking' | 'pricing' | 'inventory' | 'finance' | 'engagement';
   readOnly: boolean;
+  /** Extra permission needed to change this setting (enforced by the server). */
+  requires: string | null;
   value: string | number | boolean;
 }
 
@@ -41,7 +43,8 @@ export function SettingsPage() {
 
   const control = (s: SettingItem) => {
     const id = `setting-${s.key}`;
-    const disabled = !editable || s.readOnly;
+    const lacking = !!s.requires && !can(s.requires);
+    const disabled = !editable || s.readOnly || lacking;
     const v = value(s);
     if (typeof s.value === 'boolean') {
       return (
@@ -49,7 +52,7 @@ export function SettingsPage() {
           <label htmlFor={id} className="text-sm font-medium">
             {t(`settings.keys.${s.key}`)}
           </label>
-          <Switch id={id} checked={v as boolean} disabled={disabled} onCheckedChange={(c) => setDraft({ ...draft, [s.key]: c })} />
+          <Switch id={id} checked={v as boolean} disabled={disabled} title={lacking ? t('settings.needsPermission') : undefined} onCheckedChange={(c) => setDraft({ ...draft, [s.key]: c })} />
         </div>
       );
     }
@@ -63,20 +66,20 @@ export function SettingsPage() {
         </Field>
       );
     }
-    if (s.key.startsWith('quotation.terms_')) {
+    if (s.key.startsWith('quotation.terms_') || s.key.endsWith('_text')) {
       return (
         <Field key={s.key} id={id} label={t(`settings.keys.${s.key}`)} className="md:col-span-2">
-          <Textarea id={id} dir={s.key.endsWith('_en') ? 'ltr' : 'rtl'} value={String(v)} disabled={disabled} onChange={(e) => setDraft({ ...draft, [s.key]: e.target.value })} />
+          <Textarea id={id} dir={s.key.endsWith('_en') ? 'ltr' : 'rtl'} title={lacking ? t('settings.needsPermission') : undefined} value={String(v)} disabled={disabled} onChange={(e) => setDraft({ ...draft, [s.key]: e.target.value })} />
         </Field>
       );
     }
     const numeric = typeof s.value === 'number';
     return (
-      <Field key={s.key} id={id} label={t(`settings.keys.${s.key}`)} hint={s.readOnly ? t('settings.readOnly') : undefined}>
+      <Field key={s.key} id={id} label={t(`settings.keys.${s.key}`)} hint={s.readOnly ? t('settings.readOnly') : lacking ? t('settings.needsPermission') : undefined}>
         <Input
           id={id}
           type={numeric ? 'number' : s.key.endsWith('email') ? 'email' : 'text'}
-          dir={numeric || s.key.endsWith('phone') || s.key.endsWith('email') || s.key.endsWith('_en') ? 'ltr' : undefined}
+          dir={numeric || s.key.endsWith('phone') || s.key.endsWith('email') || s.key.endsWith('_en') || s.key.endsWith('_url') ? 'ltr' : undefined}
           value={String(v)}
           disabled={disabled}
           onChange={(e) => setDraft({ ...draft, [s.key]: numeric ? Number(e.target.value) : e.target.value })}

@@ -20,6 +20,7 @@ import { useAuth } from '@/lib/auth';
 import { useFormat, useLocalized } from '@/lib/format';
 import { newKey } from '../finance/InvoicesPage';
 import { AsyncButton } from '@/components/ui/async-button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 // ───────────── Website content ─────────────
 interface Page { id: string; slug: string; titleAr: string; titleEn: string; bodyAr: string | null; bodyEn: string | null; seoDescriptionAr: string | null; seoDescriptionEn: string | null; isPublished: boolean }
@@ -251,6 +252,7 @@ export function MessagingPage() {
   const recurring = useQuery({ queryKey: ['recurring'], queryFn: () => api<{ items: { id: string; title: string; rrule: string; nextRunAt: string | null; isActive: boolean }[] }>('/api/recurring-tasks'), enabled: can('tasks.templates.manage') });
   const [tpl, setTpl] = useState({ name: '', language: 'ar', category: 'utility', body: '' });
   const [rec, setRec] = useState({ title: '', freq: 'DAILY' });
+  const [resending, setResending] = useState<{ id: string; name: string | null; key: string } | null>(null);
   const [error, setError] = useState<unknown>(null);
   const run = async (fn: () => Promise<unknown>, key: string): Promise<boolean> => { setError(null); try { await fn(); await qc.invalidateQueries({ queryKey: [key] }); return true; } catch (e) { setError(e); return false; } };
   return (
@@ -278,9 +280,23 @@ export function MessagingPage() {
       {can('notifications.delivery_logs.view') && (
         <Card>
           <CardHeader><CardTitle>{t('eng.deliveries')}</CardTitle></CardHeader>
-          <CardContent>{log.isError ? <ErrorAlert error={log.error} onRetry={() => void log.refetch()} /> : !log.data?.items.length ? <EmptyState title={t('common.none')} /> : <Table><THead><TR><TH>{t('audit.time')}</TH><TH>{t('eng.recipient')}</TH><TH>{t('common.status')}</TH><TH>{t('eng.attempts')}</TH></TR></THead><TBody>{log.data.items.map((d) => { const dead = d.status === 'failed' && !d.nextAttemptAt; return <TR key={d.id} data-testid="delivery-row"><TD className="text-xs">{dateTime(d.createdAt)}</TD><TD>{d.customerName} <span className="ltr-data text-xs text-muted-foreground">{d.recipient}</span></TD><TD><Badge tone={d.status === 'submitted' || d.status === 'delivered' || d.status === 'read' ? 'success' : d.status === 'failed' ? 'danger' : 'outline'}>{dead ? t('eng.deadLettered') : t(`eng.deliveryStatus.${d.status}`)}</Badge>{d.status === 'failed' && d.nextAttemptAt && <span className="block text-xs text-muted-foreground">{t('eng.nextAttempt', { time: dateTime(d.nextAttemptAt) })}</span>}{d.lastError && d.status !== 'submitted' && <span className="ltr-data block text-xs text-muted-foreground">{d.lastError}</span>}</TD><TD className="tabular-nums">{d.attempts}</TD></TR>; })}</TBody></Table>}</CardContent>
+          <CardContent>{log.isError ? <ErrorAlert error={log.error} onRetry={() => void log.refetch()} /> : !log.data?.items.length ? <EmptyState title={t('common.none')} /> : <Table><THead><TR><TH>{t('audit.time')}</TH><TH>{t('eng.recipient')}</TH><TH>{t('common.status')}</TH><TH>{t('eng.attempts')}</TH><TH /></TR></THead><TBody>{log.data.items.map((d) => { const dead = d.status === 'failed' && !d.nextAttemptAt; return <TR key={d.id} data-testid="delivery-row"><TD className="text-xs">{dateTime(d.createdAt)}</TD><TD>{d.customerName} <span className="ltr-data text-xs text-muted-foreground">{d.recipient}</span></TD><TD><Badge tone={d.status === 'submitted' || d.status === 'delivered' || d.status === 'read' ? 'success' : d.status === 'failed' ? 'danger' : 'outline'}>{dead ? t('eng.deadLettered') : t(`eng.deliveryStatus.${d.status}`)}</Badge>{d.status === 'failed' && d.nextAttemptAt && <span className="block text-xs text-muted-foreground">{t('eng.nextAttempt', { time: dateTime(d.nextAttemptAt) })}</span>}{d.lastError && d.status !== 'submitted' && <span className="ltr-data block text-xs text-muted-foreground">{d.lastError}</span>}</TD><TD className="tabular-nums">{d.attempts}</TD><TD className="text-end">{dead && can('notifications.whatsapp.resend') && <Button size="sm" variant="outline" data-testid="resend" onClick={() => setResending({ id: d.id, name: d.customerName, key: newKey() })}><MessageCircle /> {t('eng.resend')}</Button>}</TD></TR>; })}</TBody></Table>}</CardContent>
         </Card>
       )}
+      <ConfirmDialog
+        open={!!resending}
+        onOpenChange={(o) => !o && setResending(null)}
+        title={t('eng.resendTitle')}
+        body={t('eng.resendBody', { name: resending?.name ?? '' })}
+        confirmLabel={t('eng.resend')}
+        requireReason
+        onConfirm={async (reason) => {
+          const r = await api<{ sent: boolean }>(`/api/notification-deliveries/${resending!.id}/resend`, { method: 'POST', body: { idempotencyKey: resending!.key, reason } });
+          toast[r.sent ? 'success' : 'info'](t(r.sent ? 'eng.resendSent' : 'eng.resendQueued'));
+          await qc.invalidateQueries({ queryKey: ['wa-log'] });
+          setResending(null);
+        }}
+      />
       {can('tasks.templates.manage') && (
         <Card>
           <CardHeader><CardTitle>{t('eng.recurring')}</CardTitle></CardHeader>

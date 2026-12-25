@@ -2,6 +2,7 @@ import type { Database } from '@dj/db';
 import { eventAssignments, employees, events, invoices, orders, products, productValuations, rateLimitBuckets, recurringTaskDefinitions, tasks } from '@dj/db';
 import { businessDate, nextOccurrence } from '@dj/shared';
 import { and, eq, gt, inArray, isNotNull, isNull, lt, lte, notInArray, or, sql } from 'drizzle-orm';
+import { sendAutomaticCustomerMessages } from './customer-messages';
 import { notifyPermission, notifyUsers } from './notify';
 import { refreshOrderFinancialStatus } from './posting';
 import { expireHolds } from './reservations';
@@ -66,6 +67,11 @@ export async function runScheduledJobs(db: Database, now = new Date(), deps: { w
     for (const { p } of low) n += await notifyPermission(tx, 'inventory.view', { type: 'inventory.low_stock', titleAr: `مخزون منخفض: ${p.nameAr}`, titleEn: `Low stock: ${p.nameEn}`, entityType: 'product', entityId: p.id, dedupeKey: `low-stock:${p.id}:${today}` });
     return n;
   });
+
+  // Automatic customer messages: day-before reminder + post-event feedback request (OFF by default, consent only).
+  const auto = await sendAutomaticCustomerMessages(db, now, { whatsapp: deps.whatsapp ?? null, queue: deps.queue ?? null });
+  out.customerReminders = auto.reminders;
+  out.customerFeedbackRequests = auto.feedbackRequests;
 
   // WhatsApp safety net (DJ-AUDIT-0016): deliveries whose queued retry never arrived.
   out.whatsappRetried = await retryOverdueDeliveries(db, deps.whatsapp ?? null, deps.queue ?? null, now);

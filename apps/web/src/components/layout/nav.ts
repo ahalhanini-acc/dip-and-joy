@@ -26,6 +26,7 @@ export const NAV_SECTIONS: { label: string | null; items: NavItem[] }[] = [
       { to: '/events', label: 'nav.events', icon: CalendarCheck, permission: 'events.view' },
       { to: '/carts', label: 'nav.carts', icon: ShoppingCart, permission: 'carts.units.view' },
       { to: '/checklist-templates', label: 'nav.checklists', icon: ClipboardList, permission: 'checklists.templates.manage' },
+      { to: '/supply-rules', label: 'nav.supplyRules', icon: ListChecks, permission: 'events.supplies.rules.manage' },
     ],
   },
   {

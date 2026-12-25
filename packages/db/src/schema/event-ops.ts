@@ -4,7 +4,7 @@
  */
 import { sql } from 'drizzle-orm';
 import { boolean, check, index, integer, jsonb, pgEnum, pgTable, text, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
-import { createdAt, pk, quantity, tstz, unitCost, updatedAt } from './_columns';
+import { createdAt, deletedAt, pk, quantity, tstz, unitCost, updatedAt } from './_columns';
 import { cartTypes, orders } from './booking';
 import { products, units } from './catalog';
 import { attachments, users } from './core';
@@ -262,5 +262,39 @@ export const eventMaterialReturnLines = pgTable(
       'event_material_return_lines_safe_return',
       sql`${t.returnedUsableQuantity} = 0 OR ${t.foodSafetyStatus} = 'safe_reusable'`,
     ),
+  ],
+);
+
+/**
+ * Supplies calculation rules (daily operations): "<quantity> <unit> of <item> for every <per_guests> guests, plus
+ * <extra_percent>% margin, at least <min_quantity>". cart_type_id NULL = applies to every event. Soft-deleted only.
+ * The per-event list is computed from the order's guest count (packages/shared computeSupplies) and can be copied
+ * into the event's preparation checklist.
+ */
+export const supplyRules = pgTable(
+  'supply_rules',
+  {
+    id: pk(),
+    cartTypeId: uuid('cart_type_id').references(() => cartTypes.id),
+    nameAr: text('name_ar').notNull(),
+    nameEn: text('name_en').notNull(),
+    unitAr: text('unit_ar').notNull(),
+    unitEn: text('unit_en').notNull(),
+    quantity: quantity('quantity').notNull(),
+    perGuests: integer('per_guests').notNull().default(1),
+    extraPercent: integer('extra_percent').notNull().default(0),
+    minQuantity: quantity('min_quantity').notNull().default('0'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    isActive: boolean('is_active').notNull().default(true),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [
+    index('supply_rules_cart_type_idx').on(t.cartTypeId),
+    check('supply_rules_quantity_pos', sql`${t.quantity} > 0 AND ${t.minQuantity} >= 0`),
+    check('supply_rules_per_guests_pos', sql`${t.perGuests} > 0`),
+    check('supply_rules_extra_range', sql`${t.extraPercent} BETWEEN 0 AND 100`),
   ],
 );
